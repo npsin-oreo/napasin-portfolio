@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* The site's own three colours (design/direction.md): ground, cobalt field, lime. */
+      :root {
+        --ground: #191917;
+        --ink: #edebe5;
+        --field: #2433e0;
+        --lime: #d4ff3a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      #stage svg {
+        display: block;
+        width: 1600px;
+        height: 1000px;
+      }
+      .room {
+        fill: var(--field);
+      }
+      .back-line {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 3;
+        opacity: 0.4;
+      }
+      .back-fill {
+        fill: var(--field);
+      }
+      .link {
+        stroke: var(--lime);
+        stroke-width: 5;
+        stroke-linecap: butt;
+        stroke-dasharray: 150;
+      }
+      #sight {
+        stroke: var(--ink);
+        stroke-width: 3;
+        stroke-dasharray: 4 14;
+        opacity: 0.55;
+      }
+      #tail {
+        stroke: var(--lime);
+        stroke-width: 5;
+      }
+      #dot {
+        fill: var(--lime);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1600"
+      data-height="1000"
+    >
+      <!-- One visit, door to door. Front stage: four rooms as wide as the time each takes.
+           Below the line of visibility, the backstage gets ready before the patient arrives. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <!-- front stage -->
+          <rect id="room-1" class="room" x="144" y="180" width="187" height="350" rx="6" />
+          <rect id="room-2" class="room" x="347" y="180" width="312" height="350" rx="6" />
+          <rect id="room-3" class="room" x="675" y="180" width="469" height="350" rx="6" />
+          <rect id="room-4" class="room" x="1160" y="180" width="296" height="350" rx="6" />
+
+          <!-- line of visibility -->
+          <line id="sight" x1="144" y1="606" x2="1456" y2="606" />
+
+          <!-- backstage -->
+          <rect id="back-fill-1" class="back-fill" x="144" y="682" width="187" height="88" rx="6" />
+          <rect id="back-fill-2" class="back-fill" x="347" y="682" width="312" height="88" rx="6" />
+          <rect id="back-fill-3" class="back-fill" x="675" y="682" width="469" height="88" rx="6" />
+          <rect id="back-fill-4" class="back-fill" x="1160" y="682" width="296" height="88" rx="6" />
+          <rect id="back-line-1" class="back-line" x="145.5" y="683.5" width="184" height="85" rx="5" />
+          <rect id="back-line-2" class="back-line" x="348.5" y="683.5" width="309" height="85" rx="5" />
+          <rect id="back-line-3" class="back-line" x="676.5" y="683.5" width="466" height="85" rx="5" />
+          <rect id="back-line-4" class="back-line" x="1161.5" y="683.5" width="293" height="85" rx="5" />
+
+          <!-- backstage reaches up to its room -->
+          <line id="link-1" class="link" x1="237.5" y1="682" x2="237.5" y2="532" />
+          <line id="link-2" class="link" x1="503" y1="682" x2="503" y2="532" />
+          <line id="link-3" class="link" x1="909.5" y1="682" x2="909.5" y2="532" />
+          <line id="link-4" class="link" x1="1308" y1="682" x2="1308" y2="532" />
+
+          <!-- the patient -->
+          <g id="patient">
+            <line id="tail" x1="-240" y1="0" x2="0" y2="0" />
+            <circle id="dot" cx="0" cy="0" r="24" />
+          </g>
+        </svg>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const Y = 355;
+      // where the patient rests in each room, and when: [x, leave the last place, arrive, leave]
+      const stops = [
+        [237.5, 0.35, 0.85, 1.1],
+        [503, 1.1, 1.7, 2.1],
+        [909.5, 2.1, 2.8, 3.6],
+        [1308, 3.6, 4.3, 4.7],
+      ];
+
+      tl.set("#patient", { x: 72, y: Y }, 0);
+      tl.set("#tail", { scaleX: 0, svgOrigin: "0 0" }, 0);
+      tl.set(".link", { strokeDashoffset: 150 }, 0);
+      tl.set(".back-fill", { opacity: 0 }, 0);
+
+      stops.forEach(([x, go, land, leave], i) => {
+        const n = i + 1;
+        // backstage first: the block fills and reaches up before the patient moves
+        const ready = Math.max(0.02, go - 0.3);
+        tl.to(`#back-fill-${n}`, { opacity: 1, duration: 0.2, ease: "power2.out" }, ready);
+        tl.to(`#link-${n}`, { strokeDashoffset: 0, duration: 0.3, ease: "power3.out" }, ready + 0.05);
+        // the room in use steps up a shade while the patient is in it
+        tl.to(`#room-${n}`, { fill: "#3442e8", duration: 0.25, ease: "power2.out" }, go + (land - go) * 0.5);
+        tl.to(`#room-${n}`, { fill: "#2433e0", duration: 0.3, ease: "power2.inOut" }, leave + 0.15);
+        // the walk
+        tl.to("#patient", { x, duration: land - go, ease: "power3.inOut" }, go);
+        tl.to("#tail", { scaleX: 1, duration: (land - go) * 0.45, ease: "power2.in" }, go);
+        tl.to("#tail", { scaleX: 0, duration: (land - go) * 0.55, ease: "power2.out" }, go + (land - go) * 0.45);
+        // the room is done: backstage lets go as the patient leaves
+        tl.to(`#link-${n}`, { strokeDashoffset: -150, duration: 0.25, ease: "power2.in" }, leave);
+        tl.to(`#back-fill-${n}`, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, leave + 0.1);
+      });
+
+      // out of the door
+      tl.to("#patient", { x: 1700, duration: 0.65, ease: "power3.in" }, 4.7);
+      tl.to("#tail", { scaleX: 1, duration: 0.5, ease: "power2.in" }, 4.7);
+      // the next patient walks in: the last frame equals the first
+      tl.set("#patient", { x: -80 }, 5.38);
+      tl.set("#tail", { scaleX: 1 }, 5.38);
+      tl.to("#patient", { x: 72, duration: 0.55, ease: "expo.out" }, 5.4);
+      tl.to("#tail", { scaleX: 0, duration: 0.5, ease: "power2.out" }, 5.42);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

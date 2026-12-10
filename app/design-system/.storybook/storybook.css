@@ -1,0 +1,11 @@
+/* Astryx: reset, component styles, then the UID theme (npm run theme:build writes theme/uid/uid.css). */
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "../theme/uid/uid.css";
+
+/* In the "centered" layout the story root is a flex item whose automatic minimum width is its content's: a wide component (a table, a heatmap)
+   would push the page sideways. Let it shrink to the screen; the component scrolls inside its own region. */
+#storybook-root {
+  min-width: 0;
+  max-width: 100%;
+}

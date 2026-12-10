@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* The site's own three colours (design/direction.md): ground, cobalt field, lime. */
+      :root {
+        --ground: #191917;
+        --ink: #edebe5;
+        --field: #2433e0;
+        --lime: #d4ff3a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      #stage svg {
+        display: block;
+        width: 1600px;
+        height: 1000px;
+      }
+      .clip-shape {
+        fill: var(--field);
+      }
+      #ruler {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 3;
+        opacity: 0.4;
+      }
+      #needle {
+        stroke: var(--lime);
+        stroke-width: 5;
+        stroke-linecap: butt;
+      }
+      #head {
+        fill: var(--lime);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1600"
+      data-height="1000"
+    >
+      <!-- An edit in one pass. Four tracks, the picture track the tallest; clips as long as they run.
+           The playhead crosses once: one clip is cut where it stops, another is trimmed back to it. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <!-- ruler -->
+          <path id="ruler" d="M144 176 H1456 M144 176 v18 M226 176 v9 M308 176 v9 M390 176 v9 M472 176 v18 M554 176 v9 M636 176 v9 M718 176 v9 M800 176 v18 M882 176 v9 M964 176 v9 M1046 176 v9 M1128 176 v18 M1210 176 v9 M1292 176 v9 M1374 176 v9 M1456 176 v18" />
+
+          <!-- picture track: the middle clip is two halves that sit as one until the cut -->
+          <rect id="a-1" class="clip-shape" x="144" y="232" width="476" height="240" rx="6" />
+          <rect id="a-2l" class="clip-shape" x="636" y="232" width="272" height="240" rx="6" />
+          <rect id="a-2r" class="clip-shape" x="892" y="232" width="288" height="240" rx="6" />
+          <rect id="a-3" class="clip-shape" x="1196" y="232" width="260" height="240" rx="6" />
+
+          <!-- second picture track -->
+          <rect id="b-1" class="clip-shape" x="296" y="488" width="524" height="120" rx="6" />
+          <rect id="b-2" class="clip-shape" x="836" y="488" width="284" height="120" rx="6" />
+
+          <!-- sound track: the long clip is the one trimmed -->
+          <rect id="c-1" class="clip-shape" x="144" y="624" width="324" height="120" rx="6" />
+          <rect id="c-2" class="clip-shape" x="700" y="624" width="756" height="120" rx="6" />
+
+          <!-- music track -->
+          <rect id="d-1" class="clip-shape" x="144" y="760" width="866" height="64" rx="6" />
+          <rect id="d-2" class="clip-shape" x="1026" y="760" width="430" height="64" rx="6" />
+
+          <!-- the playhead -->
+          <g id="playhead">
+            <line id="needle" x1="0" y1="148" x2="0" y2="856" />
+            <rect id="head" x="-17" y="120" width="34" height="30" rx="6" />
+          </g>
+        </svg>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const CUT = 900;
+      const TRIM = 1240;
+      // the playhead's moves: [leave, arrive, from x, to x, ease]
+      const moves = [
+        [0.35, 1.45, 232, CUT, "power3.inOut"],
+        [2.25, 3.0, CUT, TRIM, "power3.inOut"],
+        [3.95, 4.6, TRIM, 1700, "power3.in"],
+        [5.38, 5.93, -80, 232, "expo.out"],
+      ];
+      const cutAt = 1.62;
+      const trimAt = 3.2;
+      // each clip and the stretch of the ruler it covers at time t
+      const clips = [
+        ["#a-1", () => [144, 620]],
+        ["#a-2l", (t) => [636, t < cutAt + 0.1 ? CUT : 892]],
+        ["#a-2r", (t) => [t < cutAt + 0.1 ? CUT : 908, 1180]],
+        ["#a-3", () => [1196, 1456]],
+        ["#b-1", () => [296, 820]],
+        ["#b-2", () => [836, 1120]],
+        ["#c-1", () => [144, 468]],
+        ["#c-2", (t) => [700, t < trimAt + 0.2 ? 1456 : 1232]],
+        ["#d-1", () => [144, 1010]],
+        ["#d-2", () => [1026, 1456]],
+      ];
+
+      // where the playhead is at time t, from the same moves the tweens use
+      const eases = moves.map((m) => gsap.parseEase(m[4]));
+      const headAt = (t) => {
+        let x = moves[0][2];
+        moves.forEach(([go, land, from, to], i) => {
+          if (t >= go) x = from + (to - from) * eases[i](Math.min(1, (t - go) / (land - go)));
+        });
+        return x;
+      };
+
+      tl.set("#playhead", { x: 232 }, 0);
+      moves.forEach(([go, land, from, to, ease]) => {
+        tl.fromTo("#playhead", { x: from }, { x: to, duration: land - go, ease, immediateRender: false }, go);
+      });
+
+      // the clip under the playhead steps up a shade, and back when the playhead has left it
+      clips.forEach(([id, span]) => {
+        const under = (t) => {
+          const [a, b] = span(t);
+          const x = headAt(t);
+          return x >= a && x <= b;
+        };
+        let lit = under(0);
+        tl.set(id, { fill: lit ? "#3442e8" : "#2433e0" }, 0);
+        for (let i = 1; i <= 1190; i++) {
+          const t = i * 0.005;
+          const now = under(t);
+          if (now && !lit) tl.to(id, { fill: "#3442e8", duration: 0.2, ease: "power2.out" }, t);
+          if (!now && lit) tl.to(id, { fill: "#2433e0", duration: 0.3, ease: "power2.inOut" }, t);
+          lit = now;
+        }
+      });
+
+      // the cut: the playhead has stopped, then the two halves part around it
+      tl.to("#a-2l", { attr: { width: 256 }, duration: 0.4, ease: "power3.out" }, cutAt);
+      tl.to("#a-2r", { attr: { x: 908, width: 272 }, duration: 0.4, ease: "power3.out" }, cutAt);
+      // the trim: the long clip's end is pulled back to the playhead
+      tl.to("#c-2", { attr: { width: 532 }, duration: 0.5, ease: "power3.inOut" }, trimAt);
+
+      // the playhead is out of the frame: the clips return, so the last frame equals the first
+      tl.to("#a-2l", { attr: { width: 272 }, duration: 0.5, ease: "power2.inOut" }, 4.7);
+      tl.to("#a-2r", { attr: { x: 892, width: 288 }, duration: 0.5, ease: "power2.inOut" }, 4.7);
+      tl.to("#c-2", { attr: { width: 756 }, duration: 0.5, ease: "power2.inOut" }, 4.7);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

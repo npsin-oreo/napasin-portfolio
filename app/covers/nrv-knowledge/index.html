@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* The site's own three colours (design/direction.md): ground, cobalt field, lime. */
+      :root {
+        --ground: #191917;
+        --ink: #edebe5;
+        --field: #2433e0;
+        --lime: #d4ff3a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      #stage svg {
+        display: block;
+        width: 1600px;
+        height: 1000px;
+      }
+      .branch,
+      #shelf {
+        fill: var(--field);
+      }
+      .note {
+        fill: var(--lime);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1600"
+      data-height="1000"
+    >
+      <!-- A street of branches, each as big as it is, standing on one long shelf. What the first
+           branch learns drops into the shelf, travels along inside it to the far end, and comes up
+           in every branch on the way. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <!-- the branches: the first is where the note is learned, the last is the smallest -->
+          <rect id="branch-0" class="branch" x="144" y="384" width="232" height="300" rx="6" />
+          <rect id="branch-1" class="branch" x="392" y="184" width="440" height="500" rx="6" />
+          <rect id="branch-2" class="branch" x="848" y="464" width="168" height="220" rx="6" />
+          <rect id="branch-3" class="branch" x="1032" y="304" width="296" height="380" rx="6" />
+          <rect id="branch-4" class="branch" x="1344" y="404" width="112" height="280" rx="6" />
+
+          <!-- the shelf -->
+          <rect id="shelf" x="144" y="700" width="1312" height="120" rx="6" />
+
+          <!-- the copy each branch keeps -->
+          <g id="copy-1"><rect class="note" x="-28" y="-20" width="56" height="40" rx="6" /></g>
+          <g id="copy-2"><rect class="note" x="-28" y="-20" width="56" height="40" rx="6" /></g>
+          <g id="copy-3"><rect class="note" x="-28" y="-20" width="56" height="40" rx="6" /></g>
+
+          <!-- the note -->
+          <g id="carrier">
+            <rect id="note" class="note" x="-28" y="-20" width="56" height="40" rx="6" />
+          </g>
+        </svg>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const HOME = [260, 460];
+      const SHELF = 760;
+      const END = [1400, 480];
+      const goAt = 1.1;
+      const goFor = 1.7;
+      // the branches the note passes: [number, x of its middle, where its copy rests]
+      const passed = [
+        [1, 612, 260],
+        [2, 932, 540],
+        [3, 1180, 380],
+      ];
+      // when the note in the shelf is under x: its ease, turned round
+      const goEase = gsap.parseEase("power1.inOut");
+      const under = (x) => {
+        const part = (x - HOME[0]) / (END[0] - HOME[0]);
+        let lo = 0;
+        let hi = 1;
+        for (let i = 0; i < 30; i++) {
+          const mid = (lo + hi) / 2;
+          if (goEase(mid) < part) lo = mid;
+          else hi = mid;
+        }
+        return goAt + goFor * hi;
+      };
+
+      tl.set("#carrier", { x: HOME[0], y: HOME[1] }, 0);
+      tl.set("#note", { scale: 1, svgOrigin: "0 0" }, 0);
+      tl.set("#branch-0", { fill: "#3442e8" }, 0);
+      passed.forEach(([n, x]) => {
+        tl.set(`#copy-${n}`, { x, y: SHELF, opacity: 0 }, 0);
+        tl.set(`#copy-${n} rect`, { scale: 1, svgOrigin: "0 0" }, 0);
+      });
+
+      // what the first branch learned drops into the shelf
+      tl.to("#carrier", { y: SHELF, duration: 0.6, ease: "power3.inOut" }, 0.3);
+      tl.to("#branch-0", { fill: "#2433e0", duration: 0.3, ease: "power2.inOut" }, 0.65);
+      tl.to("#shelf", { fill: "#3442e8", duration: 0.25, ease: "power2.out" }, 0.75);
+      // and travels along inside it, to the far end
+      tl.to("#carrier", { x: END[0], duration: goFor, ease: "power1.inOut" }, goAt);
+
+      // under each branch a copy comes up, and the branch steps up when it has it
+      passed.forEach(([n, x, rest]) => {
+        const at = under(x);
+        tl.set(`#copy-${n}`, { opacity: 1 }, at);
+        tl.to(`#copy-${n}`, { y: rest, duration: 0.6, ease: "power3.out" }, at);
+        tl.to(`#branch-${n}`, { fill: "#3442e8", duration: 0.25, ease: "power2.out" }, at + 0.25);
+      });
+      // at the end of the shelf the note itself comes up, into the last branch
+      tl.to("#carrier", { y: END[1], duration: 0.55, ease: "power3.inOut" }, goAt + goFor + 0.1);
+      tl.to("#shelf", { fill: "#2433e0", duration: 0.3, ease: "power2.inOut" }, goAt + goFor + 0.4);
+      tl.to("#branch-4", { fill: "#3442e8", duration: 0.25, ease: "power2.out" }, goAt + goFor + 0.45);
+
+      // every branch has it. All come to rest in one move
+      passed.forEach(([n]) => {
+        tl.to(`#copy-${n} rect`, { scale: 0, duration: 0.3, ease: "power2.in" }, 4.5);
+        tl.to(`#branch-${n}`, { fill: "#2433e0", duration: 0.3, ease: "power2.inOut" }, 4.65);
+      });
+      tl.to("#note", { scale: 0, duration: 0.3, ease: "power2.in" }, 4.5);
+      tl.to("#branch-4", { fill: "#2433e0", duration: 0.3, ease: "power2.inOut" }, 4.65);
+      // the next thing is learned in the first branch: the last frame equals the first
+      tl.set("#carrier", { x: HOME[0], y: HOME[1] }, 5.2);
+      tl.to("#note", { scale: 1, duration: 0.5, ease: "expo.out" }, 5.3);
+      tl.to("#branch-0", { fill: "#3442e8", duration: 0.25, ease: "power2.out" }, 5.4);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

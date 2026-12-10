@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* The site's own three colours (design/direction.md): ground, cobalt field, lime. */
+      :root {
+        --ground: #191917;
+        --ink: #edebe5;
+        --field: #2433e0;
+        --lime: #d4ff3a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      #stage svg {
+        display: block;
+        width: 1600px;
+        height: 1000px;
+      }
+      .col {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 3;
+        opacity: 0.4;
+      }
+      .row {
+        fill: var(--field);
+      }
+      #dot {
+        fill: var(--lime);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1600"
+      data-height="1000"
+    >
+      <!-- The board the clinic runs on: waiting, in the room, done. A row is as long as its wait,
+           so the queue is a stair. One doctor, so the room holds one visit, opened large. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <!-- the three columns -->
+          <rect id="col-1" class="col" x="145.5" y="181.5" width="525" height="557" rx="5" />
+          <rect id="col-2" class="col" x="689.5" y="181.5" width="477" height="557" rx="5" />
+          <rect id="col-3" class="col" x="1185.5" y="181.5" width="269" height="557" rx="5" />
+
+          <!-- done -->
+          <rect id="done-1" class="row" x="1208" y="204" width="224" height="112" rx="6" />
+          <rect id="done-2" class="row" x="1208" y="336" width="224" height="112" rx="6" />
+          <rect id="done-3" class="row" x="1208" y="468" width="224" height="112" rx="6" />
+
+          <!-- waiting, and the one who has not arrived yet -->
+          <rect id="wait-2" class="row" x="168" y="336" width="392" height="112" rx="6" />
+          <rect id="wait-3" class="row" x="168" y="468" width="336" height="112" rx="6" />
+          <rect id="wait-4" class="row" x="168" y="600" width="280" height="112" rx="6" />
+          <rect id="wait-5" class="row" x="-320" y="600" width="280" height="112" rx="6" />
+          <rect id="wait-1" class="row" x="168" y="204" width="448" height="112" rx="6" />
+
+          <!-- in the room -->
+          <rect id="visit" class="row" x="712" y="204" width="432" height="512" rx="6" />
+
+          <!-- the hand that moves a visit along -->
+          <circle id="dot" cx="0" cy="0" r="20" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const USE = "#3442e8";
+      const REST = "#2433e0";
+      // the dot holds a row 48px in from its left end
+      const hold = (x) => x + 48;
+      const Y = 260;
+
+      tl.set("#dot", { x: hold(712), y: Y }, 0);
+      tl.set("#visit", { fill: USE }, 0);
+
+      // the visit in the room is over: the note closes back to a row
+      tl.to("#visit", { attr: { height: 112 }, duration: 0.4, ease: "power3.inOut" }, 0.3);
+      tl.to("#visit", { fill: REST, duration: 0.3, ease: "power2.inOut" }, 0.4);
+      // done makes room at the top, the oldest row leaves the board
+      tl.to("#done-1", { attr: { y: 336 }, duration: 0.5, ease: "power3.inOut" }, 0.75);
+      tl.to("#done-2", { attr: { y: 468 }, duration: 0.5, ease: "power3.inOut" }, 0.8);
+      tl.to("#done-3", { attr: { y: 600 }, duration: 0.5, ease: "power3.inOut" }, 0.85);
+      tl.to("#done-3", { opacity: 0, duration: 0.3, ease: "power2.in" }, 0.95);
+      // carried to done
+      tl.to("#dot", { x: hold(1208), duration: 0.7, ease: "power3.inOut" }, 0.8);
+      tl.to("#visit", { attr: { x: 1208, width: 224 }, duration: 0.7, ease: "power3.inOut" }, 0.8);
+
+      // the hand goes back for the one who waited longest
+      tl.to("#dot", { x: hold(168), duration: 0.75, ease: "power3.inOut" }, 1.8);
+      // into the room: the row steps up as it crosses the line
+      tl.to("#dot", { x: hold(712), duration: 0.7, ease: "power3.inOut" }, 2.85);
+      tl.to("#wait-1", { attr: { x: 712, width: 432 }, duration: 0.7, ease: "power3.inOut" }, 2.85);
+      tl.to("#wait-1", { fill: USE, duration: 0.25, ease: "power2.out" }, 3.2);
+      // the note opens and the visit rests
+      tl.to("#wait-1", { attr: { height: 512 }, duration: 0.55, ease: "power3.out" }, 3.6);
+
+      // the queue closes the gap; every row has waited one place longer
+      tl.to("#wait-2", { attr: { y: 204, width: 448 }, duration: 0.55, ease: "power3.out" }, 3.75);
+      tl.to("#wait-3", { attr: { y: 336, width: 392 }, duration: 0.55, ease: "power3.out" }, 3.83);
+      tl.to("#wait-4", { attr: { y: 468, width: 336 }, duration: 0.55, ease: "power3.out" }, 3.91);
+      // the next patient comes in at the front desk: the last frame equals the first
+      tl.to("#wait-5", { attr: { x: 168 }, duration: 0.7, ease: "expo.out" }, 4.6);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

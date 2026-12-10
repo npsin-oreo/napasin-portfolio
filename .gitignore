@@ -1,0 +1,19 @@
+node_modules
+dist/
+dist-public/
+*.tsbuildinfo
+.DS_Store
+.env*
+.worktrees/
+app/design-system/.gate/
+app/design-system/.audit/
+app/design-system/.preview/
+app/design-system/.storybook-static/
+# raw client and research files stay on this machine
+design/inputs/research/
+**/*.private.*
+
+# Review screenshots: only the latest set is kept on disk, never committed. Retake with npm run shots.
+design/review/*
+# The chosen key screens of /direction are the bar every critic judges against: they stay in the repo.
+!design/review/direction/

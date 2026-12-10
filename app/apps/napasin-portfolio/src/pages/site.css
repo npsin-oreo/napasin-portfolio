@@ -1,0 +1,257 @@
+/*
+ * What Astryx's props cannot say. Every rule here is on the site's own classes (np-*), never on .astryx-*.
+ * 1. The column grid (knowledge/ui/grids.md): 12 / 8 / 4 columns by the width of the page column, as a container query, the way
+ *    Astryx's mixed-gallery template does its responsive spans (Grid's props cannot span differently per width).
+ * 2. The field band (the 30 of 60 : 30 : 10): its surface, read from the field theme's ground.
+ * 3. The masonry of the work index (mixed-gallery template).
+ * 4. The hand-made effects of play.tsx, timed with Astryx's motion tokens, each with its reduced-motion and touch behaviour.
+ */
+
+/* ---------- 1. Page column and grid ---------- */
+
+.np-page {
+  container: page / inline-size;
+  --grid-columns: 4;
+  --grid-gutter: var(--spacing-4);
+}
+.np-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  row-gap: var(--spacing-10);
+  align-items: start;
+}
+@container page (min-width: 40rem) {
+  .np-grid { --grid-columns: 8; }
+}
+@container page (min-width: 54rem) {
+  .np-grid { --grid-columns: 12; --grid-gutter: var(--spacing-6); }
+}
+/* Spans: full by default; each named part says its span at the wide step (medium and narrow are full unless said). */
+.np-grid > * { grid-column: 1 / -1; min-width: 0; }
+
+/* Short items side by side (points, stations): as many columns of at least 15rem as fit, one on a phone. */
+.np-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); column-gap: var(--grid-gutter, var(--spacing-6)); row-gap: var(--spacing-8); }
+/* Four short items (the stations) stay four across on the wide body. */
+.np-cols--4 { grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); }
+
+/* The three-part line (Vucko): a label in parentheses, one sentence, one link at the end. */
+@container page (min-width: 54rem) {
+  .np-trio > :nth-child(1) { grid-column: 1 / span 3; }
+  .np-trio > :nth-child(2) { grid-column: 4 / span 5; }
+  .np-trio > :nth-child(3) { grid-column: 10 / span 3; justify-self: end; text-align: end; }
+}
+@container page (min-width: 40rem) and (max-width: 53.99rem) {
+  .np-trio > :nth-child(1) { grid-column: 1 / span 2; }
+  .np-trio > :nth-child(2) { grid-column: 3 / span 6; }
+}
+.np-trio { row-gap: var(--spacing-2); }
+
+/* The wordmark that ends every page, set very large (Vucko's footer). It is the name again, so it is hidden from reading. */
+.np-wordmark {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-weight: 300;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  font-size: clamp(4.5rem, 19.5cqi, 17rem);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Pictures: fill their frame; the frame clips a slow zoom on hover. */
+.np-frame { overflow: hidden; border-radius: var(--radius-element); }
+.np-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* A cover keeps its own dark ground in both schemes (owner 2026-12-10): its frame is the covers' ground, never a light mat. */
+.np-cover { background-color: #191917; }
+/* A recording's captions in the site's one face at the body size, on the overlay grey, not the browser's sans on black. */
+.np-frame video::cue {
+  font-family: var(--font-family-body);
+  font-size: var(--text-body-size, 1rem);
+  line-height: 1.4;
+  color: var(--color-text-primary);
+  background-color: color-mix(in srgb, var(--color-background-popover) 88%, transparent);
+}
+
+/* ---------- 2. The field ---------- */
+
+/* Inside the field theme, the ground token is cobalt: the band paints it. A panel inside the page takes the picture radius. */
+.np-field { background: var(--color-background-body); color: var(--color-text-primary); }
+.np-field--panel { border-radius: var(--radius-element); }
+
+/* ---------- 3. Masonry (work index) ---------- */
+
+/* The template's grid: three columns at a 12px gutter, one column when the gallery is 720px or narrower. Rows are 4px units; each tile
+   is placed by useMasonry under the column that ends first; the first work spans two columns, as the template's hero does.
+   Between a caption and the next picture: 32px. */
+.np-gallery { container: gallery / inline-size; }
+.np-masonry {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 4px;
+  column-gap: var(--spacing-3);
+  align-items: start;
+}
+
+.np-masonry > * { padding-block-end: var(--spacing-8); }
+/* Four tiles or two: two columns and no lead, so they sit 2 + 2 and no column is left empty. */
+.np-masonry--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container gallery (max-width: 720px) {
+  .np-masonry { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- 4. Scroll entrances: fade and rise once ---------- */
+
+.np-reveal {
+  opacity: 0;
+  translate: 0 24px;
+  transition:
+    opacity var(--duration-slow) var(--ease-entrance),
+    translate var(--duration-slow) var(--ease-entrance);
+  transition-delay: calc(var(--np-stagger, 0) * 90ms);
+}
+.np-reveal.is-in { opacity: 1; translate: 0 0; }
+.np-reveal.no-anim { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .np-reveal { opacity: 1; translate: none; transition: none; }
+}
+
+/* ---------- The cursor label: a small lime label, no box ---------- */
+
+.np-cursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.np-cursor > span {
+  display: inline-block;
+  translate: 14px 14px;
+  scale: 0.6;
+  transition: scale var(--duration-fast) var(--ease-entrance);
+  font-family: var(--font-family-body);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--color-text-accent);
+}
+.np-cursor.is-on { opacity: 1; }
+.np-cursor.is-on > span { scale: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .np-cursor, .np-cursor > span { transition: none; scale: 1; }
+}
+@media not ((hover: hover) and (pointer: fine)) {
+  .np-cursor { display: none; }
+}
+
+/* ---------- Work tiles: the cover zooms slowly inside its frame; the title takes the lime ---------- */
+
+.np-tile .np-frame img { transition: scale var(--duration-slow) var(--ease-move); }
+.np-tile :is(h2, h3) { transition: color var(--duration-fast) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) {
+  .np-tile:hover .np-frame img { scale: 1.035; }
+  .np-tile:hover :is(h2, h3) { color: var(--color-text-accent); }
+}
+
+/* ---------- Home ---------- */
+
+/* The strip: tiles of one height and their own widths, after Vucko's projects strip. */
+/* C-01: four across the page column at 1440 (nothing scrolls), one height since every cover is 16:10; fewer works keep the same width
+   and do not stretch (state "few"). On a phone a tile takes most of the column, so its three tags fit and the next one peeks in. */
+/* Astryx 0.7.16: the Carousel's scroller centres its items on the cross axis and has no prop for it, so a tile whose title wraps
+   pushed its neighbours down. Every tile starts on one line (alignment only; no spacing is changed). */
+.np-strip .astryx-carousel-scroller { align-items: flex-start; }
+.np-strip-item { flex: none; width: calc((100cqi - 3 * var(--spacing-4)) / 4); }
+@container page (max-width: 53.99rem) {
+  .np-strip-item { width: calc((100cqi - var(--spacing-4)) / 2); }
+}
+@container page (max-width: 39.99rem) {
+  .np-strip-item { width: 84cqi; }
+}
+
+/* Big words (experiments): the word in hand is lime, the rest soft; a picture beside follows the word. */
+.np-words { display: flex; flex-direction: column; align-items: flex-start; }
+.np-words a { text-decoration: none; letter-spacing: -0.02em; }
+.np-preview > * { transition: opacity var(--duration-medium) var(--ease-standard); }
+@media (prefers-reduced-motion: reduce) {
+  .np-preview > * { transition: none; }
+}
+
+@container page (min-width: 54rem) {
+  .np-hero > .np-hero-line { grid-column: 1 / span 8; }
+  .np-hero > .np-hero-side { grid-column: 10 / span 3; }
+  .np-exp > .np-preview { grid-column: 1 / span 4; position: sticky; top: var(--spacing-24, 6rem); }
+  .np-exp > .np-words { grid-column: 6 / span 7; }
+}
+@container page (max-width: 53.99rem) {
+  .np-exp > .np-preview { display: none; }
+}
+
+/* ---------- Case study: head, rail, reading column, wide figures ---------- */
+
+@container page (min-width: 54rem) {
+  .np-head > .np-title { grid-column: 1 / span 10; }
+  .np-head > .np-lead { grid-column: 1 / span 6; }
+  .np-head > .np-credit { grid-column: 8 / span 5; }
+  .np-case > .np-rail { grid-column: 1 / span 3; position: sticky; top: var(--spacing-24, 6rem); align-self: start; }
+  .np-case > .np-wide { grid-column: 4 / -1; }
+}
+@container page (max-width: 53.99rem) {
+  .np-case > .np-rail { display: none; }
+}
+
+/* Tiles at the end of a case study and on a project page: two across on the wide body, one on a phone, so a 16:10 cover stays whole. */
+.np-cols--tiles { grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); row-gap: var(--spacing-8); }
+@container page (min-width: 54rem) {
+  .np-cols--tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .np-project > .np-lead { grid-column: 1 / span 7; }
+  .np-project > .np-credit { grid-column: 9 / span 4; }
+}
+
+/* Points by count (C-02 review): three-up only for three or six; two-up for two or four. */
+.np-cols--3 { grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+@container page (min-width: 54rem) {
+  .np-cols--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .np-cols--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container page (max-width: 53.99rem) {
+  .np-cols--2 { grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+}
+
+/* A work as one row: cover on five of nine columns, words on four, centred. One column on a phone. */
+.np-row { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--spacing-4); align-items: center; }
+@container page (min-width: 54rem) {
+  .np-row { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); column-gap: var(--spacing-6); }
+}
+
+/* ---------- Services (C-05) ---------- */
+
+/* Head: the line on eight columns, the status and one line on three, at the line's foot. Body: main on eight, the rail on three. */
+@container page (min-width: 54rem) {
+  .np-svc-head > .np-svc-title { grid-column: 1 / span 8; }
+  .np-svc-head > .np-svc-side { grid-column: 10 / span 3; align-self: end; }
+  .np-svc > .np-svc-main { grid-column: 1 / span 8; }
+  .np-svc > .np-svc-rail { grid-column: 10 / span 3; position: sticky; top: var(--spacing-24, 6rem); align-self: start; }
+}
+/* A row inside the eight-column main: three columns, then five, on the page's own column lines. One column on a phone. */
+.np-split { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--spacing-4); column-gap: var(--grid-gutter); align-items: start; }
+@container page (min-width: 54rem) {
+  .np-split { grid-template-columns: minmax(0, calc((100% - 7 * var(--grid-gutter)) * 3 / 8 + 2 * var(--grid-gutter))) minmax(0, 1fr); }
+}
+.np-split--tight { row-gap: var(--spacing-1); }
+/* A proof's cover keeps its width beside a title that wraps. */
+.np-proof-cover { flex: none; }
+.np-proof h4 { transition: color var(--duration-fast) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) {
+  .np-proof:hover h4 { color: var(--color-text-accent); }
+}
+
+/* How I work beside its label (About, C-04): label and heading on three columns, the three points on nine. */
+.np-how-aside { row-gap: var(--spacing-6); }
+@container page (min-width: 54rem) {
+  .np-how-aside > :nth-child(1) { grid-column: 1 / span 3; }
+  .np-how-aside > :nth-child(2) { grid-column: 4 / span 9; }
+}

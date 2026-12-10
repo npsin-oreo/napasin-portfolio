@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* The site's own three colours (design/direction.md): ground, cobalt field, lime. */
+      :root {
+        --ground: #191917;
+        --ink: #edebe5;
+        --field: #2433e0;
+        --lime: #d4ff3a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      #stage svg {
+        display: block;
+        width: 1600px;
+        height: 1000px;
+      }
+      .slab {
+        fill: var(--field);
+      }
+      .bar {
+        stroke: var(--lime);
+        stroke-width: 5;
+        stroke-linecap: butt;
+      }
+      #button {
+        fill: var(--lime);
+      }
+      #link {
+        stroke: var(--lime);
+        stroke-width: 5;
+        stroke-linecap: butt;
+        stroke-dasharray: 64;
+      }
+      #sheet {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 3;
+        opacity: 0.4;
+      }
+      .written {
+        fill: var(--field);
+      }
+      #caret {
+        stroke: var(--lime);
+        stroke-width: 5;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1600"
+      data-height="1000"
+    >
+      <!-- A doctor speaks, one button, a finished note. The voice runs left to right into the
+           button; each phrase comes out on the other side as one written line. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <!-- the voice -->
+          <g id="voice">
+            <line class="bar" x1="146.5" y1="180" x2="146.5" y2="820" />
+            <line class="bar" x1="212.0" y1="180" x2="212.0" y2="820" />
+            <line class="bar" x1="277.5" y1="180" x2="277.5" y2="820" />
+            <line class="bar" x1="343.0" y1="180" x2="343.0" y2="820" />
+            <line class="bar" x1="408.5" y1="180" x2="408.5" y2="820" />
+            <line class="bar" x1="474.0" y1="180" x2="474.0" y2="820" />
+            <line class="bar" x1="539.5" y1="180" x2="539.5" y2="820" />
+          </g>
+
+          <!-- the one button -->
+          <rect id="slab" class="slab" x="616" y="180" width="240" height="640" rx="6" />
+          <circle id="button" cx="736" cy="500" r="32" />
+
+          <!-- button to note -->
+          <line id="link" x1="856" y1="500" x2="920" y2="500" />
+
+          <!-- the note -->
+          <g id="note">
+            <rect id="sheet" x="921.5" y="181.5" width="533" height="637" rx="5" />
+            <rect class="written" x="972" y="232" width="200" height="56" rx="6" />
+            <rect class="written" x="972" y="328" width="432" height="56" rx="6" />
+            <rect class="written" x="972" y="424" width="432" height="56" rx="6" />
+            <rect class="written" x="972" y="520" width="300" height="56" rx="6" />
+            <rect class="written" x="972" y="616" width="432" height="56" rx="6" />
+            <rect class="written" x="972" y="712" width="248" height="56" rx="6" />
+            <line id="caret" x1="0" y1="0" x2="0" y2="56" />
+          </g>
+        </svg>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const AXIS = 500;
+      const bars = gsap.utils.toArray(".bar");
+      const written = gsap.utils.toArray(".written");
+      // how tall a bar stands: at rest, and in phrase p
+      const rest = (i) => [0.26, 0.48, 0.34, 0.6, 0.3, 0.44, 0.2][i];
+      const loud = (i, p) => 0.55 + 0.45 * Math.abs(Math.sin(i * 1.7 + p * 2.3 + 0.4));
+      // when each phrase starts; the longer rest is the break between two paragraphs
+      const phrases = [1.2, 1.75, 2.3, 3.1, 3.65, 4.2];
+
+      bars.forEach((bar, i) => {
+        tl.set(bar, { scaleY: rest(i), svgOrigin: `${146.5 + i * 65.5} ${AXIS}` }, 0);
+      });
+      tl.set("#button", { scale: 1, svgOrigin: `736 ${AXIS}` }, 0);
+      tl.set("#link", { strokeDashoffset: 64 }, 0);
+      tl.set("#caret", { opacity: 0, x: 972, y: 232 }, 0);
+      tl.set("#note", { y: 0 }, 0);
+      written.forEach((line) => {
+        tl.set(line, { scaleX: 1, svgOrigin: `972 ${line.getAttribute("y")}` }, 0);
+      });
+
+      // the finished note is filed, an empty one takes its place
+      tl.to("#note", { y: -900, duration: 0.45, ease: "power3.in" }, 0.3);
+      tl.set(written, { scaleX: 0 }, 0.76);
+      tl.set("#note", { y: 900 }, 0.76);
+      tl.to("#note", { y: 0, duration: 0.55, ease: "expo.out" }, 0.78);
+
+      phrases.forEach((t0, p) => {
+        // the phrase runs along the bars towards the button
+        bars.forEach((bar, i) => {
+          const at = t0 + i * 0.06;
+          tl.to(bar, { scaleY: loud(i, p), duration: 0.14, ease: "power2.out" }, at);
+          tl.to(bar, { scaleY: rest(i), duration: 0.3, ease: "power2.inOut" }, at + 0.14);
+        });
+        // the button takes it in
+        const heard = t0 + 0.42;
+        tl.to("#button", { scale: 1.25, duration: 0.12, ease: "power2.out" }, heard);
+        tl.to("#button", { scale: 1, duration: 0.3, ease: "power2.inOut" }, heard + 0.12);
+        // and passes it on to the note
+        tl.set("#link", { strokeDashoffset: 64 }, heard + 0.06);
+        tl.to("#link", { strokeDashoffset: 0, duration: 0.2, ease: "power3.out" }, heard + 0.08);
+        tl.to("#link", { strokeDashoffset: -64, duration: 0.2, ease: "power2.in" }, heard + 0.3);
+        // one line is written, the caret at its end
+        const write = heard + 0.28;
+        const y = 232 + p * 96;
+        const w = Number(written[p].getAttribute("width"));
+        tl.set("#caret", { x: 972, y, opacity: 1 }, write);
+        tl.to(written[p], { scaleX: 1, duration: 0.5, ease: "power2.out" }, write);
+        tl.to("#caret", { x: 972 + w, duration: 0.5, ease: "power2.out" }, write);
+        tl.set("#caret", { opacity: 0 }, write + 0.62);
+      });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* The site's own three colours (design/direction.md): ground, cobalt field, lime. */
+      :root {
+        --ground: #191917;
+        --ink: #edebe5;
+        --field: #2433e0;
+        --lime: #d4ff3a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      #stage svg {
+        display: block;
+        width: 1600px;
+        height: 1000px;
+      }
+      .role {
+        fill: var(--field);
+      }
+      #desk {
+        fill: var(--field);
+      }
+      #track {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 3;
+        opacity: 0.4;
+      }
+      .check {
+        stroke: var(--ink);
+        stroke-width: 3;
+        stroke-linecap: butt;
+        opacity: 0.55;
+      }
+      #work {
+        fill: var(--lime);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1600"
+      data-height="1000"
+    >
+      <!-- Four roles stand around the designer's desk, and the work goes round from one to the next.
+           Three bars reach out from the desk across the way: the work waits there until the desk lets it through. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <!-- the way round, seen only in the gaps -->
+          <rect id="track" x="310" y="248" width="850" height="444" rx="6" />
+
+          <!-- the three checks, drawn back under the desk when they open -->
+          <line id="check-1" class="check" x1="540" y1="350" x2="540" y2="204" />
+          <line id="check-2" class="check" x1="1020" y1="390" x2="1204" y2="390" />
+          <line id="check-3" class="check" x1="980" y1="570" x2="980" y2="736" />
+
+          <!-- the roles -->
+          <rect id="role-1" class="role" x="144" y="170" width="332" height="400" rx="6" />
+          <rect id="role-2" class="role" x="572" y="170" width="884" height="156" rx="6" />
+          <rect id="role-3" class="role" x="1044" y="422" width="412" height="368" rx="6" />
+          <rect id="role-4" class="role" x="144" y="594" width="804" height="196" rx="6" />
+
+          <!-- the designer's desk -->
+          <rect id="desk" x="500" y="350" width="520" height="220" rx="6" />
+
+          <!-- the piece of work -->
+          <rect id="work" x="-20" y="-20" width="40" height="40" rx="6" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const USE = "#3442e8";
+      const REST = "#2433e0";
+
+      // the way round: [x, y, leave the last place, arrive, the role that takes the work or null at a check]
+      const stops = [
+        [506, 248, 0.3, 0.75, null],
+        [1160, 248, 1.15, 1.75, "#role-2"],
+        [1160, 356, 2.1, 2.5, null],
+        [1160, 692, 2.9, 3.4, "#role-3"],
+        [1014, 692, 3.75, 4.15, null],
+        [310, 692, 4.55, 5.15, "#role-4"],
+        [310, 248, 5.35, 5.85, "#role-1"],
+      ];
+      // a check draws back under the desk after the work has waited, and reaches out again behind it:
+      // [id, axis, by, open, close]
+      const checks = [
+        ["#check-1", "y", 84, 0.95, 1.5],
+        ["#check-2", "x", -84, 2.7, 3.2],
+        ["#check-3", "y", -84, 4.35, 4.9],
+      ];
+
+      tl.set("#work", { x: 310, y: 248 }, 0);
+      tl.set(".check", { x: 0, y: 0 }, 0);
+      tl.set("#role-1", { fill: USE }, 0);
+
+      let holder = "#role-1";
+      stops.forEach(([x, y, go, land, role]) => {
+        // the role lets go as the work leaves, the next one steps up as it comes in
+        if (holder) tl.to(holder, { fill: REST, duration: 0.3, ease: "power2.inOut" }, go + 0.15);
+        tl.to("#work", { x, y, duration: land - go, ease: "power3.inOut" }, go);
+        if (role) tl.to(role, { fill: USE, duration: 0.25, ease: "power2.out" }, go + (land - go) * 0.4);
+        holder = role;
+      });
+      checks.forEach(([id, axis, by, open, close]) => {
+        tl.to(id, { [axis]: by, duration: 0.25, ease: "power3.out" }, open);
+        tl.to(id, { [axis]: 0, duration: 0.3, ease: "power2.inOut" }, close);
+      });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

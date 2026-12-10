@@ -1,0 +1,30 @@
+/*
+ * The owner view's layout, on its own classes (np-owner-*), never on .astryx-*: the spans of the page grid (site.css .np-grid) that
+ * Astryx Grid cannot change per width, and the three groups of an open row side by side. Loaded with the owner view only.
+ */
+
+/* Header: title and intro on seven columns, the two links at the end of the row. */
+@container page (min-width: 54rem) {
+  .np-owner-head > .np-owner-title { grid-column: 1 / span 7; }
+  .np-owner-head > .np-owner-links { grid-column: 9 / span 4; justify-self: end; align-self: end; }
+}
+.np-owner-head { row-gap: var(--spacing-4); }
+
+/* Counts by status: four equal parts, two by two on a phone. */
+.np-owner-counts { row-gap: var(--spacing-6); }
+.np-owner-counts > * { grid-column: span 2; }
+@container page (min-width: 40rem) {
+  .np-owner-counts > * { grid-column: span 2; }
+}
+@container page (min-width: 54rem) {
+  .np-owner-counts > * { grid-column: span 3; }
+}
+
+/* The open row: owed by you, to come, left out, side by side when there is room; one under the other on a phone. */
+.np-owner-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  column-gap: var(--spacing-8);
+  row-gap: var(--spacing-6);
+  align-items: start;
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "url": "components/calendar",
+    "rule": "axe:label-content-name-mismatch",
+    "reason": "react-day-picker names each day with its full date while the cell shows the number; the date contains the number. Same exception as tools/audit-allow.json."
+  },
+  {
+    "url": "components/calendar",
+    "rule": "row-height",
+    "reason": "Calendar cells and navigation buttons are 32px on a pointer and 44px on touch through --cell-size; they are grid cells, not rows of the ladder."
+  },
+  {
+    "url": "components/select",
+    "rule": "axe:aria-hidden-focus",
+    "reason": "Radix hides the page behind an open listbox and moves focus into it."
+  },
+  {
+    "url": "components/dropdown-menu",
+    "rule": "axe:aria-hidden-focus",
+    "reason": "Radix hides the page behind an open modal menu and moves focus into it."
+  },
+  {
+    "url": "components/tabs",
+    "rule": "touch-target",
+    "target": "tabs-content",
+    "reason": "Radix gives the tab panel tabindex=0 so the keyboard can scroll it; it is not a pointer target."
+  },
+  {
+    "url": "",
+    "rule": "touch-target",
+    "target": "[tsx]",
+    "reason": "Astryx CodeBlock gives its scrollable code area tabindex=0 so the keyboard can scroll it; it is not a pointer target."
+  },
+  {
+    "url": "",
+    "rule": "gradient-background",
+    "target": "div.astryx-bottom-sheet-handle",
+    "reason": "f-35: Astryx BottomSheet's drag handle fades its strip into the sheet with a linear-gradient (Astryx's own anatomy); not restyled."
+  },
+  {
+    "url": "",
+    "rule": "gradient-background",
+    "target": "div.astryx-chat-composer-drawer",
+    "reason": "f-35: Astryx ChatComposer's drawer lays its muted fill as a flat linear-gradient layer (Astryx's own anatomy, untouched by the app)."
+  },
+  {
+    "url": "",
+    "rule": "axe:label-content-name-mismatch",
+    "target": "li[aria-labelledby=",
+    "reason": "f-35: Astryx TreeList (the side nav) names a tree item by its label (aria-labelledby) and, as the ARIA tree pattern asks, nests the open group's child items inside the parent's li, so an expanded parent's text holds its children's names. Astryx's own structure; the app's count badges were fixed (the name starts with the item and its number)."
+  },
+  {
+    "url": "",
+    "rule": "axe:label-content-name-mismatch",
+    "target": "li[data-tree-id=",
+    "reason": "f-35: the same Astryx TreeList structure as the entry above; axe names the open parent by its data-tree-id instead (an expanded group's li holds its children's names)."
+  }
+]

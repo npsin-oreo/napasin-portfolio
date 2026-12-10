@@ -1,0 +1,18 @@
+{
+  "classes": {
+    "np-hero-line": "Home: the grid cell of the display line (a VStack with its span class on the 12 columns); not a chat line. Astryx Grid cannot span per width (mixed-gallery template note).",
+    "np-strip-item": "Home: the width of one tile in Astryx's Carousel (each tile as wide as its cover's ratio at one height); a VStack, not a list Item.",
+    "np-clock": "The time in Bangkok is Astryx Timestamp (format time, Asia/Bangkok); np-clock only wraps it with its \"bangkok\" prefix in the note type. Timer counts a duration, not the time of day.",
+    "np-row": "Case study end: the 5 + 4 split of one work inside an Astryx ClickableCard (cover beside its title and tags), by container width. Not a list Item: one link, no list around it; Astryx Grid cannot change its columns per container width.",
+    "np-cv-row": "About (C-04): one résumé section on the page grid, its heading on three columns and its entries on seven; in print a fixed 32mm + rest grid. A grid cell pair, not a list Item; Astryx Grid cannot change its spans per container width or in print.",
+    "np-cv-list": "About (C-04): the résumé's jobs, projects and education as plain semantic ol/ul of text. Not Astryx List: its rows carry their own inset and density, which would pull the entries off the page grid's column edge and cannot be set in millimetres for the one-page A4 print (R2: the print is these same nodes).",
+    "np-path-stages": "About (C-04): the four steps 'from craft to operations' as an ordered list of a title and a paragraph on the grid (title on three columns, text on five). A story, not a process the visitor moves through, so not Astryx Stepper.",
+    "np-path-stage": "About (C-04): one of the four steps above (title and paragraph on the grid); not a Stepper step.",
+    "np-owner-counts": "C-06 owner view: the grid spans (four across, two by two on a phone) of the counts by status; each count is Astryx Text and a status Badge with its meaning, not a progress or step indicator. Astryx Grid cannot change its spans per container width."
+  },
+  "structures": {
+    "<nav": "Two landmarks of links that are not a tab row, a trail or a side nav: the experiments on home as big words (each an Astryx Link that also drives the picture slot beside it) and the next case study (an Astryx ClickableCard). nav only names the landmark.",
+    "<ul / <ol": "About (C-04): the résumé's entries and the four steps are semantic lists of text on the page grid, spaced by the site's classes so print can set the gaps in millimetres and fit one A4 page; Astryx List's own row inset and density would break the column edge and the print fit."
+  },
+  "unused": {}
+}

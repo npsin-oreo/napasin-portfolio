@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* The site's own three colours (design/direction.md): ground, cobalt field, lime. */
+      :root {
+        --ground: #191917;
+        --ink: #edebe5;
+        --field: #2433e0;
+        --lime: #d4ff3a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      #stage svg {
+        display: block;
+        width: 1600px;
+        height: 1000px;
+      }
+      .node {
+        fill: var(--field);
+      }
+      .way {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 3;
+        opacity: 0.45;
+      }
+      #dot {
+        fill: var(--lime);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1600"
+      data-height="1000"
+    >
+      <!-- Everything a patient could mean, narrowed question by question to one thing to do.
+           Each column splits the one before it; the dot stops at a fork, then takes one side. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <!-- intake -->
+          <rect id="start" class="node" x="144" y="180" width="400" height="640" rx="6" />
+
+          <!-- first question -->
+          <rect id="up" class="node off-1" x="616" y="180" width="280" height="224" rx="6" />
+          <rect id="low" class="node" x="616" y="420" width="280" height="400" rx="6" />
+
+          <!-- what to do -->
+          <rect id="up-1" class="node off-1" x="968" y="180" width="488" height="136" rx="6" />
+          <rect id="up-2" class="node off-1" x="968" y="332" width="488" height="72" rx="6" />
+          <rect id="low-1" class="node" x="968" y="420" width="488" height="120" rx="6" />
+          <rect id="low-2" class="node off-2" x="968" y="556" width="488" height="184" rx="6" />
+          <rect id="low-3" class="node off-2" x="968" y="756" width="488" height="64" rx="6" />
+
+          <!-- forks -->
+          <path class="way" d="M544 500 H580" />
+          <path class="way way-off-1" d="M580 500 V292 H616" />
+          <path class="way" d="M580 500 V620 H616" />
+          <path class="way way-off-1" d="M896 292 H932" />
+          <path class="way way-off-1" d="M932 292 V248 H968" />
+          <path class="way way-off-1" d="M932 292 V368 H968" />
+          <path class="way" d="M896 620 H932" />
+          <path class="way" d="M932 620 V480 H968" />
+          <path class="way way-off-2" d="M932 620 V788 H968" />
+          <path class="way way-off-2" d="M932 648 H968" />
+
+          <!-- the patient -->
+          <circle id="dot" cx="0" cy="0" r="24" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // the patient's way: [x, y, leave the last place, arrive, ease]
+      const way = [
+        [580, 500, 0.4, 0.95, "power3.inOut"], // to the first fork
+        [580, 620, 1.45, 1.75, "power2.in"], // the side taken
+        [756, 620, 1.75, 2.25, "power3.out"],
+        [932, 620, 2.65, 3.1, "power3.inOut"], // to the second fork
+        [932, 480, 3.6, 3.9, "power2.in"],
+        [1212, 480, 3.9, 4.5, "power3.out"], // one thing to do
+      ];
+
+      tl.set("#dot", { x: 344, y: 500 }, 0);
+
+      way.forEach(([x, y, go, land, ease]) => {
+        tl.to("#dot", { x, y, duration: land - go, ease }, go);
+      });
+
+      // at a fork the dot rests; the side not taken dims before it moves on
+      tl.to(".off-1", { opacity: 0.5, duration: 0.3, ease: "power2.out" }, 1.1);
+      tl.to(".way-off-1", { opacity: 0.2, duration: 0.3, ease: "power2.out" }, 1.1);
+      tl.to(".off-2", { opacity: 0.5, duration: 0.3, ease: "power2.out" }, 3.25);
+      tl.to(".way-off-2", { opacity: 0.2, duration: 0.3, ease: "power2.out" }, 3.25);
+
+      // the end reached steps up a shade
+      tl.to("#low-1", { fill: "#3442e8", duration: 0.25, ease: "power2.out" }, 4.2);
+
+      // the patient goes and does it
+      tl.to("#dot", { x: 1700, duration: 0.5, ease: "power3.in" }, 4.9);
+      // every way is open again for the next patient: the last frame equals the first
+      tl.to("#low-1", { fill: "#2433e0", duration: 0.3, ease: "power2.inOut" }, 5.1);
+      tl.to(".off-1, .off-2", { opacity: 1, duration: 0.35, ease: "power2.inOut" }, 5.1);
+      tl.to(".way-off-1, .way-off-2", { opacity: 0.45, duration: 0.35, ease: "power2.inOut" }, 5.1);
+      tl.set("#dot", { x: -80, y: 500 }, 5.42);
+      tl.to("#dot", { x: 344, duration: 0.5, ease: "expo.out" }, 5.44);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
