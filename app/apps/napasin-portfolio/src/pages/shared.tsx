@@ -145,6 +145,8 @@ export function Figure({ image, maxWidth, defaultOpen = false, n, hint = false }
   const [failed, setFailed] = useState(false)
   const isPhone = useIsPhone()
   const [mode] = useColorMode()
+  // f-14 (direction.md, Picture size): never wider than half the file's pixel width, so a 2x screen gets two pixels for each.
+  if (image.px) maxWidth = Math.min(maxWidth ?? Infinity, Math.floor(image.px / 2) + 32)
   // A slot still to come (S1, f-10): a short quiet band at the measure, the label only, no caption until the picture arrives.
   if (!image.src) return <MediaToCome slot={image.slot} band />
   // Figure / failed (C-00): the picture did not load. A frame of the same size on the ground's step up holds the caption alone; no
@@ -235,52 +237,6 @@ function useViewer(defaultOpen: boolean, n: number | undefined, card: RefObject<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultOpen])
   return [open, setOpen]
-}
-
-/**
- * Transitional (until every cover has its video, `VIDEO_COVERS` in site.ts): a cover still on its GIF. Remove with the last GIF.
- * Covers (R12): the still loads first and always. The GIF, when there is one, is fetched only after the page has loaded and an idle
- * moment has passed (the text is on screen) and only while the picture is in view; it replaces the still once it has fully arrived,
- * so the swap is one frame and never a half-drawn GIF. Under reduced motion the still stays, and turning reduced motion on swaps back.
- */
-export function useAnimatedSrc(still: string, gif?: string): [RefObject<HTMLImageElement | null>, string] {
-  const ref = useRef<HTMLImageElement>(null)
-  const [src, setSrc] = useState(still)
-  useEffect(() => {
-    setSrc(still)
-    const el = ref.current
-    if (!gif || !el) return
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let cancelled = false
-    let io: IntersectionObserver | undefined
-    let idleId: number | undefined
-    const begin = () => {
-      if (cancelled || prefersReducedMotion()) return
-      io = new IntersectionObserver((entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return
-        io?.disconnect()
-        const pre = new window.Image()
-        pre.decoding = 'async'
-        pre.onload = () => { if (!cancelled && !prefersReducedMotion()) setSrc(gif) }
-        pre.src = gif
-      }, { rootMargin: '0px' })
-      io.observe(el)
-    }
-    const hasIdle = typeof window.requestIdleCallback === 'function'
-    const afterText = () => { idleId = hasIdle ? window.requestIdleCallback(begin, { timeout: 1500 }) : window.setTimeout(begin, 300) }
-    if (document.readyState === 'complete') afterText()
-    else window.addEventListener('load', afterText, { once: true })
-    const onMotion = () => { if (motion.matches) setSrc(still) }
-    motion.addEventListener('change', onMotion)
-    return () => {
-      cancelled = true
-      io?.disconnect()
-      window.removeEventListener('load', afterText)
-      motion.removeEventListener('change', onMotion)
-      if (idleId !== undefined) { if (hasIdle) window.cancelIdleCallback(idleId); else window.clearTimeout(idleId) }
-    }
-  }, [still, gif])
-  return [ref, src]
 }
 
 /** The page has loaded and an idle moment has passed (the text is on screen): moving covers may start (R12). */
@@ -453,11 +409,11 @@ export function FieldBand({ children, as: As = 'div', id, label, isPanel = false
 
 /**
  * A cover in a fixed frame that clips (the hover zoom stays inside). The still first and always; the video over it while in view
- * (R12, `useCoverVideo`), or, for a cover whose video has not arrived yet, the GIF after the still (`useAnimatedSrc`). No cover yet:
- * the slot "cover to come". A cover whose still fails to load keeps its frame on the ground's step up, with nothing broken in it.
+ * (R12, `useCoverVideo`). No cover yet: the slot "cover to come". A cover whose still fails to load keeps its frame on the ground's step up, with nothing broken in it.
  */
 export function Cover({ image, ratio = 16 / 10, priority = false, still = false }: { image?: Image; ratio?: number; priority?: boolean; still?: boolean }) {
-  const [ref, src] = useAnimatedSrc(image?.src ?? '', image?.video || still ? undefined : image?.gif)
+  const ref = useRef<HTMLImageElement>(null)
+  const src = image?.src ?? ''
   const seen = useOnScreen(ref, priority)
   // `still`: a small thumbnail (Services' proofs) shows the still only; moving pictures at 112px add weight and nothing else (C6).
   const motion = useCoverVideo(ref, still ? undefined : image?.video, image?.src)

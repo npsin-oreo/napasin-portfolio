@@ -26,7 +26,8 @@ Fails: nothing is owed anywhere → Owner list / all clear. A preview of a slug 
 
 | Screen | Route | State | Shows |
 |---|---|---|---|
-| Owner list | `#/owner` | populated | links "Facts to settle" and "Home" at the top; counts by status; list: title, project, status, words, owed count; filter All / Needs something |
+| Owner list | `#/owner` | populated | links "Facts to settle" and "Home" at the top; counts by status; list: title, project, status, words, owed count; filter All / Needs something; f-14: a Draft's title has "Read draft" under it, the owed count has the real pictures owed under it |
+| Draft | `#/case/<draft-slug>` (prototype only) | populated | f-14: the real case study page with the band "Draft, not public" and "Back to the owner view" at the top |
 | | `#/owner?needs=1` | filtered | Draft and Held rows only |
 | | `#/owner` at 390 | populated | each row stacks: title, status, owed count; the rest in the open row |
 | | `#/owner?needs=1` | all clear | one line that nothing is owed, a link back to All |
@@ -190,22 +191,38 @@ Voice: working notes to one reader. Sentence case, short. Section labels follow 
 | C06.optional.intro | Not counted as owed. They do not hold this case study back. | line under that label, once for the group [draft] |
 | C06.preview.mark.optional | Optional | mark on an optional image slot in Preview [draft] |
 | C06.preview.mark.aria.optional | Optional, by you: {what it shows} | accessible name of an optional slot in Preview [draft] |
+| C06.row.read | Read draft | f-14 [draft]: per Draft row, opens `#/case/<slug>` |
+| C06.row.read.aria | Read the draft of {title} | f-14 [draft] |
+| C06.draft.bar | Draft, not public | f-14 [draft]: the band at the top of a draft's page |
+| C06.draft.line | Only the prototype shows this page. The public site has no link to it, and its address answers Not found there. | f-14 [draft] |
+| C06.draft.back | Back to the owner view | f-14 [draft] |
+| C06.illus.label | (real picture owed) | f-14 [draft]: group of an open row |
+| C06.illus.intro | An illustration stands in for each until a real picture exists. Not counted as owed. | f-14 [draft] |
+| C06.illus.item | Real picture owed: {caption} | f-14 [draft] |
+| C06.row.illus | {n} real pictures owed (.one: 1 real picture owed) | f-14 [draft]: under the Owed count |
 
 ## Smoke
 
 ```json smoke
 [
   { "goto": "#/owner" },
-  { "click": "Needs something" },
   { "click": "Clinic’s Operating Interface" },
-  { "see": "Owed" },
+  { "see": "(real picture owed)" },
   { "click": "Preview" },
   { "see": "not public" },
   { "click": "Back to the list" },
   { "click": "Facts to settle" },
   { "see": "PresScribe" },
   { "click": "Back to the list" },
-  { "see": "Needs something" }
+  { "see": "Needs something" },
+  { "click": "Read the draft of Voice AI for Call Centers" },
+  { "see": "Draft, not public" },
+  { "see": "Most of this product is states and permissions" },
+  { "see": "Illustration: a playbook as a column of steps" },
+  { "click": "Back to the owner view" },
+  { "click": "Read the draft of This Portfolio, Built the Same Way" },
+  { "see": "Draft, not public" },
+  { "see": "Illustration: a poster for the recording of the site" }
 ]
 ```
 
@@ -241,6 +258,7 @@ Voice: working notes to one reader. Sentence case, short. Section labels follow 
 - uid: C06.legend.label is not shown: each count carries its status meaning, so the counts are the legend.
 - f-01: one rule for owed: an item is owed when it holds the case study back (the row count, the status, the "(owed by you)" group and Preview's "Owed by you" mark all use model.ts `blocks`); an optional figure or a reading time not counted yet sits in "(optional, by you)" and is never counted.
 - f-01: the publish mark and the 5 to 10 range are said once (the status and the column head), not on each row; an empty group is one line under the others, not a column.
+- f-14: a Draft owes the owner's reading ("the writer's draft: read it, then mark it or send corrections"), so it shows as Draft, never Ready, until she marks it. Each row of a Draft has "Read draft" to its real page. Illustrations are listed under "(real picture owed)" and under the Owed count, never counted as owed.
 
 ## Review notes
 

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="figure" content="1920x1200" />
+    <link rel="stylesheet" href="../_kit/kit.css" />
+    <link rel="stylesheet" href="../_kit/fig.css" />
+    <script src="../_kit/kit.js"></script>
+    <script src="../_kit/fig.js"></script>
+  </head>
+  <body>
+    <!-- A poster for a recording: a video player with a large play button and a timecode, over the site's home in miniature. -->
+    <script>
+      const K = Kit
+      const s = Fig.scene(1000)
+      s.device(160, 100, 1280, 800)
+      // the home page in miniature
+      s.surface("cobalt", 196, 136, 1208, 330, { kids: (b) => [K.bar(b.x + 40, b.y + 60, 300, 40, b), K.bar(b.x + 40, b.y + 122, 220, 40, b), K.bar(b.x + 40, b.y + 204, 260, 16, { on: b.on, o: 0.45 }), K.chip(b.x + 40, b.y + 250, 150, 40, { on: b.on, o: 0.9 }), K.avatar(b.x + 1010, b.y + 50, 150, b), K.bar(b.x + 1010, b.y + 226, 150, 18, { on: b.on, o: 0.6 })] })
+      ;["cobalt", "dark", "cobalt"].forEach((tone, i) => s.surface(tone, 196 + i * 408, 482, 392, 190, { kids: (b) => [K.bar(b.x + 24, b.y + 110, 220, 22, { on: tone, o: 0.9 }), K.bar(b.x + 24, b.y + 148, 140, 14, { on: tone, o: 0.45 }), K.chip(b.x + b.w - 106, b.y + 24, 82, 28, { on: tone, o: 0.5 })] }))
+      // the player's bar: progress and timecode
+      s.panel(196, 712, 1208, 140)
+      s.add(K.icon("play", 228, 760, 46, {}) + `<rect x="312" y="778" width="840" height="8" rx="4" fill="#ECEAE4" opacity="0.25"/><rect x="312" y="778" width="300" height="8" rx="4" fill="#ECEAE4"/>` + K.word("0:42", 1376, 798, { anchor: "end" }))
+      // the play button, over the page
+      s.surface("lime", 620, 256, 360, 300, { kids: (b) => K.icon("play", b.x + 118, b.y + 85, 130, b) })
+      Fig.over(s)
+      s.bead(612, 782)
+      s.mount()
+    </script>
+  </body>
+</html>

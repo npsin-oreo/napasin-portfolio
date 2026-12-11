@@ -68,41 +68,44 @@ export function Shell({ screen, children, title = null, exactTitle, contact }: {
   const banner = useContext(ShellBannerContext)
   usePageTitle(title, exactTitle)
   useReveal(`${screen}-${typeof window !== 'undefined' ? window.location.hash : ''}`)
+  // f-12 (gate): the contact band is the page's contentinfo, so it sits after AppShell's main, not inside it.
   return (
-    <AppShell
-      height="auto"
-      mobileNav={mobileMenu}
-      banner={banner}
-      variant="surface"
-      topNav={
-        <TopNav
-          label={t('C00.shell.nav.label')}
-          heading={<TopNavHeading heading={t(isPhone ? 'C00.shell.brand.short' : 'C00.shell.brand')} headingHref="#/" as={BrandLink} />}
-          startContent={
-            <>
-              <TopNavItem label={t('C00.shell.nav.work')} href="#/work" isSelected={screen === 'work' || screen === 'case'} />
-              <TopNavItem label={t('C00.shell.nav.experiments')} href="#/work?tag=vibe-coding" isSelected={screen === 'experiments'} />
-              <TopNavItem label={t('C00.shell.nav.about')} href="#/about" isSelected={screen === 'about'} />
-              <TopNavItem label={t('C00.shell.nav.resume')} href="#/about?section=resume" isSelected={screen === 'resume'} />
-              <TopNavItem label={t('C00.shell.nav.services')} href="#/services" isSelected={screen === 'services'} />
-              <TopNavItem label={t('C00.shell.nav.contact')} as={ContactAnchor} />
-            </>
-          }
-          endContent={
-            <HStack gap={2} vAlign="center">
-              <BangkokTime />
-              <ThemeDot />
-            </HStack>
-          }
-        />
-      }
-    >
-      <VStack gap={0}>
-        {children}
-        <Contact words={contact} />
-        <CursorLabel off={banner != null} />
-      </VStack>
-    </AppShell>
+    <>
+      <AppShell
+        height="auto"
+        mobileNav={mobileMenu}
+        banner={banner}
+        variant="surface"
+        topNav={
+          <TopNav
+            label={t('C00.shell.nav.label')}
+            heading={<TopNavHeading heading={t(isPhone ? 'C00.shell.brand.short' : 'C00.shell.brand')} headingHref="#/" as={BrandLink} />}
+            startContent={
+              <>
+                <TopNavItem label={t('C00.shell.nav.work')} href="#/work" isSelected={screen === 'work' || screen === 'case'} />
+                <TopNavItem label={t('C00.shell.nav.experiments')} href="#/work?tag=vibe-coding" isSelected={screen === 'experiments'} />
+                <TopNavItem label={t('C00.shell.nav.about')} href="#/about" isSelected={screen === 'about'} />
+                <TopNavItem label={t('C00.shell.nav.resume')} href="#/about?section=resume" isSelected={screen === 'resume'} />
+                <TopNavItem label={t('C00.shell.nav.services')} href="#/services" isSelected={screen === 'services'} />
+                <TopNavItem label={t('C00.shell.nav.contact')} as={ContactAnchor} />
+              </>
+            }
+            endContent={
+              <HStack gap={2} vAlign="center">
+                <BangkokTime />
+                <ThemeDot />
+              </HStack>
+            }
+          />
+        }
+      >
+        <VStack gap={0}>
+          {children}
+          <CursorLabel off={banner != null} />
+        </VStack>
+      </AppShell>
+      <Contact words={contact} />
+    </>
   )
 }
 
@@ -159,14 +162,15 @@ function Contact({ words }: { words?: ContactWords }) {
                     type="supporting"
                     color="secondary"
                     className="np-hit"
-                    label={t('C00.contact.top.aria')}
                     onClick={(e) => {
                       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                       e.preventDefault()
                       goToTop()
                     }}
                   >
-                    {t('C00.contact.top')}
+                    {/* f-12 (gate): the name is the visible words, so a voice user can say what they see; the arrow is not read. */}
+                    {t('C00.contact.top').replace(/\s*↑$/, '')}
+                    {t('C00.contact.top').endsWith('↑') && <span aria-hidden> ↑</span>}
                   </Link>
                 </HStack>
                 <p className="np-wordmark" aria-hidden>{t('C00.contact.wordmark')}</p>

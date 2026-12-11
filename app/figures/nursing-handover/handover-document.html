@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="figure" content="1920x1200" />
+    <link rel="stylesheet" href="../_kit/kit.css" />
+    <link rel="stylesheet" href="../_kit/fig.css" />
+    <script src="../_kit/kit.js"></script>
+    <script src="../_kit/fig.js"></script>
+  </head>
+  <body>
+    <!-- A handover sheet as a tablet page: the patient row of bed 12A and three groups, Now, Watch (lime) and Next, with their rows and check marks. -->
+    <script>
+      const K = Kit
+      const s = Fig.scene(1000)
+      s.device(160, 110, 1280, 780)
+      s.surface("cobalt", 196, 146, 1208, 160, { kids: (b) => [K.avatar(b.x + 18, b.y + 18, 124, b), K.num("12A", b.x + 168, b.y + 104, b), K.bar(b.x + 360, b.y + 52, 320, 24, b), K.bar(b.x + 360, b.y + 94, 200, 16, { on: b.on, o: 0.45 }), K.chip(b.x + 900, b.y + 64, 120, 34, { on: b.on, o: 0.85 }), K.chip(b.x + 1040, b.y + 64, 120, 34, { on: b.on, o: 0.4 })] })
+      const group = (tone, x, w, title, rows) =>
+        s.surface(tone, x, 322, w, 520, { kids: (b) => [K.head(title, b.x + 26, b.y + 74, b)].concat(rows.map(([done, len], i) => {
+          const y = b.y + 128 + i * 96
+          return (i ? K.bar(b.x + 26, y - 20, b.w - 52, 3, { on: tone, o: 0.18 }) : "") +
+            (done ? K.icon("check", b.x + 26, y + 16, 40, b) : `<circle cx="${b.x + 46}" cy="${y + 36}" r="16" fill="none" stroke="${tone === "lime" ? "#1B1B19" : "#ECEAE4"}" stroke-width="4" opacity="0.6"/>`) +
+            K.bar(b.x + 90, y + 26, len, 20, { on: tone, o: done ? 0.9 : 0.5 })
+        })) })
+      group("cobalt", 196, 470, "Now", [[1, 300], [1, 240], [1, 330], [1, 200]])
+      group("lime", 682, 300, "Watch", [[0, 150], [0, 170], [1, 120]])
+      group("dark", 998, 406, "Next", [[0, 250], [0, 200], [0, 270], [0, 180]])
+      s.mount()
+    </script>
+  </body>
+</html>

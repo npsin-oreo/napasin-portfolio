@@ -8,11 +8,18 @@ export const studio44: CaseBody = {
   slug: 'studio-44',
   scope: 'The four-step flow, the review screen, the rules for what the AI may change, and the Thai interface.',
   role: copy['C02.role.studio-44'],
+  part: copy['C02.part.studio-44'],
   workedWith: ['AI agents (Atelier)'],
   skills: ['AI product UX', 'Human-in-the-loop', 'Claude Code'],
   what: 'Studio 44 is a personal desktop app for a creator who cuts short vertical clips by hand. The AI makes a first draft of the cut, and the creator checks it.',
   resultLong: 'A working prototype in which a clip goes through four steps, from raw file to a finished video, and every cut the AI made can be seen, explained and overruled.',
   sections: [
+    {
+      id: 'problem', label: 'Problem', heading: 'Most of the editing time goes on three things',
+      blocks: [
+        { kind: 'p', text: 'Each clip took one to two hours of hand editing. Most of it went on choosing which points to keep, watching the raw footage, and cutting the shots. The aim for the app was a clip in about twenty minutes, spent checking the AI’s draft. That is a target I have not measured.' },
+      ],
+    },
     {
       id: 'built', label: 'What was built', heading: 'An editing room for one',
       blocks: [
@@ -20,12 +27,6 @@ export const studio44: CaseBody = {
         { kind: 'p', text: 'The app is a desktop tool that sits next to the editing app the creator already uses. Each clip runs through four steps: upload, the AI’s draft, review sentence by sentence, render.' },
         { kind: 'pair', images: [still('studio-44', 1), still('studio-44', 4)] },
         { kind: 'p', text: 'I built it as an experiment in working with an AI partner on a tool for one person: a real need, a single user and no one to hand it off to.' },
-      ],
-    },
-    {
-      id: 'problem', label: 'Problem', heading: 'Most of the editing time goes on three things',
-      blocks: [
-        { kind: 'p', text: 'Each clip took one to two hours of hand editing. Most of it went on choosing which points to keep, watching the raw footage, and cutting the shots. The aim for the app was a clip in about twenty minutes, spent checking the AI’s draft. That is a target I have not measured.' },
       ],
     },
     {

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="figure" content="1920x1080" />
+    <link rel="stylesheet" href="../_kit/kit.css" />
+    <link rel="stylesheet" href="../_kit/fig.css" />
+    <script src="../_kit/kit.js"></script>
+    <script src="../_kit/fig.js"></script>
+  </head>
+  <body>
+    <!-- One note component in three places: a phone, a desktop window, and a panel docked inside a larger system's window (the lime one). -->
+    <script>
+      const K = Kit
+      const s = Fig.scene(900)
+      // a phone
+      s.device(70, 150, 290, 600, { bezel: 14 })
+      s.surface("cobalt", 96, 176, 238, 110, { kids: (b) => [K.avatar(b.x + 14, b.y + 14, 82, b), K.bar(b.x + 112, b.y + 32, 100, 20, b), K.bar(b.x + 112, b.y + 66, 70, 14, { on: b.on, o: 0.45 })] })
+      s.card("cobalt", 96, 302, 238, 310, { title: "Note", bars: [186, 160, 190, 120] })
+      s.surface("dark", 96, 628, 238, 86, { kids: (b) => [K.icon("mic", b.x + 18, b.y + 22, 42, b), K.wave(b.x + 74, b.y + 18, 150, 50, [0.4, 0.9, 0.5, 1, 0.6, 0.3, 0.7], b)] })
+      // a desktop window
+      s.window(410, 130, 500, 640)
+      s.surface("dark", 426, 202, 468, 110, { kids: (b) => [K.avatar(b.x + 14, b.y + 14, 82, b), K.bar(b.x + 114, b.y + 30, 190, 22, b), K.bar(b.x + 114, b.y + 66, 120, 14, { on: b.on, o: 0.45 }), K.chip(b.x + 360, b.y + 40, 86, 30, { on: b.on, o: 0.6 })] })
+      s.card("cobalt", 426, 328, 468, 320, { title: "Note", icon: "spark", bars: [400, 350, 410, 240] })
+      s.button("dark", 426, 664, 226, 78)
+      s.surface("cobalt", 668, 664, 226, 78, { kids: (b) => K.icon("check", b.x + 92, b.y + 18, 42, b) })
+      // a larger system's window with the note docked at its side
+      s.window(960, 90, 570, 720)
+      s.surface("cobalt", 976, 162, 286, 130, { kids: (b) => [K.avatar(b.x + 14, b.y + 14, 102, b), K.bar(b.x + 134, b.y + 36, 130, 22, b), K.bar(b.x + 134, b.y + 74, 90, 14, { on: b.on, o: 0.45 })] })
+      s.tile("cobalt", 976, 308, 286, 170, { icon: "pulse", num: "72" })
+      s.surface("cobalt", 976, 494, 286, 286, { kids: (b) => [0, 1, 2, 3].map((i) => K.row(b.x + 8, b.y + 14 + i * 66, b.w - 16, { on: b.on, active: i === 1, len: [90, 100, 70, 100][i] })) })
+      s.card("lime", 1278, 162, 236, 470, { title: "Note", bars: [184, 160, 190, 120, 170, 140, 90] })
+      s.button("dark", 1278, 648, 236, 132)
+      s.mount()
+    </script>
+  </body>
+</html>

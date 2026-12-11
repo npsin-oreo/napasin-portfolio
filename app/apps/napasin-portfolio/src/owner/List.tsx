@@ -13,7 +13,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { PUBLISH_FIELD } from '~/content/evidence'
 import { Page } from '~/pages/Shell'
 import { useIsPhone } from '~/pages/shared'
-import { t6 } from './copy'
+import { t6, t6n } from './copy'
 import { blocks, isNeeding, ownerRows, STATUS_ORDER, type Come, type Owed, type Row, type SampleState } from './model'
 import { listHref, OwnerShell, SampleBanner, statusMeans, statusName, StatusBadge } from './OwnerShell'
 
@@ -124,13 +124,32 @@ export function OwnerList({ params }: { params: URLSearchParams }) {
   )
 }
 
+/** f-14: a Draft with a written body is read as its real case study page (prototype only), marked "Draft, not public" at the top. */
+const isDraft = (r: Row) => r.study.status === 'draft' && r.hasBody
+function ReadDraft({ r }: { r: Row }) {
+  return (
+    <Link href={`#/case/${r.study.slug}`} type="supporting" hasUnderline color="primary" label={t6('C06.row.read.aria', { title: r.study.title })} onClick={(e) => e.stopPropagation()}>
+      {t6('C06.row.read')}
+    </Link>
+  )
+}
+
 type RowsProps = { rows: Row[]; open: Set<string>; toggle: (slug: string) => void; backQuery: (slug: string) => string }
 
 function WordsCell({ r }: { r: Row }) {
   return r.words === null ? <Text color="secondary">{t6('C06.row.words.none')}</Text> : <Text hasTabularNumbers>{t6('C06.row.words', { words: num(r.words) })}</Text>
 }
 function OwedCell({ r }: { r: Row }) {
-  return r.blocking ? <Text weight="medium" hasTabularNumbers>{t6('C06.row.owed', { n: r.blocking })}</Text> : <Text color="secondary">{t6('C06.row.owed.none')}</Text>
+  const owed = r.blocking ? <Text weight="medium" hasTabularNumbers>{t6('C06.row.owed', { n: r.blocking })}</Text> : <Text color="secondary">{t6('C06.row.owed.none')}</Text>
+  // f-14: the illustrations standing in for real pictures, under the count, so they are not forgotten (not counted as owed).
+  const illus = r.owed.filter((o) => o.kind === 'illustration').length
+  if (!illus) return owed
+  return (
+    <VStack gap={0.5} hAlign="start">
+      {owed}
+      <Text type="supporting" color="secondary" hasTabularNumbers>{t6n('C06.row.illus', illus)}</Text>
+    </VStack>
+  )
 }
 /**
  * The status, and "Was public" under a Held row that was published. The publish mark is not repeated per row: it follows from the
@@ -157,7 +176,10 @@ function RowsTable({ rows, open, toggle, backQuery }: RowsProps) {
     panelVariant: 'muted',
   })
   const columns: TableColumn<Row>[] = [
-    { key: 'title', header: t6('C06.col.title'), width: proportional(2.6, { minWidth: 260 }), renderCell: (r) => <Text weight="medium">{r.study.title}</Text> },
+    {
+      key: 'title', header: t6('C06.col.title'), width: proportional(2.6, { minWidth: 260 }),
+      renderCell: (r) => (isDraft(r) ? <VStack gap={1} hAlign="start"><Text weight="medium">{r.study.title}</Text><ReadDraft r={r} /></VStack> : <Text weight="medium">{r.study.title}</Text>),
+    },
     { key: 'project', header: t6('C06.col.project'), width: proportional(1.4, { minWidth: 120 }), renderCell: (r) => (r.study.project ? <Text>{r.study.project}</Text> : <Text color="secondary">{t6('C06.row.project.none')}</Text>) },
     { key: 'status', header: t6('C06.col.status'), width: proportional(1.6, { minWidth: 150 }), renderCell: (r) => <StatusCell r={r} /> },
     { key: 'words', header: t6('C06.col.words'), width: proportional(1.1, { minWidth: 100 }), align: 'end', renderCell: (r) => <WordsCell r={r} /> },
@@ -177,10 +199,13 @@ function PhoneList({ rows, open, toggle, backQuery }: RowsProps) {
             key={r.study.slug}
             label={<Text weight="medium">{r.study.title}</Text>}
             description={
-              <HStack gap={2} vAlign="center" wrap="wrap">
-                <StatusBadge status={r.status} />
-                <OwedCell r={r} />
-              </HStack>
+              <VStack gap={1} hAlign="start">
+                <HStack gap={2} vAlign="center" wrap="wrap">
+                  <StatusBadge status={r.status} />
+                  <OwedCell r={r} />
+                </HStack>
+                {isDraft(r) && <ReadDraft r={r} />}
+              </VStack>
             }
             onClick={() => toggle(r.study.slug)}
             align="first-line"
@@ -234,6 +259,8 @@ function owedLines(o: Owed): { label: string; lines: ReactNode[] } {
       return { label: t6('C06.owed.words.over', { words: num(o.words), n: num(o.cut) }), lines: [where] }
     case 'check':
       return { label: t6('C06.owed.check', { what: o.what }), lines: [where] }
+    case 'illustration':
+      return { label: t6('C06.illus.item', { caption: o.caption }), lines: [where] }
   }
 }
 
@@ -261,7 +288,8 @@ function RowDetail({ r, backQuery }: { r: Row; backQuery: string }) {
   // One rule with the row's count (model.ts `blocks`): "owed by you" holds only what holds the case study back; what the owner may
   // still make but that does not hold it back (an optional figure, a reading time not counted yet) is its own group, never counted.
   const owed = r.owed.filter(blocks)
-  const optional = r.owed.filter((o) => !blocks(o))
+  const optional = r.owed.filter((o) => !blocks(o) && o.kind !== 'illustration')
+  const illustrations = r.owed.filter((o) => o.kind === 'illustration')
   // Groups with items sit side by side; an empty one is one line under them (a Draft or Held row only), never a column of its own.
   const settledRow = r.status === 'ready' || r.status === 'published'
   const empties = settledRow
@@ -279,10 +307,11 @@ function RowDetail({ r, backQuery }: { r: Row; backQuery: string }) {
       {r.status === 'held' && r.wasPublic && <Text>{t6('C06.row.held.note')}</Text>}
       {(r.status === 'draft' || (r.status === 'held' && !r.wasPublic)) && <Text type="supporting" color="secondary">{statusMeans(r.status)}</Text>}
 
-      {(owed.length > 0 || optional.length > 0 || r.come.length > 0 || r.left.length > 0) && (
+      {(owed.length > 0 || optional.length > 0 || illustrations.length > 0 || r.come.length > 0 || r.left.length > 0) && (
         <div className="np-owner-groups">
           {owed.length > 0 && <Group label={t6('C06.owed.label')}>{owed.map(owedItem)}</Group>}
           {optional.length > 0 && <Group label={t6('C06.optional.label')} intro={t6('C06.optional.intro')}>{optional.map(owedItem)}</Group>}
+          {illustrations.length > 0 && <Group label={t6('C06.illus.label')} intro={t6('C06.illus.intro')}>{illustrations.map(owedItem)}</Group>}
           {r.come.length > 0 && (
             <Group label={t6('C06.come.label')}>
               {r.come.map((c, i) => <ListItem key={i} label={<Text>{comeLabel(c)}</Text>} description={<Text type="supporting" color="secondary">{comeState(c)}</Text>} />)}
@@ -304,6 +333,7 @@ function RowDetail({ r, backQuery }: { r: Row; backQuery: string }) {
       {empties.length > 0 && <Text type="supporting" color="secondary">{empties.join(' ')}</Text>}
 
       <HStack gap={6} vAlign="center" wrap="wrap">
+        {isDraft(r) && <ReadDraft r={r} />}
         <Link href={`#/owner/preview/${r.study.slug}?${backQuery}`} hasUnderline color="primary" label={t6('C06.row.preview.aria', { title: r.study.title })}>
           {t6('C06.row.preview')}
         </Link>

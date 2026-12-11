@@ -362,7 +362,11 @@ html { scroll-padding-top: 72px; }
   background: color-mix(in srgb, var(--color-background-popover) 88%, transparent);
   color: var(--color-text-primary);
   pointer-events: none;
+  /* f-14 (G4): on the picture it read as part of the screenshot's own UI. It shows for keyboard focus only; the pointer has its pill
+     ("Enlarge") and a phone has "Tap to enlarge" under the first figure. */
+  opacity: 0;
 }
+.np-openable:focus-visible .np-enlarge, .np-openable:has(:focus-visible) .np-enlarge { opacity: 1; }
 
 /* A text-sized link stands in a 44px target on touch screens (T1): an invisible area around it, so nothing moves on the page. */
 @media (pointer: coarse) {
@@ -387,7 +391,9 @@ html { scroll-padding-top: 72px; }
   }
 }
 
-/* Captions (S5): one line height, so a second line reads as the same caption. */
+/* Captions (S5, f-14 G2): the figcaption itself takes the supporting size, so its line box is 13px x 1.4 (about 18px) and a second line
+   reads as the same caption; before, the 17px body strut of the figcaption held the lines 24px apart. Held to the 640 measure (G3). */
+.np-caption { font-size: var(--text-supporting-size); max-inline-size: 640px; }
 .np-caption, .np-caption * { line-height: 1.4; }
 /* "Tap to enlarge" in secondary ink; lime only while the figure is pressed. */
 .np-hint { color: var(--color-text-secondary); }
@@ -398,9 +404,14 @@ figure:has(.np-openable:active) .np-hint { color: var(--color-text-accent); }
 
 /* Points as rows of title and text side by side (the third list of three on a page): four of nine, then five. */
 .np-point-split { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--spacing-1); column-gap: var(--spacing-6); align-items: baseline; }
+/* f-14 (C-2): the title on three of the body's nine columns, the text from the fourth column line, held to the measure, so the text
+   starts on a line the page already uses. Services' main is eight columns wide (np-point-split--8). */
 @container page (min-width: 54rem) {
-  .np-point-split { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
+  .np-point-split { --np-of: 9; grid-template-columns: calc((100% - (var(--np-of) - 1) * var(--grid-gutter)) * 3 / var(--np-of) + 2 * var(--grid-gutter)) minmax(0, 640px); column-gap: var(--grid-gutter); }
+  .np-point-split--8 { --np-of: 8; }
 }
+/* f-14 (C-3): the pair "what the agents did" / "what I did by hand": two sections side by side, each opened by its own label. */
+.np-duo { row-gap: var(--spacing-10); padding-block-start: var(--spacing-10); }
 
 /* The work index (W1): a grid, not a masonry, since every cover has one shape. Six tracks: a work spans two (rows of three); the
    remainder of a count that does not divide by three opens the list as larger works spanning three (rows of two). One column on a
@@ -417,3 +428,6 @@ figure:has(.np-openable:active) .np-hint { color: var(--color-text-accent); }
 @container page (min-width: 54rem) {
   .np-cols--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: var(--spacing-5); }
 }
+
+/* f-14 (H-2): the portrait keeps its width beside the status lines. */
+.np-hero-portrait { flex: none; }

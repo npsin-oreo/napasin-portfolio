@@ -4,277 +4,131 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1600, height=1000" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- the cover's own copy of ../_kit (node ../_kit/install.mjs refreshes kit.css, kit.js and fonts/) -->
+    <link rel="stylesheet" href="kit.css" />
+    <script src="kit.js"></script>
     <style>
-      /* Objects on a dark table, one light from the upper left (the kit of clinic-from-zero).
-         Ground, cobalt, lime, ink stay the family. */
-      :root {
-        --ground: #191917;
-        --ink: #edebe5;
-        --field: #2433e0;
-        --lime: #d4ff3a;
-      }
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        margin: 0;
-        width: 1600px;
-        height: 1000px;
-        overflow: hidden;
-        background: var(--ground);
-      }
-      #root {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        background: var(--ground);
-      }
-      #table,
-      #stage,
-      #grain {
-        position: absolute;
-        inset: 0;
-      }
-      /* the table: lit from the upper left, falling off to the lower right */
-      #table {
-        background:
-          radial-gradient(1500px 1100px at 22% 12%, rgba(237, 235, 229, 0.075), rgba(237, 235, 229, 0) 70%),
-          radial-gradient(1400px 900px at 100% 100%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 70%),
-          var(--ground);
-      }
-      #stage svg,
-      #grain svg {
-        display: block;
-        width: 1600px;
-        height: 1000px;
-      }
-      #grain {
-        mix-blend-mode: overlay;
-        opacity: 0.34;
-        pointer-events: none;
-      }
-      .side {
-        fill: #141f9c;
-      }
-      .top {
-        fill: url(#face);
-      }
-      .rim {
-        fill: none;
-        stroke: url(#rim);
-        stroke-width: 1.5;
-      }
-      .lit {
-        fill: #5a68ff;
-        opacity: 0;
-      }
-      /* the way round: scored into the table */
-      #track {
-        fill: none;
-        stroke: var(--ink);
-        stroke-width: 3;
-        opacity: 0.4;
-      }
-      #track-shade {
-        fill: none;
-        stroke: #000;
-        stroke-width: 3;
-        opacity: 0.6;
-      }
-      /* a check: a thin ink rod lying across the way, with its shadow */
-      .check-rod {
-        stroke: var(--ink);
-        stroke-width: 4;
-        stroke-linecap: butt;
-        opacity: 0.62;
-      }
-      .check-shade {
-        stroke: #000;
-        stroke-width: 5;
-        stroke-linecap: butt;
-        opacity: 0.55;
-      }
+      html, body { margin: 0; width: 1600px; height: 1000px; }
+      #root { width: 100%; height: 100%; }
     </style>
   </head>
   <body>
-    <div
-      id="root"
-      data-composition-id="main"
-      data-start="0"
-      data-duration="6"
-      data-width="1600"
-      data-height="1000"
-    >
+    <!-- Designing How Design Works. The team's board lies on the table as a window: a kanban of four columns
+         (Brief, Plan, Build, Check) with three gates on the column borders. The cases move one column to the
+         right in a wave, the lime one last; when it reaches Check the built screen rises beside the board.
+         The still is the frame at 4.7 s. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1600" data-height="1000">
       <div id="table" class="clip" data-start="0" data-duration="6" data-track-index="0"></div>
-
-      <!-- Four roles stand around the designer's desk, and the work goes round from one to the next.
-           Three bars reach out from the desk across the way: the work waits there until the desk lets it through. -->
-      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1">
-        <svg viewBox="0 0 1600 1000" aria-hidden="true">
-          <defs>
-            <!-- one light for the whole room: the gradient spans all blocks, not each one -->
-            <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="144" y1="120" x2="1456" y2="820">
-              <stop offset="0" stop-color="#3646ee" />
-              <stop offset="0.5" stop-color="#2635e0" />
-              <stop offset="1" stop-color="#1b29c4" />
-            </linearGradient>
-            <linearGradient id="rim" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0.25" y2="1">
-              <stop offset="0" stop-color="#ffffff" stop-opacity="0.34" />
-              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.05" />
-              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
-            </linearGradient>
-            <radialGradient id="ball" cx="0.36" cy="0.3" r="0.8">
-              <stop offset="0" stop-color="#f6ffc9" />
-              <stop offset="0.28" stop-color="#deff5c" />
-              <stop offset="0.7" stop-color="#d4ff3a" />
-              <stop offset="1" stop-color="#93b81a" />
-            </radialGradient>
-            <radialGradient id="spill">
-              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0.24" />
-              <stop offset="0.35" stop-color="#d4ff3a" stop-opacity="0.11" />
-              <stop offset="1" stop-color="#d4ff3a" stop-opacity="0" />
-            </radialGradient>
-            <filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
-              <feGaussianBlur stdDeviation="20" />
-            </filter>
-            <filter id="tight" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
-              <feGaussianBlur stdDeviation="5" />
-            </filter>
-            <filter id="dotshade" x="-1" y="-1" width="3" height="3">
-              <feGaussianBlur stdDeviation="6" />
-            </filter>
-          </defs>
-
-          <!-- shadows of the roles and the desk: a wide soft one and a tight contact one (filled by the script) -->
-          <g id="shade-soft" filter="url(#soft)" opacity="0.6" transform="translate(16 34)"></g>
-          <g id="shade-tight" filter="url(#tight)" opacity="0.75" transform="translate(4 16)"></g>
-
-          <!-- the way round, seen only in the gaps -->
-          <rect id="track-shade" x="311.5" y="250" width="850" height="444" rx="6" />
-          <rect id="track" x="310" y="248" width="850" height="444" rx="6" />
-
-          <!-- the three checks, drawn back under the desk when they open -->
-          <g id="check-1" class="check">
-            <line class="check-shade" x1="543" y1="354" x2="543" y2="208" />
-            <line class="check-rod" x1="540" y1="350" x2="540" y2="204" />
-          </g>
-          <g id="check-2" class="check">
-            <line class="check-shade" x1="1023" y1="394" x2="1207" y2="394" />
-            <line class="check-rod" x1="1020" y1="390" x2="1204" y2="390" />
-          </g>
-          <g id="check-3" class="check">
-            <line class="check-shade" x1="983" y1="574" x2="983" y2="740" />
-            <line class="check-rod" x1="980" y1="570" x2="980" y2="736" />
-          </g>
-
-          <!-- the roles and the designer's desk: a side face, a top face, a lit rim, and the shade a role holds with the work -->
-          <g id="blocks"></g>
-
-          <!-- the piece of work: a small glossy lime tile, its light on what it passes, its shadow away from the light -->
-          <g id="work">
-            <circle cx="0" cy="5" r="142" fill="url(#spill)" />
-            <rect x="-14" y="-6" width="42" height="42" rx="7" fill="#000" opacity="0.5" filter="url(#dotshade)" />
-            <rect x="-20" y="-14" width="40" height="40" rx="6" fill="#86a814" />
-            <rect x="-20" y="-20" width="40" height="40" rx="6" fill="url(#ball)" />
-            <rect x="-19.25" y="-19.25" width="38.5" height="38.5" rx="5.25" fill="none" stroke="url(#rim)" stroke-width="1.5" />
-            <ellipse cx="-8" cy="-10" rx="6" ry="3.5" fill="#ffffff" opacity="0.4" transform="rotate(-35 -8 -10)" />
-          </g>
-        </svg>
-      </div>
-
-      <!-- film grain: one fixed-seed noise field, never animated -->
-      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2">
-        <svg viewBox="0 0 1600 1000" aria-hidden="true">
-          <filter id="noise" x="0" y="0" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" />
-            <feColorMatrix
-              type="matrix"
-              values="0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0 0 0 0 1"
-            />
-          </filter>
-          <rect width="1600" height="1000" filter="url(#noise)" />
-        </svg>
-      </div>
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1"></div>
+      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2"></div>
     </div>
     <script>
-      const tl = gsap.timeline({ paused: true });
-      const NS = "http://www.w3.org/2000/svg";
-      const T = 12; // the thickness of a block
+      // ---- the picture, assembled (the cases lie in their columns of the start; the still is after the wave) ----
+      const s = Kit.scene({ w: 1600, h: 1000, travel: 32 })
+      s.window(176, 100, 1248, 800) // content 176..1424 x 156..900
 
-      // a block is six rects that share one geometry: two shadows, a side, a top, the in-use shade, the rim
-      const put = (parent, attrs) => {
-        const el = document.createElementNS(NS, attrs.tag || "rect");
-        Object.keys(attrs).forEach((k) => k !== "tag" && el.setAttribute(k, attrs[k]));
-        parent.appendChild(el);
-        return el;
-      };
-      const geo = (v, dy, inset) => {
-        const a = {};
-        if ("x" in v) a.x = v.x + inset;
-        if ("y" in v) a.y = v.y + dy + inset;
-        if ("width" in v) a.width = v.width - inset * 2;
-        if ("height" in v) a.height = v.height - inset * 2;
-        return a;
-      };
-      const block = (id, x, y, width, height) => {
-        const v = { x, y, width, height };
-        put(document.querySelector("#shade-soft"), { id: `${id}-s1`, rx: 6, ...geo(v, 0, 0) });
-        put(document.querySelector("#shade-tight"), { id: `${id}-s2`, rx: 6, ...geo(v, 0, 0) });
-        const g = put(document.querySelector("#blocks"), { tag: "g", id });
-        put(g, { id: `${id}-side`, class: "side", rx: 6, ...geo(v, T, 0) });
-        put(g, { id: `${id}-top`, class: "top", rx: 6, ...geo(v, 0, 0) });
-        put(g, { id: `${id}-lit`, class: "lit", rx: 6, ...geo(v, 0, 0) });
-        put(g, { id: `${id}-rim`, class: "rim", rx: 5.25, ...geo(v, 0, 0.75) });
-      };
+      const rect = (x, y, w, h, rx, a) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${a}/>`
+      // four columns, cobalt, never move
+      const CX = 196, CW = 195, STEP = 223, CY = 176, CH = 664
+      ;["Brief", "Plan", "Build", "Check"].forEach((label, i) =>
+        s.surface("cobalt", CX + i * STEP, CY, CW, CH, {
+          kids: (b) => [Kit.word(label, b.x + 18, b.y + 64, b)],
+        }),
+      )
+      // three gates on the column borders: a standing pill; it lights when a case has crossed it
+      ;[0, 1, 2].forEach((i) => {
+        const cx = CX + CW + i * STEP + 14
+        s.add(
+          rect(cx - 8, 214, 16, 72, 8, `fill="#0f0f0e" stroke="#ECEAE4" stroke-opacity="0.35" stroke-width="2.5"`) +
+            rect(cx - 8, 214, 16, 72, 8, `class="gate" id="gate${i}" fill="#ECEAE4" opacity="0"`),
+        )
+      })
 
-      // the roles
-      block("role-1", 144, 170, 332, 400);
-      block("role-2", 572, 170, 884, 156);
-      block("role-3", 1044, 422, 412, 368);
-      block("role-4", 144, 594, 804, 196);
-      // the designer's desk
-      block("desk", 500, 350, 520, 220);
+      // cases: a card is its own group (shadow, face, writing) so that it can slide as one
+      const CARW = 171, CARH = 108, ROW = 124, RY = 276
+      const card = (id, tone, col, row, label) => {
+        const x = CX + col * STEP + 12, y = RY + row * ROW
+        const face = { dark: ["#0f0f0e", "url(#k-darkface)"], lime: ["#93b81a", "url(#k-limeface)"] }[tone]
+        const on = tone
+        const kids = label
+          ? Kit.word(label, x + 16, y + 56, { on }) + Kit.bar(x + 16, y + 74, 100, 16, { on, o: 0.55 })
+          : Kit.bar(x + 16, y + 30, 120, 16, { on, o: 0.4 }) + Kit.bar(x + 16, y + 60, 80, 16, { on, o: 0.25 })
+        s.comps.push({
+          y,
+          svg:
+            `<g class="case"${id ? ` id="${id}"` : ""}>` +
+            rect(x + 12, y + 26, CARW, CARH, 6, `filter="url(#k-soft)" opacity="0.55"`) +
+            rect(x + 7, y + 19, CARW, CARH, 6, `filter="url(#k-tight)" opacity="0.8"`) +
+            rect(x, y + 10, CARW, CARH, 6, `fill="${face[0]}"`) +
+            rect(x, y, CARW, CARH, 6, `fill="${face[1]}"`) +
+            kids +
+            rect(x + 0.75, y + 0.75, CARW - 1.5, CARH - 1.5, 5.25, `class="k-rim"`) +
+            `</g>`,
+        })
+      }
+      // those that wait where they are: the backlog and what is done
+      ;[[0, 0], [1, 0], [2, 2], [3, 1]].forEach(([c, r]) => card(null, "dark", c, r, null))
+      // the cases that move: where they are at the start (the still has each one column to the right)
+      card("c4", "dark", 0, 3, "C-04")
+      card("c3", "dark", 0, 2, "C-03")
+      card("c2", "dark", 1, 1, "C-02")
+      card("c1", "lime", 2, 0, "C-01")
 
-      // the way round: [x, y, leave the last place, arrive, the role that takes the work or null at a check]
-      const stops = [
-        [506, 248, 0.3, 0.75, null],
-        [1160, 248, 1.15, 1.75, "#role-2"],
-        [1160, 356, 2.1, 2.5, null],
-        [1160, 692, 2.9, 3.4, "#role-3"],
-        [1014, 692, 3.75, 4.15, null],
-        [310, 692, 4.55, 5.15, "#role-4"],
-        [310, 248, 5.35, 5.85, "#role-1"],
-      ];
-      // a check draws back under the desk after the work has waited, and reaches out again behind it:
-      // [id, axis, by, open, close]
-      const checks = [
-        ["#check-1", "y", 84, 0.95, 1.5],
-        ["#check-2", "x", -84, 2.7, 3.2],
-        ["#check-3", "y", -84, 4.35, 4.9],
-      ];
+      // the built screen, a small page drawn on the lime piece, rises beside the board when C-01 is in Check
+      const well = (x, y, w, h) => rect(x, y, w, h, 6, `fill="#b4dd24"`)
+      s.surface("lime", 1076, 176, 328, 400, {
+        group: 1,
+        kids: (b) => [
+          Kit.icon("spark", 1100, 200, 46, b),
+          Kit.chip(1296, 208, 84, 30, { on: b.on, o: 0.85 }),
+          Kit.bar(1100, 280, 220, 28, b),
+          Kit.bar(1100, 324, 150, 16, { on: b.on, o: 0.5 }),
+          well(1100, 368, 132, 176),
+          well(1248, 368, 132, 80),
+          well(1248, 464, 132, 80),
+          Kit.bar(1114, 506, 80, 16, { on: b.on, o: 0.7 }),
+        ],
+      })
+      // the owner, who makes the checks: stays where it is
+      s.surface("cobalt", 1076, 604, 328, 224, {
+        kids: (b) => [
+          Kit.avatar(1096, 624, 88, b),
+          Kit.bar(1200, 640, 170, 22, b),
+          Kit.bar(1200, 678, 110, 14, { on: b.on, o: 0.45 }),
+          Kit.spark(1100, 742, 270, 52, [0.15, 0.3, 0.25, 0.55, 0.5, 0.9], b),
+        ],
+      })
+      s.mount()
 
-      tl.set("#work", { x: 310, y: 248 }, 0);
-      tl.set(".check", { x: 0, y: 0 }, 0);
-      tl.set("#role-1-lit", { opacity: 0.3 }, 0);
+      // ---- the motion ----
+      window.__timelines = window.__timelines || {}
+      const tl = gsap.timeline({ paused: true })
+      const T = 32, DX = 8
+      tl.set("[class*='k-comp g1']", { x: DX, y: T }, 0)
+      tl.set("[class*='k-comp g1'] .k-shade", { opacity: 0.26 }, 0)
+      tl.set("[class*='k-comp g1'] .k-kids", { opacity: 0.55 }, 0)
+      tl.set("[class*='k-sh g1']", { x: -10, y: -16, opacity: 0.5 }, 0)
+      // the wave: each case one column to the right, the lime one last
+      const moves = [["c4", 0.5], ["c3", 1.1], ["c2", 1.7], ["c1", 2.4]]
+      moves.forEach(([id, at]) => tl.to("#" + id, { x: STEP, duration: id === "c1" ? 0.75 : 0.65, ease: "power3.inOut" }, at))
+      // a gate lights as a case crosses it
+      ;[["#gate0", 0.78], ["#gate1", 1.98], ["#gate2", 2.72]].forEach(([g, at]) => tl.to(g, { opacity: 0.9, duration: 0.3, ease: "power2.out" }, at))
+      // the built screen rises when the lime case is in Check
+      tl.to(".k-comp.g1", { x: 0, y: 0, duration: 0.7, ease: "power3.out" }, 3.1)
+      tl.to(".k-sh.g1", { x: 0, y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 3.1)
+      tl.to(".k-comp.g1 .k-shade", { opacity: 0, duration: 0.5, ease: "power2.out" }, 3.1)
+      tl.to(".k-comp.g1 .k-kids", { opacity: 1, duration: 0.45, ease: "power2.out" }, 3.2)
+      // assembled from 3.9 to 5.0 (the still is the frame at 4.7), then everything goes back to the start
+      tl.to(".case", { x: 0, duration: 0.8, ease: "power2.inOut" }, 5.0)
+      tl.to(".gate", { opacity: 0, duration: 0.5, ease: "power2.inOut" }, 5.0)
+      tl.to(".k-comp.g1", { x: DX, y: T, duration: 0.65, ease: "power2.inOut" }, 5.0)
+      tl.to(".k-sh.g1", { x: -10, y: -16, opacity: 0.5, duration: 0.65, ease: "power2.inOut" }, 5.0)
+      tl.to(".k-comp.g1 .k-shade", { opacity: 0.26, duration: 0.6, ease: "power2.inOut" }, 5.0)
+      tl.to(".k-comp.g1 .k-kids", { opacity: 0.55, duration: 0.6, ease: "power2.inOut" }, 5.0)
+      tl.set({}, {}, 6)
 
-      let holder = "#role-1";
-      stops.forEach(([x, y, go, land, role]) => {
-        // the role lets go as the work leaves, the next one steps up as it comes in
-        if (holder) tl.to(`${holder}-lit`, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, go + 0.15);
-        tl.to("#work", { x, y, duration: land - go, ease: "power3.inOut" }, go);
-        if (role) tl.to(`${role}-lit`, { opacity: 0.3, duration: 0.25, ease: "power2.out" }, go + (land - go) * 0.4);
-        holder = role;
-      });
-      checks.forEach(([id, axis, by, open, close]) => {
-        tl.to(id, { [axis]: by, duration: 0.25, ease: "power3.out" }, open);
-        tl.to(id, { [axis]: 0, duration: 0.3, ease: "power2.inOut" }, close);
-      });
-
-      window.__timelines["main"] = tl;
-      tl.seek(0);
+      window.__timelines["main"] = tl
+      tl.seek(0)
     </script>
   </body>
 </html>

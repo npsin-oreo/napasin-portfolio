@@ -2,7 +2,6 @@
    Layout primitives, spacing and type come from Astryx components and the themes; site.css holds only what they cannot say. */
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
-@import "@uid/theme/uid.css";
 @import "./built/np.css";
 @import "./built/np-field.css";
 /* The column grid, the masonry and the hand-made effects (each one named and reasoned in design/direction.md). */

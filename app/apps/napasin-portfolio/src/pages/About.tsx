@@ -175,7 +175,8 @@ export function About({ toResume, printOff }: { toResume: boolean; printOff: boo
       </Page>
 
       {/* How I work: the shared block (C05.how.*, R7) on the cobalt field, beside its label like every section */}
-      <FieldPage label={ts('C05.how.title')}>
+      {/* f-12 (gate): no name on the band; the section inside is named by its heading, so the page has one "How I work". */}
+      <FieldPage>
         <HowIWork layout="aside" id="np-how-about" onField />
       </FieldPage>
       </div>

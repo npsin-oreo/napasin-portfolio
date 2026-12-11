@@ -4,13 +4,6 @@
 
 import { copy } from './copy'
 import { fact, factPart, type FactId } from './facts'
-import { atelier } from './studies/atelier'
-import { nrvKnowledge } from './studies/nrv-knowledge'
-import { nursingHandover } from './studies/nursing-handover'
-import { presscribeClinicalNotes } from './studies/presscribe-clinical-notes'
-import { studio44 } from './studies/studio-44'
-import { symptomChecker } from './studies/symptom-checker'
-import { vaPrototype } from './studies/va-prototype'
 
 /** F-13 and C-00's contact rows. The status is set by hand (C00.shell.status); it is tied to no calendar. */
 export const person = {
@@ -38,7 +31,6 @@ export const tags: Tag[] = [
   { id: 'service-design', label: 'Service design', kind: 'discipline' },
   { id: 'product-design', label: 'Product design', kind: 'discipline' },
   { id: 'research', label: 'Research', kind: 'discipline' },
-  { id: 'brand', label: 'Brand', kind: 'discipline' },
   { id: 'vibe-coding', label: 'Vibe coding', kind: 'discipline' },
   { id: 'healthcare', label: 'Healthcare', kind: 'domain' },
   { id: 'enterprise', label: 'Enterprise', kind: 'domain' },
@@ -58,7 +50,7 @@ export const tagById = (id: string) => tags.find((t) => t.id === id)
 /**
  * A picture. A cover may also carry `video`, its moving version (R12, owner 2026-12-10: covers play as short silent video): the still
  * (`src`) shows first and always, as the video's poster; the video is fetched only near the viewport, plays muted and looped while in
- * view, and never under reduced motion. `gif` is the older moving version, kept only for a cover whose video has not arrived yet.
+ * view, and never under reduced motion.
  */
 export type Image = {
   src: string
@@ -67,14 +59,16 @@ export type Image = {
   ratio: number
   /** The cover's video (H.264 mp4, a seamless loop); `src` is its poster still. */
   video?: string
-  /** Transitional: a cover still on its GIF until its video arrives (see `VIDEO_COVERS`). */
-  gif?: string
   /** A slot still to come: the short name of what is owed ("recording" -> "recording to come"); never the alt sentence. */
   slot?: string
   /** A larger file of the same picture, loaded only by the viewer (a screen still shot at twice the size). */
   full?: string
   /** A transparent picture whose lines are dark: shown on the light mat so it reads on the dark ground. */
   ground?: 'light'
+  /** The file's pixel width (f-14, direction.md "Picture size"): the page never shows it wider than half of it, for 2x screens. */
+  px?: number
+  /** An illustration standing in for a real picture (owner 2026-12-11; f-15: one interface of the work as groups of components): its caption starts "Illustration:"; the owner view lists it as a real picture owed. */
+  illustration?: boolean
 }
 
 export type Study = {
@@ -96,37 +90,42 @@ export type Study = {
 }
 
 /** An image owed: no file yet; the page keeps its slot and names it (owner 2026-12-09). `alt` is the slot's label. */
-const owed = (ratio: number, label: string, caption: string): Image => ({ src: '', ratio, alt: label, caption, slot: label.replace(/ to come$/, '') })
+export const owed = (ratio: number, label: string, caption: string): Image => ({ src: '', ratio, alt: label, caption, slot: label.replace(/ to come$/, '') })
 
-const img = (src: string, ratio: number, alt: string, caption: string): Image => ({ src: `${import.meta.env.BASE_URL}images/${src}`, ratio, alt, caption })
+export const img = (src: string, ratio: number, alt: string, caption: string, px?: number): Image => ({ src: `${import.meta.env.BASE_URL}images/${src}`, ratio, alt, caption, px })
 
 /**
- * The animated covers (owner 2026-12-10): one per case study, 1600 x 1000 (16:10). Since the depth-and-surface renders (owner 2026-12-10)
- * a cover is a short silent video, `covers/<slug>.mp4`, with its still `covers/<slug>-still.jpg` as the poster (C-00 R12). A cover whose
- * video has not arrived yet keeps its flat GIF, `covers/<slug>.gif` with `covers/<slug>-still.png`, until then.
- * When a cover's .mp4 and -still.jpg arrive: add its slug to `VIDEO_COVERS`. When all ten are in: set `ALL_COVERS_VIDEO = true`.
+ * f-14: a picture with a page-size file (`<dir>/<name>.jpg`, about 1920 wide, `px`) and its full file (`<name>-full.jpg`), which only the
+ * viewer loads.
+ */
+export const pic = (dir: string, name: string, ratio: number, alt: string, caption: string, px = 1920): Image => {
+  const base = `${import.meta.env.BASE_URL}images/${dir}/${name}`
+  return { src: `${base}.jpg`, full: `${base}-full.jpg`, ratio, alt, caption, px }
+}
+/** f-14: an illustration (app/figures/) in place of a picture still owed, marked as one. */
+export const illus = (dir: string, name: string, ratio: number, alt: string, caption: string, slot?: string): Image => ({ ...pic(dir, name, ratio, alt, caption), illustration: true, slot })
+
+/**
+ * The animated covers (owner 2026-12-10): one per case study, 1600 x 1000 (16:10), a short silent video `covers/<slug>.mp4` with its still
+ * `covers/<slug>-still.jpg` as the poster (C-00 R12). f-12: every cover has its video; the GIF fallback is gone.
  * The alt says what the picture shows; the caption is never shown for a cover.
  */
 export const COVER_RATIO = 16 / 10
-export const ALL_COVERS_VIDEO = true
-export const VIDEO_COVERS: readonly string[] = [
-  'clinic-from-zero',
-]
-/** The files of a cover by its slug: video and its JPEG still, or (until its video arrives) the GIF and its PNG still. */
-export const coverFiles = (slug: string): Pick<Image, 'src' | 'video' | 'gif'> => {
+/** The files of a cover by its slug: the video and its JPEG still. */
+export const coverFiles = (slug: string): Pick<Image, 'src' | 'video'> => {
   const base = `${import.meta.env.BASE_URL}images/covers/${slug}`
-  return ALL_COVERS_VIDEO || VIDEO_COVERS.includes(slug) ? { src: `${base}-still.jpg`, video: `${base}.mp4` } : { src: `${base}-still.png`, gif: `${base}.gif` }
+  return { src: `${base}-still.jpg`, video: `${base}.mp4` }
 }
 const cover = (slug: string, alt: string): Image => ({ ...coverFiles(slug), ratio: COVER_RATIO, alt, caption: '' })
 export const covers: Record<string, Image> = {
-  'clinic-from-zero': cover('clinic-from-zero', 'Four blue blocks for the steps of a clinic visit above a dotted line, each tied to the staff work below it; a lime dot moves from step to step.'),
-  'presscribe-clinical-notes': cover('presscribe-clinical-notes', 'Lime lines of a voice run into one blue button, which writes a line into a note beside it.'),
-  'nursing-handover': cover('nursing-handover', 'Blue blocks of shifts side by side; a lime thread carries the notes of one shift into the next.'),
-  'symptom-checker': cover('symptom-checker', 'A blue block branches into questions, and a lime dot settles on one answer: what to do next.'),
-  atelier: cover('atelier', 'Blue blocks of roles around a desk, joined by thin lines, with a small lime mark going round them.'),
-  'studio-44': cover('studio-44', 'Blue clips on an editing timeline under a ruler; a lime playhead runs across and cuts one clip in two.'),
-  'va-prototype': cover('va-prototype', 'Blue panels of an app screen beside a side bar, filling in one by one under a lime pointer.'),
-  'nrv-knowledge': cover('nrv-knowledge', 'Blue blocks for the branches of a chain under one shelf; a lime note learned at one branch reaches the others.'),
+  'clinic-from-zero': cover('clinic-from-zero', 'A tablet showing one clinic visit: a rail of the steps Arrive, Queue, Exam and Pay, a patient header, three tiles of vital signs, a lime Note card, a short list and a lime Save button.'),
+  'presscribe-clinical-notes': cover('presscribe-clinical-notes', 'A desktop window of the scribe at work: a timer, a voice waveform and a lime microphone button beside a lime Note bar over four cards headed S, O, A and P.'),
+  'nursing-handover': cover('nursing-handover', 'A tablet showing a nurse’s handover: a list of beds, the chosen patient’s Now, Watch and Next columns with Watch in lime, a temperature tile, a row passing the patient from one nurse to the next, and a lime Hand over button.'),
+  'symptom-checker': cover('symptom-checker', 'A phone of question cards with a progress row, between a Fever? card with No and lime Yes buttons and a lime Next step card above a score tile with a rising line.'),
+  atelier: cover('atelier', 'A desktop window with a board of cases in the columns Brief, Plan, Build and Check, one case card in lime, beside a lime agent panel and a blue profile card with a line chart.'),
+  'studio-44': cover('studio-44', 'A video editor on a wide screen: a player, a list of clips and a lime Cut card above a ruler with a lime playhead, and a timeline of clips named Hook and Keep, Keep in lime, over their sound waves.'),
+  'va-prototype': cover('va-prototype', 'A desktop window with a call-flow builder: step cards Greet, Ask, Route and End joined by lines, a lime Voice settings panel with a slider and a switch, a short list and a lime Save button.'),
+  'nrv-knowledge': cover('nrv-knowledge', 'A desktop window searching what the branches know: Branch and Case filters beside a search for Fridge, and a lime Found card among blue cards of notes and counts.'),
 }
 
 /** The public case studies in the owner's order (board Content inventory). 2 and 6 are Draft and not shown. No reading time is shown (owner 2026-12-10). */
@@ -171,10 +170,7 @@ export const studies: Study[] = [
     line: 'A knowledge tool for a restaurant chain, so what one branch learns reaches every other.',
     result: 'Shown as a recording, without the client’s brand', turn: 'What a branch learns stays.', group: 'experiments', status: 'published',
   },
-  // Drafts (board Content inventory: 2, 6, 13; 12 dropped by the owner 2026-12-10): not public, so not listed and their addresses answer Not found.
-  { slug: 'clinic-operating-interface', title: 'Clinic’s Operating Interface', project: 'KindMore', tags: ['product-design', 'healthcare', 'workflow'], line: '', result: '', turn: '', group: 'works', status: 'draft' },
-  { slug: 'voice-ai-call-centers', title: 'Voice AI for Call Centers', project: 'Virtual Agent', tags: ['product-design', 'enterprise', 'voice-ai'], line: '', result: '', turn: '', group: 'works', status: 'draft' },
-  { slug: 'this-portfolio', title: 'This Portfolio, Built the Same Way', project: 'Atelier', tags: ['vibe-coding', 'design-practice', 'operations'], line: '', result: '', turn: '', group: 'experiments', status: 'draft' },
+  // f-14: the drafts (board Content inventory: 2, 6, 13) live in ../content/drafts/ and only the prototype build loads them.
 ]
 
 export const experimentsIntro = {
@@ -182,7 +178,7 @@ export const experimentsIntro = {
   line: 'Design experiments born from questions I couldn’t leave unanswered.',
 }
 
-// ---------- The case study: Designing a Clinic from Zero (Figma section 1) ----------
+// ---------- The body of a case study (the bodies themselves are in ./studies, one file each) ----------
 
 export type Point = { title: string; text: string }
 export type Block =
@@ -208,98 +204,6 @@ export type CaseBody = {
   sections: CaseSection[]
 }
 
-export const clinic: CaseBody = {
-  slug: 'clinic-from-zero',
-  scope: 'Service model, patient journey, clinic operation, staff tools, and patient-facing experience.',
-  role: 'Service Designer',
-  part: copy['C02.part.clinic-from-zero'],
-  workedWith: ['Doctors', 'Product', 'Engineering'],
-  skills: ['Research', 'Product Strategy', 'Service Design'],
-  what: 'KindMore is a neighbourhood clinic I designed end to end: the service, the patient’s way through it, and the tools that let 2 staff and 1 doctor run it.',
-  resultLong: 'A visit where every step moves forward: a shorter registration, a doctor who stays with the patient, and care that continues on LINE after the visit.',
-  sections: [
-    {
-      id: 'overview', label: 'Overview', heading: 'A seamless clinic experience, door to door',
-      blocks: [
-        { kind: 'points', items: [
-          { title: 'Service', text: 'Design a workflow that lets 2 staff and 1 doctor run the clinic efficiently, without sacrificing speed or patient comfort.' },
-          { title: 'Exam room', text: 'Designed to keep doctors focused on care, while the system handles the documentation.' },
-          { title: 'Connect', text: 'Keep care beyond the clinic, through aftercare and community connection.' },
-        ] },
-      ],
-    },
-    {
-      id: 'problem', label: 'Problem', heading: '“Going to the hospital”: a phrase many Thais are already tired of hearing',
-      blocks: [
-        { kind: 'p', text: copy['C02.clinic.we.1'] },
-        { kind: 'p', text: 'People often trust hospitals more than clinics, but that trust has a cost: more time, more waiting, and often higher expenses.' },
-        { kind: 'points', items: [
-          { title: 'More convenience, higher cost', text: 'Private hospitals offer faster service and a smoother experience, but at a price that can be difficult to afford.' },
-          { title: 'Lower cost, more waiting', text: 'Public hospitals make care more accessible, but patients often trade the money saved for longer waits and more steps.' },
-        ] },
-        { kind: 'figure', image: img('figma/clinic-problem.png', 542 / 362, 'A triangle of cheap, fast and worth: public hospitals sit at cheap, private hospitals at worth, health centres at fast, and KindMore Clinic in the middle.', 'Where care sits for a patient: cheap, fast or worth it. KindMore aims at the middle.'), size: 'small' },
-        { kind: 'p', text: copy['C02.clinic.we.2'] },
-      ],
-    },
-    {
-      id: 'solution', label: 'Solution', heading: 'Design the backstage first',
-      blocks: [
-        { kind: 'p', text: copy['C02.clinic.we.3'] },
-        { kind: 'figure', image: img('kindmore-blueprint.png', 1600 / 361, 'Service blueprint of a clinic visit in swim lanes, from scanning a QR code to leaving with medicine, with staff actions and systems below the line of visibility.', 'The service blueprint: what the patient does above the line of visibility, what staff and systems do behind it.') },
-        { kind: 'points', items: [
-          { title: 'Arrive: make every visit effortless', text: 'Faster registration, shorter queues, and less work for staff.' },
-          { title: 'Care: keep doctors focused on patients', text: 'A streamlined workspace and AI support reduce documentation work.' },
-          { title: 'Connect: care beyond the clinic', text: 'LINE keeps patients connected through appointments, medication guidance, and follow-ups.' },
-        ] },
-      ],
-    },
-    {
-      id: 'flow', label: 'Flow', heading: 'Where the time went, and what we changed',
-      blocks: [
-        { kind: 'points', items: [
-          { title: 'Shorten registration and prescreen', text: copy['C02.clinic.we.4'] },
-          { title: 'Designed around the doctor', text: 'The AI doesn’t just transcribe conversations; it turns them into structured clinical notes in the format doctors actually use. The doctor’s screen stays focused, showing only what they need and supporting the way they actually work.' },
-        ] },
-        { kind: 'pair', images: [
-          img('figma/clinic-flow-1.png', 444 / 249, 'A journey map of the nurse’s work in a visit, stage by stage: setup, scanning the ID card, assisting the patient, vital signs, calling the patient in, the video call, printing documents.', 'The nurse’s journey through one visit, from setup to printing the papers.'),
-          img('figma/clinic-dispensing.png', 316 / 170, 'The dispensing dialog: the medicines of one visit, each checked against its shelf code, and the medical certificate ready to print. Dummy data.', 'Dispensing: each medicine is checked against its shelf code. Dummy data.'),
-        ] },
-        { kind: 'figure', size: 'small', image: img('kindmore-exam-note.jpg', 2000 / 1524, 'The exam room screen of the clinic system, in Thai: vital signs, the clinical note with an ICD-10 diagnosis, and an AI summary panel. Dummy patient data.', 'The exam room screen: vital signs and the clinical note, with the AI summary beside them. Dummy patient data.') },
-        { kind: 'points', items: [
-          { title: 'Hierarchy follows frequency', text: 'The front desk puts first what staff do most: manage today’s queue, dispense medication, and collect payment. Anything outside their role is removed, keeping the screen focused and fast.' },
-          { title: 'Safety under speed', text: 'Medication shelves are coded to match the system, helping staff find the right medicine faster and reducing dispensing errors.' },
-          { title: 'More connection with LINE', text: 'Care doesn’t end after the visit. LINE helps patients book appointments, see their health information, and stay connected with the clinic through follow-ups and updates.' },
-        ] },
-        { kind: 'figure', image: { ...img('kindmore-line-flow.png', 2000 / 691, 'Flow diagram of the clinic’s LINE account: welcome, ID, OTP, booking, reminders and history screens joined by decision points and error paths.', 'The LINE flow, from the first welcome to booking, reminders and history, with every error path drawn.'), ground: 'light' } },
-      ],
-    },
-    {
-      id: 'result', label: 'Result', heading: 'The consultation was never the problem',
-      blocks: [
-        { kind: 'p', text: 'Everything around it was. The challenge wasn’t to make doctors faster. It was to remove the friction around them.' },
-        { kind: 'p', text: copy['C02.clinic.we.5'] },
-        { kind: 'stations', items: [
-          { title: 'Registration', text: 'An ID card reader and two paths, Thai and international.' },
-          { title: 'Wait for the doctor', text: 'One queue of the day’s patients, which the front desk works from.' },
-          { title: 'Consultation', text: 'The AI writes the note; the doctor stays with the patient.' },
-          { title: 'Payment and pharmacy', text: 'Coded shelves, and a payment step kept simple.' },
-        ] },
-        { kind: 'p', text: 'The result is a visit where every step moves forward: patients feel less waiting, not less care, and the doctor’s time goes to the patient.' },
-        { kind: 'figure', image: owed(4 / 3, 'exam-room photo to come', ''), size: 'small' },
-      ],
-    },
-    {
-      id: 'learned', label: 'What I learned', heading: 'What I learned',
-      blocks: [
-        { kind: 'points', items: [
-          { title: 'Service bottlenecks aren’t always digital', text: 'Space, staffing, and case routing can shape the experience as much as the product itself.' },
-          { title: 'Think in systems', text: 'Design for real behaviour, not assumptions. The service has to adapt to the patients who actually walk through the door.' },
-          { title: 'Fast can still feel human', text: 'The best efficiency happens backstage, so patients feel less waiting, not less care.' },
-        ] },
-      ],
-    },
-  ],
-}
 
 /**
  * C-02 R1: the words of a body and its real figures, for the owner view (no reading time is shown anywhere, owner 2026-12-10). The cover
@@ -322,17 +226,19 @@ export function countBody(sections: CaseSection[], hasCover: boolean) {
   return { words, figures }
 }
 
-/** Every public case study's body, by slug. A public study with no body here is not reachable (Not found). */
-export const bodies: Record<string, CaseBody> = Object.fromEntries(
-  [clinic, presscribeClinicalNotes, nursingHandover, symptomChecker, atelier, studio44, vaPrototype, nrvKnowledge].map((b) => [b.slug, b]),
-)
+/**
+ * Which case studies have a body: one file per body in ./studies, named by its slug. f-12: only the file names are read here (the glob is
+ * not loaded), so the bodies stay out of the first chunk; the case study page reads them from ./bodies.
+ */
+const written = new Set(Object.keys(import.meta.glob('./studies/*.ts')).map((f) => f.replace(/^\.\/studies\/|\.ts$/g, '')))
+export const hasBody = (slug: string) => written.has(slug)
 
 // Covers of every public case study.
 for (const s of studies) {
   if (s.status === 'published') s.cover = covers[s.slug]
 }
 
-export const publicStudies = studies.filter((s) => s.status === 'published' && bodies[s.slug])
+export const publicStudies = studies.filter((s) => s.status === 'published' && hasBody(s.slug))
 /** C-00 R4: a case study page is reachable only when it is public; any other slug answers Not found. */
 export const publicStudy = (slug: string) => publicStudies.find((s) => s.slug === slug)
 /** R6: the next public case study in the owner's order; after the last, the first; never the one being read. */

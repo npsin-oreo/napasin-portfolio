@@ -44,6 +44,7 @@ const IMG = `${APP}/public/images`
 // f-08: the recordings of studio-44, va-prototype and nrv-knowledge and their stills are supplied and checked (no workspace name, folder
 // path, client brand or real person: see app/recordings/<slug>/); atelier's recording is still to come.
 const studyFile = (slug: string) => `${APP}/src/content/studies/${slug}.ts`
+const draftFile = (slug: string) => `${APP}/src/content/drafts/${slug}.ts`
 
 /** The publish mark: `status` of the case study in this file ('published' = marked). The owner sets only this (R2). */
 export const PUBLISH_FIELD = `status: 'published' in ${APP}/src/content/site.ts`
@@ -66,10 +67,10 @@ export const evidence: Record<string, Evidence> = {
     ],
   },
   'clinic-operating-interface': {
-    ord: 2, body: studyFile('clinic-operating-interface'),
+    ord: 2, body: draftFile('clinic-operating-interface'),
     needs: [
-      { name: 'Front-desk home', caption: 'The front desk’s home: today’s queue, dispensing and payment first.', source: 'owner', required: true, shows: 'The front desk’s home screen with the day’s queue.', dummy: true, file: `${IMG}/kindmore-front-desk.png` },
-      { name: 'Medication card and coded shelf', caption: 'A medication card beside the shelf it is coded to.', source: 'owner', required: true, shows: 'One medication card and the shelf code it matches. Check the Figma “Final design” frames first: if they hold it, it is a Figma export.', dummy: true, file: `${IMG}/kindmore-medication-shelf.png` },
+      { slot: 'front desk home', name: 'Front-desk home', caption: 'The front desk’s home: today’s queue, dispensing and payment first.', source: 'owner', required: true, shows: 'The front desk’s home screen with the day’s queue.', dummy: true, file: `${IMG}/kindmore-front-desk.png` },
+      { slot: 'medication card and coded shelf', name: 'Medication card and coded shelf', caption: 'A medication card beside the shelf it is coded to.', source: 'owner', required: true, shows: 'One medication card and the shelf code it matches. Check the Figma “Final design” frames first: if they hold it, it is a Figma export.', dummy: true, file: `${IMG}/kindmore-medication-shelf.png` },
       { name: 'ICD-10 close-up', caption: 'Picking a diagnosis code in the exam note.', source: 'owner', required: false, shows: 'The ICD-10 search in the exam note, close up.', dummy: true, file: `${IMG}/kindmore-icd10.png` },
     ],
   },
@@ -85,7 +86,7 @@ export const evidence: Record<string, Evidence> = {
     ord: 4, body: studyFile('nursing-handover'),
     needs: [
       // f-10: off the page. The only Figma frame of the document shows real patient data, so the redraw is owed by the owner.
-      { name: 'Handover document', caption: 'The current handover document, redrawn with dummy data.', source: 'owner', required: false, shows: 'The handover document nurses use today, redrawn with dummy data. The only source frame holds real patient data and cannot be used.', dummy: true, file: `${IMG}/figma/nursing-handover-document.png` },
+      { slot: 'handover document', name: 'Handover document', caption: 'The current handover document, redrawn with dummy data.', source: 'owner', required: false, shows: 'The handover document nurses use today, redrawn with dummy data. The only source frame holds real patient data and cannot be used.', dummy: true, file: `${IMG}/figma/nursing-handover-document.png` },
       { slot: 'prototype', name: 'Prototype', source: 'figma', required: true, file: `${IMG}/figma/nursing-prototype.jpg` },
     ],
   },
@@ -97,10 +98,10 @@ export const evidence: Record<string, Evidence> = {
     ],
   },
   'voice-ai-call-centers': {
-    ord: 6, body: studyFile('voice-ai-call-centers'),
+    ord: 6, body: draftFile('voice-ai-call-centers'),
     needs: [
-      { name: 'Platform IA', caption: 'How the platform is organised: its areas and who uses each.', source: 'owner', required: true, shows: 'The information architecture of the platform, one map.', file: `${IMG}/va-platform-ia.png` },
-      { name: 'Playbook builder', caption: 'The playbook builder: the steps of a call, set up by an operator.', source: 'owner', required: true, shows: 'The playbook builder with one playbook open.', dummy: true, file: `${IMG}/va-playbook-builder.png` },
+      { slot: 'platform structure', name: 'Platform IA', caption: 'How the platform is organised: its areas and who uses each.', source: 'owner', required: true, shows: 'The information architecture of the platform, one map.', file: `${IMG}/va-platform-ia.png` },
+      { slot: 'playbook builder', name: 'Playbook builder', caption: 'The playbook builder: the steps of a call, set up by an operator.', source: 'owner', required: true, shows: 'The playbook builder with one playbook open.', dummy: true, file: `${IMG}/va-playbook-builder.png` },
       { name: 'Health dashboard', caption: 'The health of live calls at a glance.', source: 'owner', required: false, shows: 'The health dashboard during a run of calls.', dummy: true, file: `${IMG}/va-health-dashboard.png` },
     ],
   },
@@ -135,17 +136,11 @@ export const evidence: Record<string, Evidence> = {
     ],
   },
   'this-portfolio': {
-    ord: 13, body: studyFile('this-portfolio'),
+    ord: 13, body: draftFile('this-portfolio'),
     needs: [
-      { name: 'The board', source: 'repo', required: true, file: `${IMG}/this-portfolio-board.png` },
-      { name: 'Before and after', source: 'repo', required: true, file: `${IMG}/this-portfolio-before-after.png` },
-      { name: 'Recording', source: 'repo', required: true, file: `${APP}/public/recordings/this-portfolio.mp4` },
+      { slot: 'board', name: 'The board', source: 'repo', required: true, file: `${IMG}/this-portfolio-board.png` },
+      { slot: 'before and after', name: 'Before and after', source: 'repo', required: true, file: `${IMG}/this-portfolio-before-after.png` },
+      { slot: 'recording', name: 'Recording', source: 'repo', required: true, file: `${APP}/public/recordings/this-portfolio.mp4` },
     ],
   },
-}
-
-/** Covers made for case studies that are not public yet (the public ones are `covers` in site.ts). A case study in neither has its cover to come. */
-export const draftCovers: Record<string, string> = {
-  'clinic-operating-interface': 'Three panels of a clinic screen side by side, blue blocks in each; a lime dot sits on the block that leads.',
-  'voice-ai-call-centers': 'Lime lines of a voice run into a row of blue blocks joined by a thin line, where a lime dot moves along.',
 }

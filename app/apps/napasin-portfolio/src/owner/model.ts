@@ -3,8 +3,13 @@
 // the facts to settle (facts.ts) and the evidence list (evidence.ts) for what the others cannot say.
 
 import { asOfNotGiven, found, settled, toSettle, type FactId } from '~/content/facts'
-import { draftCovers, evidence, WORDS, type Need } from '~/content/evidence'
-import { bodies, countBody, COVER_RATIO, coverFiles, covers, studies, type Image, type Study } from '~/content/site'
+import { evidence, WORDS, type Need } from '~/content/evidence'
+import { bodies } from '~/content/bodies'
+import { countBody, covers, studies as publicList, type Image, type Study } from '~/content/site'
+import { draftStudies } from '~/content/drafts'
+
+/** f-14: every case study the owner view knows: the public list and the drafts (registered by importing ../content/drafts). */
+const studies: Study[] = [...publicList, ...draftStudies]
 import { vibe } from '~/content/vibe'
 
 export type Status = 'published' | 'ready' | 'draft' | 'held'
@@ -17,6 +22,8 @@ export type Owed =
   | { kind: 'words-none'; where: string }
   | { kind: 'words-under' | 'words-over'; words: number; cut: number; where: string }
   | { kind: 'check'; what: string; where: string }
+  /** f-14: an illustration stands in for a real picture: listed so it is not forgotten, never counted as owed. */
+  | { kind: 'illustration'; caption: string; where: string }
 
 export type Come = { kind: 'figma' | 'repo' | 'recording' | 'cover'; what: string; state: 'waiting' | 'planned' | 'blocked'; slot?: string }
 export type Left = { id: FactId; fact: string }
@@ -40,7 +47,7 @@ export type Row = {
 const APP = 'app/apps/napasin-portfolio'
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 /** What counts as owed by the owner: an item that holds the case study back. The row's count, its status and the open row's "(owed by you)" group all use this. */
-export const blocks = (o: Owed) => (o.kind === 'figure' ? o.required : true)
+export const blocks = (o: Owed) => (o.kind === 'figure' ? o.required : o.kind !== 'illustration')
 
 /** Every picture of a body, in reading order (figures and pairs). */
 function bodyImages(slug: string): Image[] {
@@ -50,10 +57,7 @@ function bodyImages(slug: string): Image[] {
 }
 
 export function coverOf(s: Study): Image | undefined {
-  if (covers[s.slug]) return covers[s.slug]
-  const alt = draftCovers[s.slug]
-  if (!alt) return undefined
-  return { ...coverFiles(s.slug), ratio: COVER_RATIO, alt, caption: '' }
+  return covers[s.slug] ?? s.cover
 }
 
 /** A need that is still to come from the team (not owed): its kind and where it stands. */
@@ -82,6 +86,13 @@ export function deriveRow(s: Study): Row {
     if (need) seen.add(need)
     // The recording slot is replaced by the player once vibe.ts names a file (C-03).
     const supplied = slot === 'recording' && isVibe ? !!rec?.file : !!img.src
+    // f-14: an illustration in a real picture's place: listed as a real picture owed (not counted); a recording's poster also leaves
+    // the recording to come.
+    if (img.illustration) {
+      owed.push({ kind: 'illustration', caption: img.caption.replace(/^Illustration:\s*/, ''), where: need?.file ?? `${APP}/public/images/` })
+      if (slot === 'recording' && need && need.source !== 'owner') come.push(comeOf(need))
+      continue
+    }
     if (supplied) {
       if (need?.source === 'repo' && !need.checked) owed.push({ kind: 'check', what: need.name.toLowerCase(), where: need.file })
       continue
@@ -102,6 +113,8 @@ export function deriveRow(s: Study): Row {
     else come.push({ ...comeOf(n), slot })
   }
   if (!cover) come.push({ kind: 'cover', what: 'cover', state: 'waiting', slot: 'cover' })
+  // f-14: a Draft is the writer's until the owner has read it: that reading is owed, so it stays a Draft (never Ready) until she marks it.
+  if (s.status === 'draft' && body) owed.push({ kind: 'check', what: 'the writer’s draft: read it, then mark it or send corrections', where: ev?.body ?? `${APP}/src/content/drafts/${s.slug}.ts` })
 
   // R1, as the owner settled it (2026-12-10): an experiment goes public with "recording to come" until its recording exists. A missing
   // recording is never owed and never holds a case study back; with neither a live link nor a planned recording it is listed to come.

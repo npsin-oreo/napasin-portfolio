@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="figure" content="1920x739" />
+    <link rel="stylesheet" href="../_kit/kit.css" />
+    <link rel="stylesheet" href="../_kit/fig.css" />
+    <script src="../_kit/kit.js"></script>
+    <script src="../_kit/fig.js"></script>
+  </head>
+  <body>
+    <!-- The prototype's flow as four phone screens: the ward's list, one patient, the note being written, and the handover with its lime confirm. -->
+    <script>
+      const K = Kit
+      const s = Fig.scene(616)
+      const X = [95, 465, 835, 1205]
+      X.forEach((x, i) => { s.device(x, 52, 300, 500, { bezel: 14 }); if (i) Fig.arrow(s, x - 35, 302, 34) })
+      // 1 the list
+      ;["12A", "12B", "14A"].forEach((bed, i) => s.surface("cobalt", X[0] + 22, 74 + i * 152, 256, 136, { kids: (b) => [K.avatar(b.x + 14, b.y + 14, 64, b), K.bar(b.x + 94, b.y + 28, 130, 18, b), K.bar(b.x + 94, b.y + 58, 90, 12, { on: b.on, o: 0.45 }), K.word(bed, b.x + 14, b.y + 122, { o: i ? 0.6 : 1 })] }))
+      // 2 the patient
+      s.surface("cobalt", X[1] + 22, 74, 256, 150, { kids: (b) => [K.avatar(b.x + 14, b.y + 14, 64, b), K.bar(b.x + 94, b.y + 28, 130, 18, b), K.bar(b.x + 94, b.y + 58, 90, 12, { on: b.on, o: 0.45 }), K.head("12A", b.x + 14, b.y + 132, b)] })
+      s.tile("cobalt", X[1] + 22, 240, 256, 150, { icon: "pulse", num: "72" })
+      s.surface("dark", X[1] + 22, 406, 256, 108, { kids: (b) => [K.bar(b.x + 18, b.y + 26, 200, 18, b), K.bar(b.x + 18, b.y + 62, 140, 14, { on: b.on, o: 0.45 })] })
+      // 3 writing the note
+      s.surface("dark", X[2] + 22, 74, 256, 150, { kids: (b) => [K.icon("mic", b.x + 18, b.y + 18, 44, b), K.wave(b.x + 16, b.y + 78, 224, 54, [0.3, 0.6, 1, 0.5, 0.8, 0.35, 0.7, 0.95, 0.45, 0.6], b)] })
+      s.card("cobalt", X[2] + 22, 240, 256, 274, { title: "Note", bars: [200, 170, 204, 110] })
+      // 4 handing over
+      s.surface("cobalt", X[3] + 22, 74, 256, 174, { kids: (b) => [0, 1, 2].map((i) => K.icon("check", b.x + 18, b.y + 18 + i * 50, 34, b) + K.bar(b.x + 70, b.y + 28 + i * 50, [150, 120, 160][i], 18, { on: b.on, o: 0.85 })) })
+      s.surface("lime", X[3] + 22, 264, 256, 250, { kids: (b) => [K.icon("check", b.x + 88, b.y + 40, 84, b), K.word("Send", b.x + b.w / 2, b.y + 204, { on: "lime", anchor: "middle" })] })
+      s.mount()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="figure" content="1920x1200" />
+    <link rel="stylesheet" href="../_kit/kit.css" />
+    <link rel="stylesheet" href="../_kit/fig.css" />
+    <script src="../_kit/kit.js"></script>
+    <script src="../_kit/fig.js"></script>
+  </head>
+  <body>
+    <!-- The same page in two browser windows: before, flat and crowded; after, calm, with one lime area. A small arrow between. -->
+    <script>
+      const K = Kit
+      const s = Fig.scene(1000)
+      s.window(50, 120, 700, 760, { bar: 76 })
+      s.window(850, 120, 700, 760, { bar: 76 })
+      s.add(K.word("Before", 180, 174) + K.word("After", 980, 174))
+      Fig.arrow(s, 800, 520, 46)
+      // before: many small flat pieces, tight together
+      const widths = [[200, 150, 302], [120, 260, 130, 142], [330, 160, 162], [150, 150, 150, 202], [260, 392]]
+      const tones = ["cobalt", "dark", "cobalt", "cobalt", "dark", "cobalt", "dark", "cobalt", "cobalt", "dark", "cobalt", "cobalt", "dark", "cobalt", "cobalt", "dark", "cobalt"]
+      let k = 0
+      widths.forEach((row, r) => { let x = 66; row.forEach((w) => { const t = tones[k++]; s.surface(t, x, 212 + r * 130, w - 8, 120, { d: 2, kids: (b) => [K.bar(b.x + 12, b.y + 16, Math.min(b.w - 24, 120), 14, { on: t, o: 0.8 }), K.bar(b.x + 12, b.y + 44, b.w - 24, 10, { on: t, o: 0.4 }), K.bar(b.x + 12, b.y + 64, b.w - 40, 10, { on: t, o: 0.4 }), K.bar(b.x + 12, b.y + 84, b.w - 60, 10, { on: t, o: 0.4 })] }); x += w }) })
+      // after: three calm parts
+      s.surface("cobalt", 866, 212, 668, 290, { kids: (b) => [K.bar(b.x + 36, b.y + 60, 320, 36, b), K.bar(b.x + 36, b.y + 116, 220, 36, b), K.bar(b.x + 36, b.y + 196, 260, 16, { on: b.on, o: 0.45 })] })
+      s.surface("lime", 866, 518, 340, 334, { kids: (b) => [K.icon("spark", b.x + 30, b.y + 32, 56, b), K.bar(b.x + 30, b.y + 222, 230, 24, { on: "lime", o: 0.85 }), K.bar(b.x + 30, b.y + 266, 150, 16, { on: "lime", o: 0.5 })] })
+      s.surface("cobalt", 1222, 518, 312, 159, { kids: (b) => [K.bar(b.x + 24, b.y + 90, 180, 20, { on: b.on, o: 0.85 }), K.bar(b.x + 24, b.y + 124, 110, 14, { on: b.on, o: 0.45 })] })
+      s.surface("dark", 1222, 693, 312, 159, { kids: (b) => [K.bar(b.x + 24, b.y + 90, 180, 20, { on: b.on, o: 0.6 }), K.bar(b.x + 24, b.y + 124, 110, 14, { on: b.on, o: 0.3 })] })
+      s.mount()
+    </script>
+  </body>
+</html>

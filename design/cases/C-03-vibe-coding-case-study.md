@@ -185,6 +185,7 @@ Fails: the recording does not load → its frame shows the caption and a link to
 - f-02 (owner 2026-12-10): the VA prototype case study no longer mentions the logo or logomark; "Made the brand" became "Gave the interface its voice" (the voice only), so the two by-hand lists stay five and five. [draft]
 - f-10 (uid): Atelier has its recording (0:33, no sound, captions on; poster, captions.vtt) after the first paragraph, and four stills (board, case file, review, directions) as two pairs in "the run" where the text speaks of each. No experiment shows "to come" now; the smoke checks the player and that no slot remains.
 - f-10 (uid): the caption of a recording is one paragraph (caption, Watch for, note); the length line says "no sound · captions on".
+- f-14 (critic C-3): "what the agents did" and "what I did by hand" stand side by side as one pair (agents / me), items as title over line; "limits" are plain paragraphs, so "What I learned" is the one run-in list of a page. New posters: Atelier from the built page (0:19, not the board shown below it), NRV from the answer with its sources (0:14).
 
 ## Review notes
 

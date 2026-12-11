@@ -1,5 +1,6 @@
 // Body of the case study "nrv-knowledge". Same shape as `clinic` in ../site.ts (first-screen lines, then sections of blocks).
 // Written by uwd; uid wires it into the page. A fact is used only if it is Settled in design/board.md.
+import { copy } from '../copy'
 import type { CaseBody } from '../site'
 import { still } from '../vibe'
 
@@ -7,6 +8,7 @@ export const nrvKnowledge: CaseBody = {
   slug: 'nrv-knowledge',
   scope: 'A chat assistant, a phone view and a web dashboard that keep what branches learn, and the rules for what the AI may do.',
   role: 'Designer',
+  part: copy['C02.part.nrv-knowledge'],
   workedWith: ['AI agents (Atelier)'],
   skills: ['AI product UX', 'Human-in-the-loop', 'Service design'],
   what: 'A knowledge tool for a restaurant chain. Branch staff ask an assistant in the chat they already use, a problem solved in one branch is kept as a case, and executives see which problems repeat.',

@@ -6,7 +6,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { t } from '~/content/copy'
 import { fact } from '~/content/facts'
 import { projectStudies, type Project as ProjectT } from '~/content/site'
-import { useIsPhone, usePageDescription } from './shared'
+import { MEASURE, useIsPhone, usePageDescription } from './shared'
 import { FieldPage, Page, Shell } from './Shell'
 import { ownRatio, WorkTile } from './parts'
 
@@ -47,25 +47,37 @@ export function Project({ project }: { project: ProjectT }) {
           </VStack>
         </div>
       </FieldPage>
-      <Page gap={10}>
-        <div className="np-grid np-project">
-          {project.line && <Text type="large" className="np-lead">{project.line}</Text>}
-          <VStack className="np-credit">
-            <MetadataList orientation="vertical" label={{ position: 'top' }}>
-              {years && <MetadataListItem label={t('C02.project.years')}>{years}</MetadataListItem>}
-              {role && <MetadataListItem label={t('C02.project.role')}>{role}</MetadataListItem>}
-              {team && <MetadataListItem label={t('C02.project.team')}>{team}</MetadataListItem>}
-              {outcome && <MetadataListItem label={t('C02.project.outcome')}>{outcome}</MetadataListItem>}
-            </MetadataList>
+      <Page>
+        {/* f-14 (J-1): the body on the head's edge, as a case study: the line and the role at the measure, the short facts in one row,
+            then the case studies, all on the body's nine. */}
+        <div className="np-grid np-case">
+          <VStack gap={10} className="np-wide">
+            <VStack gap={8}>
+              {project.line && <VStack maxWidth={MEASURE}><Text type="large">{project.line}</Text></VStack>}
+              <VStack gap={5}>
+                {role && (
+                  <VStack maxWidth={MEASURE}>
+                    <MetadataList label={{ position: 'top' }}>
+                      <MetadataListItem label={t('C02.project.role')}>{t('C02.project.role.value', { role })}</MetadataListItem>
+                    </MetadataList>
+                  </VStack>
+                )}
+                <MetadataList columns={isPhone ? 'single' : [years, team, outcome].filter(Boolean).length} label={{ position: 'top' }}>
+                  {years && <MetadataListItem label={t('C02.project.years')}>{years}</MetadataListItem>}
+                  {team && <MetadataListItem label={t('C02.project.team')}>{team}</MetadataListItem>}
+                  {outcome && <MetadataListItem label={t('C02.project.outcome')}>{outcome}</MetadataListItem>}
+                </MetadataList>
+              </VStack>
+            </VStack>
+            <VStack gap={4} as="section" aria-labelledby="np-studies">
+              {/* Opened like "(works) 04" on home: the label is the section's heading. */}
+              <Text as="h2" id="np-studies" type="note" color="secondary" hasTabularNumbers>({t('C02.project.studies')}) {String(studies.length).padStart(2, '0')}</Text>
+              <div className="np-cols np-cols--tiles">
+                {studies.map((s) => <WorkTile key={s.slug} s={s} ratio={ownRatio(s)} reveal={false} />)}
+              </div>
+            </VStack>
           </VStack>
         </div>
-        <VStack gap={4} as="section" aria-labelledby="np-studies">
-          {/* Opened like "(works) 04" on home: the label is the section's heading. */}
-          <Text as="h2" id="np-studies" type="note" color="secondary" hasTabularNumbers>({t('C02.project.studies')}) {String(studies.length).padStart(2, '0')}</Text>
-          <div className="np-cols np-cols--tiles">
-            {studies.map((s) => <WorkTile key={s.slug} s={s} ratio={ownRatio(s)} reveal={false} />)}
-          </div>
-        </VStack>
       </Page>
     </Shell>
   )

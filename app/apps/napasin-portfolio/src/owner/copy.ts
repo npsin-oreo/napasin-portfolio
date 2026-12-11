@@ -132,6 +132,17 @@ export const copyC06 = {
   'C06.optional.intro': 'Not counted as owed. They do not hold this case study back.', // [draft]
   'C06.preview.mark.optional': 'Optional', // [draft]
   'C06.preview.mark.aria.optional': 'Optional, by you: {what it shows}', // [draft]
+  // f-14: drafts readable in the prototype, and illustrations listed as real pictures still owed.
+  'C06.row.read': 'Read draft', // [draft]
+  'C06.row.read.aria': 'Read the draft of {title}', // [draft]
+  'C06.draft.bar': 'Draft, not public', // [draft]
+  'C06.draft.line': 'Only the prototype shows this page. The public site has no link to it, and its address answers Not found there.', // [draft]
+  'C06.draft.back': 'Back to the owner view', // [draft]
+  'C06.illus.label': '(real picture owed)', // [draft]
+  'C06.illus.intro': 'An illustration stands in for each until a real picture exists. Not counted as owed.', // [draft]
+  'C06.illus.item': 'Real picture owed: {caption}', // [draft]
+  'C06.row.illus': '{n} real pictures owed', // [draft]
+  'C06.row.illus.one': '1 real picture owed', // [draft]
 } as const
 
 export type C06Key = keyof typeof copyC06

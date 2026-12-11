@@ -1,0 +1,3 @@
+/* A figure is drawn 1600 wide, as a cover is, and shown 1920 wide: the kit's sizes keep their share of the frame. */
+#root { transform: scale(1.2); transform-origin: 0 0; }
+body { overflow: visible; }

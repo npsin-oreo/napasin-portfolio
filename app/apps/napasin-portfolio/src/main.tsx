@@ -17,33 +17,72 @@ import { publicProject, publicStudy } from '~/content/site'
 import { installNav, parseHash, sectionOf, useHash, useRouteScroll } from '~/pages/nav'
 import { Home } from '~/pages/Home'
 import { Page, Shell } from '~/pages/Shell'
-import { Work } from '~/pages/Work'
 // C-06: the owner view, a lazy chunk of the prototype build only. `npm run build:public` (mode "public") folds this to null, so the
 // public bundle holds no owner route, code or copy (R4); `npm run check:public` proves it.
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
 const OwnerView = import.meta.env.MODE === 'public' ? null : lazy(() => import('~/owner/OwnerView'))
 
-// f-09: home and the work index are in the first chunk (a visitor arrives on one of them); every other page is its own chunk, fetched
-// when a link to it is pointed at or focused, or when the page is opened.
+// f-09: home is in the first chunk (a visitor arrives on it); every other page is its own chunk, fetched when a link to it is pointed at
+// or focused, or when the page is opened. f-12: the work index too (its filter's Selector and TabList are not needed on home).
 const pages = {
   about: () => import('~/pages/About'),
   case: () => import('~/pages/Case'),
   project: () => import('~/pages/Project'),
   services: () => import('~/pages/Services'),
-  state: () => import('~/pages/RecordingState'),
+  work: () => import('~/pages/Work'),
+  // Not in the public build (below): the condition folds at build time, so no chunk is made for it there.
+  state: () => (import.meta.env.MODE === 'public' ? Promise.reject(new Error('review only')) : import('~/pages/RecordingState')),
+  // f-14: the drafts, read through the owner view: prototype only, like the state page.
+  draft: () => (import.meta.env.MODE === 'public' ? Promise.reject(new Error('prototype only')) : import('~/pages/DraftCase')),
 }
-const About = lazy(() => pages.about().then((m) => ({ default: m.About })))
-const CaseStudy = lazy(() => pages.case().then((m) => ({ default: m.CaseStudy })))
-const Project = lazy(() => pages.project().then((m) => ({ default: m.Project })))
-const Services = lazy(() => pages.services().then((m) => ({ default: m.Services })))
-const RecordingState = lazy(() => pages.state().then((m) => ({ default: m.RecordingState })))
-const fetched = new Set<string>()
+type Which = keyof typeof pages
+type Mods = { [K in Which]?: Awaited<ReturnType<(typeof pages)[K]>> }
+// f-12: the page modules that have arrived, and the fetch of each (one per chunk, shared by the intent prefetch and App).
+const mods: Mods = {}
+const fetching = new Map<Which, Promise<unknown>>()
+function fetchPage(which: Which) {
+  let p = fetching.get(which)
+  if (!p) {
+    p = pages[which]().then((m) => { (mods as Record<Which, unknown>)[which] = m })
+    p.catch(() => fetching.delete(which))
+    fetching.set(which, p)
+  }
+  return p
+}
+/**
+ * A lazy page that resolves at once when its module is already here: lazy() reads a thenable that calls back synchronously as resolved,
+ * so the page renders in the same pass with no fallback in between. App waits for the module before it moves to a page (below), so the
+ * plain frame (Boot) shows only on a first visit straight to a page, while its chunk arrives.
+ */
+function page<K extends Which, P extends object>(which: K, pick: (m: NonNullable<Mods[K]>) => ComponentType<P>) {
+  return lazy(() => {
+    const here = mods[which]
+    if (here) return { then: (ok: (v: { default: ComponentType<P> }) => void) => ok({ default: pick(here) }) } as unknown as Promise<{ default: ComponentType<P> }>
+    return fetchPage(which).then(() => ({ default: pick(mods[which]!) }))
+  })
+}
+const About = page('about', (m) => m.About)
+const CaseStudy = page('case', (m) => m.CaseStudy)
+const Project = page('project', (m) => m.Project)
+const Services = page('services', (m) => m.Services)
+const Work = page('work', (m) => m.Work)
+// f-12: the recording player's state page and its six-second test clip are for the review only: the public build answers Not found
+// and leaves out public/fixtures (vite.config.ts).
+const RecordingState = import.meta.env.MODE === 'public' ? null : page('state', (m) => m.RecordingState)
+const DraftCase = import.meta.env.MODE === 'public' ? null : page('draft', (m) => m.DraftCase)
+/** The page chunk an address needs, or null for home, Not found and the owner view. */
+function chunkOf(path: string): Which | null {
+  if (path === '/about' || path === '/resume') return 'about'
+  if (path.startsWith('/case/')) return DraftCase && !publicStudy(path.slice('/case/'.length)) ? 'draft' : 'case'
+  if (path.startsWith('/project/')) return 'project'
+  if (path === '/services') return 'services'
+  if (path === '/work') return 'work'
+  if (path === '/state/recording' && RecordingState) return 'state'
+  return null
+}
 function prefetchFor(href: string) {
-  const path = parseHash(href.replace(/^#/, '')).path
-  const which = path === '/about' || path === '/resume' ? 'about' : path.startsWith('/case/') ? 'case' : path.startsWith('/project/') ? 'project' : path === '/services' ? 'services' : null
-  if (!which || fetched.has(which)) return
-  fetched.add(which)
-  void pages[which]()
+  const which = chunkOf(parseHash(href.replace(/^#/, '')).path)
+  if (which) void fetchPage(which).catch(() => {})
 }
 if (typeof window !== 'undefined') {
   const onIntent = (e: Event) => {
@@ -61,7 +100,7 @@ if (typeof window !== 'undefined') {
 function Boot() {
   return (
     <div className="np-boot" aria-busy="true">
-      <p className="np-boot-name">{t('C00.shell.brand')}</p>
+      <div className="np-boot-bar"><p className="np-boot-name">{t('C00.shell.brand')}</p></div>
     </div>
   )
 }
@@ -108,20 +147,33 @@ function Route({ path, params }: { path: string; params: URLSearchParams }) {
   if (path.startsWith('/case/')) {
     const study = publicStudy(path.slice('/case/'.length))
     if (study) return <CaseStudy key={study.slug} study={study} figure={Number(params.get('figure')) || undefined} />
+    if (DraftCase) return <DraftCase slug={path.slice('/case/'.length)} figure={Number(params.get('figure')) || undefined} notFound={<NotFound />} />
   }
   if (path.startsWith('/project/')) {
     const project = publicProject(path.slice('/project/'.length))
     if (project) return <Project key={project.slug} project={project} />
   }
-  if (path === '/state/recording') return <RecordingState show={params.get('show')} />
+  if (RecordingState && path === '/state/recording') return <RecordingState show={params.get('show')} />
   return <NotFound />
 }
 
 function App() {
   const [mode] = useColorMode()
   const hash = useHash()
-  useRouteScroll(hash)
-  const { path, params } = parseHash(hash)
+  // The address shown: the new one once its page chunk is here, the one before while it arrives (f-12).
+  const [shown, setShown] = useState(hash)
+  const which = chunkOf(parseHash(hash).path)
+  const ready = !which || !!mods[which]
+  useEffect(() => {
+    if (ready) { setShown(hash); return }
+    let live = true
+    const show = () => { if (live) setShown(hash) }
+    fetchPage(which).then(show, show)
+    return () => { live = false }
+  }, [hash, which, ready])
+  const current = ready ? hash : shown
+  useRouteScroll(current)
+  const { path, params } = parseHash(current)
   // The static shell's ground follows the colour mode (index.html reads it before the script; this keeps it in step after a switch).
   useEffect(() => { document.documentElement.dataset.npMode = mode }, [mode])
   return (

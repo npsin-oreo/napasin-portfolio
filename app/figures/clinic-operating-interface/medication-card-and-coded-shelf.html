@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="figure" content="1920x1080" />
+    <link rel="stylesheet" href="../_kit/kit.css" />
+    <link rel="stylesheet" href="../_kit/fig.css" />
+    <script src="../_kit/kit.js"></script>
+    <script src="../_kit/fig.js"></script>
+  </head>
+  <body>
+    <!-- A medication card with its colour-code plate B3, beside the shelf of coded bins; the bin with the same code is lime. -->
+    <script>
+      const K = Kit
+      const s = Fig.scene(900)
+      // the card
+      s.surface("cobalt", 100, 100, 480, 690, { kids: (b) => [K.avatar(b.x + 30, b.y + 30, 96, b), K.bar(b.x + 150, b.y + 48, 250, 24, b), K.bar(b.x + 150, b.y + 90, 160, 16, { on: b.on, o: 0.45 }), K.bar(b.x + 30, b.y + 520, 300, 20, { on: b.on, o: 0.85 }), K.bar(b.x + 30, b.y + 562, 220, 16, { on: b.on, o: 0.45 }), K.chip(b.x + 30, b.y + 614, 120, 36, { on: b.on, o: 0.85 }), K.chip(b.x + 166, b.y + 614, 120, 36, { on: b.on, o: 0.4 })] })
+      s.surface("lime", 140, 270, 400, 270, { d: 10, kids: (b) => [Fig.text("B3", b.x + 34, b.y + 140, 140, { on: "lime" }), K.bar(b.x + 36, b.y + 186, 230, 20, { on: "lime", o: 0.8 }), K.bar(b.x + 36, b.y + 224, 150, 16, { on: "lime", o: 0.5 })] })
+      Fig.over(s)
+      // the shelf
+      s.device(680, 90, 820, 716, { bezel: 24 })
+      const tone = ["cobalt", "dark", "cobalt", "dark", "cobalt", "lime", "cobalt", "cobalt", "dark"]
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        const t = tone[r * 3 + c], code = "ABC"[r] + (c + 1)
+        s.surface(t, 720 + c * 252, 130 + r * 218, 236, 190, { kids: (b) => [t === "lime" ? K.num(code, b.x + 20, b.y + 82, b) : K.word(code, b.x + 20, b.y + 62, { o: t === "dark" ? 0.5 : 1 }), K.bar(b.x + 20, b.y + 122, 150, 18, { on: t, o: 0.6 }), K.bar(b.x + 20, b.y + 154, 100, 14, { on: t, o: 0.35 })] })
+      }
+      s.mount()
+    </script>
+  </body>
+</html>

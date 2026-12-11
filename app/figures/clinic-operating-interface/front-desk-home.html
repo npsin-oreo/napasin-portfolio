@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="figure" content="1920x1080" />
+    <link rel="stylesheet" href="../_kit/kit.css" />
+    <link rel="stylesheet" href="../_kit/fig.css" />
+    <script src="../_kit/kit.js"></script>
+    <script src="../_kit/fig.js"></script>
+  </head>
+  <body>
+    <!-- The front desk's board: patient cards with queue numbers in three columns by station; the next one up is lime. -->
+    <script>
+      const K = Kit
+      const s = Fig.scene(900)
+      s.window(120, 60, 1360, 780)
+      const X = [136, 584, 1032]
+      ;["Queue", "Exam", "Pay"].forEach((w, i) => { s.panel(X[i], 132, 432, 692); s.add(K.word(w, X[i] + 22, 186)) })
+      const card = (tone, col, y, h, n, done) =>
+        s.surface(tone, X[col] + 14, y, 404, h, { kids: (b) => [K.icon(done ? "check" : "person", b.x + 24, b.y + 22, 40, b), K.bar(b.x + 82, b.y + 32, 170, 18, { on: tone, o: 0.85 }), K.num(n, b.x + 22, b.y + h - 28, b), K.chip(b.x + b.w - 116, b.y + h - 66, 92, 32, { on: tone, o: tone === "lime" ? 0.85 : 0.4 })] })
+      card("lime", 0, 208, 236, "A12")
+card("cobalt", 0, 460, 162, "A13")
+card("cobalt", 0, 638, 162, "A14")
+card("cobalt", 1, 208, 162, "A08")
+card("cobalt", 1, 386, 162, "A10")
+card("cobalt", 1, 564, 162, "A09")
+card("cobalt", 2, 208, 162, "A07")
+card("dark", 2, 386, 162, "A06", true)
+s.mount()
+    </script>
+  </body>
+</html>
