@@ -67,3 +67,9 @@ Only what the owner decided. One line each: `YYYY-MM-DD · <decision> · <cases 
 2026-12-11 · The About headline as rewritten stays. "In design since 2019" is right.
 2026-12-11 · The KindMore clinic project is from late 2024.
 2026-12-11 · Push the current state to branch `redesign` (same terms: not `main`, no `design/inputs/`).
+2026-12-11 · The redesign replaces the old site: pushed to `main` of the GitHub repo, live at napasin-portfolio.vercel.app.
+2026-12-11 · In every project shown the owner was the lead designer; credits say so.
+2026-12-11 · A picture that is missing may be an abstract illustration for now, in the covers' look, until a real one exists.
+2026-12-11 · Inside every picture we make (covers and illustrations) the area follows 60 / 30 / 10: dark ground about 60%, blue about 30%, lime about 10%. Pictures with more blue than that are redone.
+2026-12-11 · New direction for pictures (covers and illustrations): they show groups of interface components being put together, recognisable as the thing designed, not abstract blocks. The motion stays. 60/30/10 stays.
+2026-12-11 · Pictures follow sample B: one interface of the work as the hero, its components rising and settling as groups, a few short words and real-looking numbers; motion as before; 60/30/10.

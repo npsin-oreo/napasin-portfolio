@@ -13,7 +13,8 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { t } from '~/content/copy'
 import { fact } from '~/content/facts'
-import { bodies, moreFromProject, nextAfter, projectByName, projectPage, publicStudies, type Block as BlockT, type CaseSection, type Point, type Study } from '~/content/site'
+import { bodies } from '~/content/bodies'
+import { moreFromProject, nextAfter, projectByName, projectPage, publicStudies, type Block as BlockT, type CaseSection, type Point, type Study } from '~/content/site'
 import { Cover, Figure, FieldBand, MEASURE, TagBadges, useIsPhone, usePageDescription } from './shared'
 import { FieldPage, Page, Shell } from './Shell'
 import { goToSection, sectionHref, useHash } from './nav'
@@ -55,19 +56,21 @@ export function CaseStudy({ study, figure }: { study: Study; figure?: number }) 
   // C-03: a Vibe coding case study takes the recording in place of its slot, and "what the agents did / what I did by hand" right after
   // "What was built", stacked at the measure like any section (f-10, audit V2). The definition of an agent opens the first of the two.
   const vibe = study.tags.includes('vibe-coding') ? vibeBySlug[study.slug] : undefined
-  const agents = vibe && body.sections.find((s) => s.id === 'agents-did')
-  const hand = vibe && body.sections.find((s) => s.id === 'by-hand')
+  const agents = body.sections.find((s) => s.id === 'agents-did')
+  const hand = body.sections.find((s) => s.id === 'by-hand')
   const split = agents && hand ? [agents, hand] : []
   const sections = split.length
     ? body.sections.flatMap((s) => (split.includes(s) ? [] : s.id === 'built' ? [s, ...split] : [s]))
     : body.sections
-  const define = agents && !definesAgent(sections)
+  const define = vibe && agents && !definesAgent(sections)
   const outline = sections.map((s) => ({ id: s.id, label: sectionName(s.label), level: 2 }))
   const forms = pointForms(sections)
   // Pictures are numbered in reading order, so `?figure=` can open one.
   let n = 0
   const nextFigure = () => ++n
   const longTitle = study.title.length > 30
+  // The credit's row of facts: one column per fact shown.
+  const facts = [study.project, years, true, team, true].filter(Boolean).length
 
   return (
     <Shell screen="case" title={study.title}>
@@ -110,9 +113,14 @@ export function CaseStudy({ study, figure }: { study: Study; figure?: number }) 
                 <Text type="large">{body.what}</Text>
                 <Text type="large" color="secondary"><Text type="large" color="primary" weight="semibold">{t('C02.case.result.label')} </Text>{body.resultLong}</Text>
               </VStack>
-              {/* The credit: an even grid, label over value (C1). My part is a sentence of what I did when the study has one. */}
-              <MetadataList columns={isPhone ? 'single' : 3} label={{ position: 'top' }}>
-                <MetadataListItem label={t('C02.case.credit.part')}>{body.part ?? body.role}</MetadataListItem>
+              {/* The credit (f-14, C-1): My part is a sentence, so it is its own line at the measure; the short facts follow in one row. */}
+              <VStack gap={5}>
+                <VStack maxWidth={MEASURE}>
+                  <MetadataList label={{ position: 'top' }}>
+                    <MetadataListItem label={t('C02.case.credit.part')}>{body.part ?? body.role}</MetadataListItem>
+                  </MetadataList>
+                </VStack>
+                <MetadataList columns={isPhone ? 'single' : facts} label={{ position: 'top' }}>
                 {study.project && (
                   <MetadataListItem label={t('C02.case.credit.project')}>
                     {page ? (
@@ -126,28 +134,42 @@ export function CaseStudy({ study, figure }: { study: Study; figure?: number }) 
                 <MetadataListItem label={t('C02.case.credit.with')}>{body.workedWith.join(', ')}</MetadataListItem>
                 {team && !isPhone && <MetadataListItem label={t('C02.case.credit.team')}>{team}</MetadataListItem>}
                 {!isPhone && <MetadataListItem label={t('C02.case.credit.skills')}>{body.skills.join(', ')}</MetadataListItem>}
-              </MetadataList>
+                </MetadataList>
+              </VStack>
             </VStack>
             {/* R13 and the head rule (f-10): the cover at the 640 measure; its still loads with the page, the video after the text. */}
             <VStack maxWidth={MEASURE} width="100%">
               <Cover image={study.cover} ratio={ownRatio(study)} priority />
             </VStack>
-            {sections.map((s, i) => (
-              <VStack key={s.id} gap={6} as="section" aria-labelledby={s.id} paddingBlockStart={10} className="np-reveal">
-                <VStack gap={2} maxWidth={MEASURE}>
-                  <Text type="note" color="secondary"><span className="np-as-written">{`(${num(i)}) ${sectionName(s.label)}`}</span></Text>
-                  <Heading level={2} id={s.id}>{s.heading}</Heading>
+            {sections.map((s, i) => {
+              // f-14 (C-3): what the agents did and what I did by hand stand side by side, one pair, agents / me.
+              if (split.length && s === hand) return null
+              const one = (sec: CaseSection, k: number, pair = false) => (
+                <VStack key={sec.id} gap={6} as="section" aria-labelledby={sec.id} paddingBlockStart={pair ? 0 : 10} className={pair ? undefined : 'np-reveal'}>
+                  <VStack gap={2} maxWidth={MEASURE}>
+                    <Text type="note" color="secondary"><span className="np-as-written">{`(${num(k)}) ${sectionName(sec.label)}`}</span></Text>
+                    <Heading level={2} id={sec.id}>{sec.heading}</Heading>
+                  </VStack>
+                  {sec === agents && define && <VStack maxWidth={MEASURE}><Text as="p" type="large">{t3('C03.built.agent')}</Text></VStack>}
+                  {sec.blocks.map((b, j) =>
+                    vibe && isRecordingSlot(b) ? (
+                      <RecordingFigure key={j} rec={vibe.recording} image={b.image} title={study.title} poster={study.cover?.src} watch={vibe.watch} note={vibe.thai ? t3('C03.rec.thai') : undefined} tail={<LiveOrOnly v={vibe} title={study.title} />} />
+                    ) : vibe && repeatsOnly(b, vibe) ? null : (
+                      <Block key={j} b={b} label={sec.label} next={nextFigure} open={figure} form={pair && b.kind === 'points' ? 'stack' : forms.get(b)} after={sec.blocks[j - 1]?.kind} isResult={sec.id === 'result'} />
+                    ),
+                  )}
                 </VStack>
-                {s === agents && define && <VStack maxWidth={MEASURE}><Text as="p" type="large">{t3('C03.built.agent')}</Text></VStack>}
-                {s.blocks.map((b, j) =>
-                  vibe && isRecordingSlot(b) ? (
-                    <RecordingFigure key={j} rec={vibe.recording} image={b.image} title={study.title} poster={study.cover?.src} watch={vibe.watch} note={vibe.thai ? t3('C03.rec.thai') : undefined} tail={<LiveOrOnly v={vibe} title={study.title} />} />
-                  ) : vibe && repeatsOnly(b, vibe) ? null : (
-                    <Block key={j} b={b} label={s.label} next={nextFigure} open={figure} form={forms.get(b)} />
-                  ),
-                )}
-              </VStack>
-            ))}
+              )
+              if (split.length && s === agents && hand) {
+                return (
+                  <div key={s.id} className="np-cols np-cols--2 np-duo np-reveal">
+                    {one(agents, i, true)}
+                    {one(hand, i + 1, true)}
+                  </div>
+                )
+              }
+              return one(s, i)
+            })}
           </VStack>
         </div>
       </Page>
@@ -294,7 +316,7 @@ const isFigureTitle = (s: string) => /^[\d.,]+\+?$/.test(s)
  * two-column list (an odd count stays a list). Three or six parallel ideas: the first such list of a page is a numbered row, the second
  * a plain three-up row, any later one rows of title and text side by side (a split). Two or four: a pair. Any other count: a list.
  */
-type Form = 'numbered' | 'row' | 'split' | 'pair' | 'columns' | 'list'
+type Form = 'numbered' | 'row' | 'split' | 'pair' | 'columns' | 'list' | 'stack' | 'plain'
 function pointForms(sections: CaseSection[]) {
   const forms = new Map<BlockT, Form>()
   let threes = 0
@@ -304,7 +326,8 @@ function pointForms(sections: CaseSection[]) {
       const n = b.items.length
       let f: Form
       if (s.id === 'learned' || s.id === 'agents-did' || s.id === 'by-hand') f = 'list'
-      else if (s.id === 'limits') f = n % 2 === 0 ? 'columns' : 'list'
+      // f-14 (C-3): limits read as plain paragraphs, so "What I learned" is the one run-in list of a page.
+      else if (s.id === 'limits') f = 'plain'
       else if (n % 3 === 0) f = ++threes === 1 ? 'numbered' : threes === 2 ? 'row' : 'split'
       else if (n === 2 || n === 4) f = 'pair'
       else f = 'list'
@@ -322,7 +345,23 @@ const RunIn = ({ p }: { p: Point }) => (
   </Text>
 )
 
+/** A point's title and line as one plain sentence pair, no bold lead (limits, f-14). */
+const plain = (p: Point) => `${/[.?!]$/.test(p.title) ? p.title : `${p.title}.`} ${p.text}`
+
 function Points({ items, form }: { items: Point[]; form: Form }) {
+  if (form === 'plain') return <VStack gap={4} maxWidth={MEASURE}>{items.map((p) => <Text key={p.title} as="p" type="large">{plain(p)}</Text>)}</VStack>
+  if (form === 'stack') {
+    return (
+      <VStack gap={5} role="list">
+        {items.map((p) => (
+          <VStack key={p.title} gap={1} role="listitem">
+            <Text weight="medium">{p.title}</Text>
+            <Text color="secondary">{p.text}</Text>
+          </VStack>
+        ))}
+      </VStack>
+    )
+  }
   if (form === 'list') return <VStack gap={4} maxWidth={MEASURE} role="list">{items.map((p) => <div role="listitem" key={p.title}><RunIn p={p} /></div>)}</VStack>
   if (form === 'columns') return <div className="np-cols np-cols--2" role="list">{items.map((p) => <div role="listitem" key={p.title}><RunIn p={p} /></div>)}</div>
   if (form === 'split') {
@@ -352,16 +391,38 @@ function Points({ items, form }: { items: Point[]; form: Form }) {
   )
 }
 
-function Block({ b, label, next, open, form = 'list' }: { b: BlockT; label: string; next: () => number; open?: number; form?: Form }) {
+function Block({ b, label, next, open, form = 'list', after, isResult = false }: { b: BlockT; label: string; next: () => number; open?: number; form?: Form; after?: BlockT['kind']; isResult?: boolean }) {
+  // f-14 (Y-2): a picture right after a row of steps keeps the space of a new group, so the two do not compete.
+  if (after === 'stations' && (b.kind === 'figure' || b.kind === 'pair')) {
+    return <VStack paddingBlockStart={6}><Block b={b} label={label} next={next} open={open} form={form} isResult={isResult} /></VStack>
+  }
   if (b.kind === 'p') return <VStack maxWidth={MEASURE}><Text as="p" type="large">{withStudyLinks(b.text)}</Text></VStack>
   if (b.kind === 'points') return <Points items={b.items} form={form} />
   if (b.kind === 'stations') {
     const reach = b.items.some((p) => isFigureTitle(p.title))
+    const cols = b.items.length === 5 ? 'np-cols np-cols--4 np-cols--5' : 'np-cols np-cols--4'
+    // f-14 (C-4): the cobalt panel is for the stations of a result (direction.md); steps of a process are a numbered row on the ground.
+    if (!reach && !isResult) {
+      return (
+        <div className={cols} role="list" aria-label={label}>
+          {b.items.map((p, i) => (
+            <VStack key={p.title} gap={3} role="listitem">
+              <Text type="note" color="secondary" hasTabularNumbers aria-hidden>({String(i + 1).padStart(2, '0')})</Text>
+              <VStack gap={2}>
+                <Heading level={3}>{p.title}</Heading>
+                <Text color="secondary">{p.text}</Text>
+              </VStack>
+            </VStack>
+          ))}
+        </div>
+      )
+    }
+    // f-14 (P-1): a reach (two numbers) fills three columns: the numbers, then the line that is not a number.
     return (
       <FieldBand isPanel>
         <Card variant="transparent" padding={8}>
           <VStack gap={6}>
-            <div className={b.items.length === 5 ? 'np-cols np-cols--4 np-cols--5' : 'np-cols np-cols--4'} role="list" aria-label={label}>
+            <div className={reach ? 'np-cols np-cols--3' : cols} role="list" aria-label={label}>
               {b.items.map((p, i) => (
                 <VStack key={p.title} gap={2} role="listitem">
                   {reach ? (
@@ -375,9 +436,10 @@ function Block({ b, label, next, open, form = 'list' }: { b: BlockT; label: stri
                   <Text color="secondary">{p.text}</Text>
                 </VStack>
               ))}
+              {reach && b.note && <VStack role="listitem" vAlign="end" height="100%"><Text>{b.note}</Text></VStack>}
             </div>
-            {/* P2: a fact that is not a number (the stores) is a body line under the figures, never a figure itself. */}
-            {b.note && <Text>{b.note}</Text>}
+            {/* P2: a fact that is not a number (the stores) is a body line beside the figures, never a figure itself. */}
+            {!reach && b.note && <Text>{b.note}</Text>}
           </VStack>
         </Card>
       </FieldBand>

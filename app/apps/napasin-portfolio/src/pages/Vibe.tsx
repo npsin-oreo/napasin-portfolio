@@ -1,17 +1,14 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { CaptionsIcon, MaximizeIcon, PauseIcon, PlayIcon } from 'lucide-react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { PlayIcon } from 'lucide-react'
 import { AspectRatio } from '@astryxdesign/core/AspectRatio'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { Center } from '@astryxdesign/core/Center'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Icon } from '@astryxdesign/core/Icon'
-import { IconButton } from '@astryxdesign/core/IconButton'
 import { Link } from '@astryxdesign/core/Link'
-import { Slider } from '@astryxdesign/core/Slider'
-import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { ToggleButton } from '@astryxdesign/core/ToggleButton'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import type { Block, CaseSection, Image } from '~/content/site'
 import { t } from '~/content/copy'
@@ -30,10 +27,8 @@ import { MediaToCome, useIsPhone } from './shared'
 type State = 'poster' | 'loading' | 'playing' | 'paused' | 'failed'
 const base = import.meta.env.BASE_URL
 const at = (p: string) => (/^(https?:|\/)/.test(p) ? p : `${base}${p}`)
-const mmss = (s: number) => {
-  const v = Math.max(0, Math.floor(s || 0))
-  return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`
-}
+const loadControls = () => import('./RecordingControls')
+const PlayerControls = lazy(() => loadControls().then((m) => ({ default: m.PlayerControls })))
 
 /** A recording's figure in place of its slot: "to come" while it has no file; else the poster, then the player. */
 export function RecordingFigure({
@@ -71,6 +66,7 @@ export function RecordingFigure({
   const [captions, setCaptions] = useState(true)
 
   const start = () => {
+    void loadControls()
     setState('loading')
     setAttempt((a) => a + 1)
   }
@@ -152,28 +148,23 @@ export function RecordingFigure({
   }
 
   const playing = state === 'playing' || state === 'paused'
-  const seek = (
-    <StackItem size="fill">
-      <Slider
-        label={t3('C03.rec.seek')}
-        isLabelHidden
-        valueDisplay="none"
-        width="100%"
-        min={0}
-        max={Math.max(1, Math.round((duration || 1) * 10))}
-        value={Math.round(time * 10)}
-        formatValue={(v) => mmss(v / 10)}
-        onChange={(v: number) => {
-          if (ref.current) ref.current.currentTime = v / 10
-          setTime(v / 10)
-        }}
+  const playRow = (
+    <HStack gap={4} vAlign="center" wrap="wrap">
+      {/* Secondary, like Pause and Try again: direction.md has no filled button in the main views, media included. */}
+      <Button
+        variant="secondary"
+        label={t3(state === 'loading' ? 'C03.rec.loading' : 'C03.rec.play')}
+        icon={<Icon icon={PlayIcon} />}
+        isLoading={state === 'loading'}
+        onClick={start}
+        data-cursor={t('C00.shell.cursor.watch')}
       />
-    </StackItem>
+      {/* "0:39 · no sound · captions on" (D10): every recording is silent. */}
+      <Text type="note" color="secondary" hasTabularNumbers>
+        {[rec.length, t3(rec.captions ? 'C03.rec.captions' : 'C03.rec.silent')].filter(Boolean).join(' · ')}
+      </Text>
+    </HStack>
   )
-  const captionsToggle = rec.captions ? (
-    <ToggleButton label={t3('C03.rec.captions.toggle')} isIconOnly icon={<Icon icon={CaptionsIcon} />} isPressed={captions} onPressedChange={setCaptions} />
-  ) : null
-  const clock = <Text type="note" color="secondary" hasTabularNumbers>{`${mmss(time)} / ${mmss(duration)}`}</Text>
   return (
     <VStack as="figure" gap={3} aria-label={t3('C03.rec.label')} aria-describedby={describe}>
       <VisuallyHidden><span id={describe}>{image.alt}</span></VisuallyHidden>
@@ -216,48 +207,27 @@ export function RecordingFigure({
       </AspectRatio>
       </Card>
       {playing ? (
-        <VStack gap={2}>
-          <HStack gap={3} vAlign="center">
-            <Button
-              variant="secondary"
-              label={t3(state === 'playing' ? 'C03.rec.pause' : 'C03.rec.resume')}
-              icon={<Icon icon={state === 'playing' ? PauseIcon : PlayIcon} />}
-              onClick={toggle}
-            />
-            {!isPhone && seek}
-            {!isPhone && clock}
-            {!isPhone && captionsToggle}
-            {isPhone ? (
-              <Button variant="secondary" label={t3('C03.rec.fullscreen')} icon={<Icon icon={MaximizeIcon} />} onClick={fullscreen} />
-            ) : (
-              <IconButton variant="ghost" label={t3('C03.rec.fullscreen')} icon={<Icon icon={MaximizeIcon} />} onClick={fullscreen} />
-            )}
-          </HStack>
-          {/* At 390 the position takes the whole width on its own line, with the time and the captions toggle beside it. */}
-          {isPhone && (
-            <HStack gap={3} vAlign="center">
-              {seek}
-              {clock}
-              {captionsToggle}
-            </HStack>
-          )}
-        </VStack>
-      ) : (
-        <HStack gap={4} vAlign="center" wrap="wrap">
-          {/* Secondary, like Pause and Try again: direction.md has no filled button in the main views, media included. */}
-          <Button
-            variant="secondary"
-            label={t3(state === 'loading' ? 'C03.rec.loading' : 'C03.rec.play')}
-            icon={<Icon icon={PlayIcon} />}
-            isLoading={state === 'loading'}
-            onClick={start}
-            data-cursor={t('C00.shell.cursor.watch')}
+        // f-12: the controls of a playing recording (Astryx's Slider and ToggleButton) are their own chunk, fetched when Play is pressed or
+        // pointed at; until it arrives the Play row stays in place.
+        <Suspense fallback={playRow}>
+          <PlayerControls
+            isPhone={isPhone}
+            isPlaying={state === 'playing'}
+            time={time}
+            duration={duration}
+            hasCaptions={!!rec.captions}
+            captions={captions}
+            onCaptions={setCaptions}
+            onToggle={toggle}
+            onFullscreen={fullscreen}
+            onSeek={(v) => {
+              if (ref.current) ref.current.currentTime = v
+              setTime(v)
+            }}
           />
-          {/* "0:39 · no sound · captions on" (D10): every recording is silent. */}
-          <Text type="note" color="secondary" hasTabularNumbers>
-            {[rec.length, t3(rec.captions ? 'C03.rec.captions' : 'C03.rec.silent')].filter(Boolean).join(' · ')}
-          </Text>
-        </HStack>
+        </Suspense>
+      ) : (
+        playRow
       )}
       {caption}
     </VStack>

@@ -29,14 +29,15 @@ Fails: a figure that fails to load uses Figure / failed (C-00); a link to a case
 |---|---|---|---|
 | Case study | `#/case/<slug>` | populated | short cobalt head (f-06): ← all work, three tags (discipline and domain link to `#/work?tag=`), title, author line; on the ground under it what it is, "Result." and the result (six columns) beside the credit row (five); cover; at 1440 the Outline rail (3 columns, sticky) and the body (9 columns, text at 640, figures, points and stations at the full nine); end: more from the project, next (title and cover), Services line, contact band |
 | | `#/case/<slug>` at 390 | populated | one column, no rail; the head stacks (cobalt about 35 % of the first screen), what it is, the result and the credit stack under it on the ground; figures at full width, tap to enlarge |
-| | `#/case/<slug>` | images to come | every figure not made yet kept in place as the short Image slot / to come band, no caption (C-00 R5, f-10); today: the exam-room photo (clinic) and delivery contexts (PresScribe) |
+| | `#/case/<slug>` | images to come | f-14: no published page has a slot; a picture still owed is an illustration (f-15: one interface of the work as groups of components, not abstract blocks) whose caption starts "Illustration:" (clinic exam room, PresScribe delivery contexts, Nursing handover document and prototype). The slot component stays for drafts and later use |
+| | `#/case/<draft-slug>` (prototype only) | draft | f-14: a Draft (clinic-operating-interface, voice-ai-call-centers, this-portfolio) read as the real case study page, a warning band "Draft, not public" at the top with "Back to the owner view"; the public build answers Not found and holds none of its text or files |
 | | `#/case/<slug>` | reduced motion | the cover shows its still (C-00 R12); sections appear in place |
 | | `#/case/<slug>` | fact left out | a credit or head field whose fact is to settle (a year, a number) is left out with its label; the row closes up (C-00 R2) |
 | | `#/case/<slug>` | no project known | no project field, no "More from", no project link (today: Symptom Checker, F-34); next, Services and contact still end the page |
 | | `#/case/<slug>` | only one in project | no "More from"; the project name is plain text; its years and team show in the head instead (R5) |
 | | `#/case/<slug>` | last in order | next points to the first case study in the order |
 | Figure enlarged | over `#/case/<slug>` | populated | the figure large on the dark ground, caption, close; zoom and pan at 390; back closes it |
-| Project | `#/project/<slug>` | populated | project name, one paragraph, years (if settled), my role, team, outcome facts; its public case studies as tiles (cover, title, three tags), owner's order; contact band |
+| Project | `#/project/<slug>` | populated | project name; f-14: on the body's nine under the head (one left edge), the paragraph and "My role" (Lead designer. + F-22) at the measure, years, team and outcome in one row; its public case studies as tiles (cover, title, three tags), owner's order; contact band |
 | | `#/project/<slug>` | some not public | only public case studies listed; no count of hidden ones |
 | | `#/project/<slug>` with fewer than two public | not found | the Not found page (C-00); nothing links here (R5) |
 
@@ -67,8 +68,8 @@ Fails: a figure that fails to load uses Figure / failed (C-00); a link to a case
 | C02.case.what | {what it is, one or two sentences} | head, first line under the author; each case study carries its own in the content source (`what`) |
 | C02.case.result.label | Result. | head, before the result line; the line is the content's `resultLong`, or a settled fact |
 | C02.case.credit.part | My part | credit row label; f-10: the value is one or two sentences of what I did when the study has them (`part`, rows C02.part.*), else the role title (R3, F-33) |
-| C02.part.clinic-from-zero | I was the only designer on the team. I led the service blueprint, then designed the clinic system, the staff tools and the LINE account patients use after the visit. | f-10, new: My part of Designing a Clinic from Zero (F-20, settled; "the team" = F-21). No year: F-02 is unsettled |
-| C02.part.presscribe-clinical-notes | I was the only designer on PresScribe. I owned its UX and UI, the design system, the note formats and the integration with hospital systems. | f-10, new: My part of Turn Voices into Clinical Notes (F-22) |
+| C02.part.clinic-from-zero | Lead designer. I was the only designer on the team. I led the service blueprint, then designed the clinic system, the staff tools and the LINE account patients use after the visit. | f-10, new: My part of Designing a Clinic from Zero (F-20, settled; "the team" = F-21). No year: F-02 is unsettled |
+| C02.part.presscribe-clinical-notes | Lead designer. I was the only designer on PresScribe. I owned its UX and UI, the design system, the note formats and the integration with hospital systems. | f-10, new: My part of Turn Voices into Clinical Notes (F-22) |
 | C02.role.rule | Titles in Title Case; no "and" lists in lower case | f-10, new rule for the role title where no sentence exists: Service Designer, Product Designer, Product and Brand Designer, Designer and Team Lead, Designer and Product Owner, Designer |
 | C02.role.atelier | Designer and Team Lead | f-10, changed from "Designer and lead of the team": My part of Designing How Design Works |
 | C02.role.va-prototype | Product and Brand Designer | f-10, changed from "Product and brand designer" (F-25) |
@@ -85,7 +86,7 @@ Fails: a figure that fails to load uses Figure / failed (C-00); a link to a case
 | C02.case.section.learned | What I learned | heading and rail entry of the last section; capital I |
 | C02.case.figure.hint | Tap to enlarge | caption hint at 390 only, in secondary ink (lime only while pressed), under the first figure of a page only; the figure's name stays "Enlarge: {alt}" (C00.figure.open). Same word as the cursor pill (f-10) |
 | C02.case.figure.dummy | Dummy data. | last words of every caption of a screen, a redrawn document or a prototype (R7, R12); the captions themselves are in the content source |
-| C02.case.more.label | (more from {project}) | mono label above the project's other case studies |
+| C02.case.more.label | (project) | mono label above the project's other case studies; f-14 (critic P-3): it no longer repeats the heading |
 | C02.case.more.heading | More from {project} | heading of that list; shown only when the project has another public case study |
 | C02.case.more.project | About the {project} project | link under that list to `#/project/<slug>`; only when the project has a page (R5) |
 | C02.case.project.aria | {project}: the project and all its case studies | accessible name of the project name when it links to the project page |
@@ -125,8 +126,33 @@ Fails: a figure that fails to load uses Figure / failed (C-00); a link to a case
 | C02.figure.symptom-checker.2.caption | The flow in nine screens, from the first symptom to a summary and a next step. Dummy data. | f-10: caption of figure 2 of symptom-checker |
 | C02.figure.nursing-handover.2.alt | The handover prototype: a shift’s information captured, structured into a summary, reviewed by the nurse and handed over. Dummy data. | f-10: alt of `figma-exports/nursing-handover/figure-2.jpg` (section "prototype") |
 | C02.figure.nursing-handover.2.caption | The prototype, from a whole shift to a summary the next nurse can act on. Dummy data. | f-10: caption of figure 2 of nursing-handover |
+| C02.part.clinic-operating-interface | Lead designer. I was the only designer on the team. I designed the system that runs KindMore’s daily work, for the front desk, the exam room, the medication shelf and payment. | f-13 [draft], new: My part of Clinic’s Operating Interface (F-20, F-21); no year, F-02 is not used on this study |
+| C02.what.clinic-operating-interface | The clinic system of KindMore, which runs the day from registration and consultation to medication and payment. I designed it around how doctors and staff actually work, not around how hospital software is built. | f-13 [draft], new: `what` of Clinic’s Operating Interface; head, first line |
+| C02.result.long.clinic-operating-interface | Doctors and staff moved through the daily work, from registration to payment, with minimal guidance, and the system was used in the real clinic from day one. | f-13 [draft], new: `resultLong`, from the owner’s Figma Result; no number (F-09 is not settled) |
+| C02.figure.clinic-operating-interface.slots | front desk home · medication card and coded shelf | f-13 [draft], new: two slots with no caption, named in the owner view; the exam-room note is the file already in the app |
+| C02.role.voice-ai-call-centers | Product and Brand Designer | f-13 [draft], new: same as C02.role.va-prototype (F-25) |
+| C02.part.voice-ai-call-centers | Lead designer. I was the only designer on Virtual Agent. I designed the platform that call-centre teams use to build, test, run and tune the voice bot. | f-13 [draft], new: My part of Voice AI for Call Centers (F-25) |
+| C02.what.voice-ai-call-centers | Virtual Agent is a platform where call-centre teams build, test, run and tune a Thai voice bot without a developer. I designed the product the team uses. | f-13 [draft], new: `what` of Voice AI for Call Centers; same description as `va-prototype` |
+| C02.result.long.voice-ai-call-centers | The platform reached proof-of-concept stage and was piloted with enterprise trial clients; an MVP redesign is in development. | f-13 [draft], new: `resultLong`, in words because F-03 and F-11 are not settled (F-27) |
+| C02.figure.voice-ai-call-centers.slots | platform structure · playbook builder | f-13 [draft], new: two slots with no caption, owed by the owner |
+| C02.role.this-portfolio | Designer and Team Lead | f-13 [draft], new: same as C02.role.atelier |
+| C02.what.this-portfolio | This site was built with Atelier, my team of AI agents. I wrote the brief, chose the look and judged every result; the agents planned, built, wrote and checked. | f-13 [draft], new: `what` of This Portfolio, Built the Same Way |
+| C02.result.long.this-portfolio | A portfolio redone from zero, from the first decision on 9 December to going live on 11 December, with every correction of mine written down and every check still readable. | f-13 [draft], new: `resultLong`; dates from `design/decisions.md` |
+| C02.figure.this-portfolio.slots | board · recording · before and after | f-13 [draft], new: three slots with no caption, from the repo (not owed by the owner) |
 
 Page titles reuse C00.shell.page.title with the case study's or the project's name. The bodies of the case studies (section headings, paragraphs, points, stations, alt texts and captions of every figure) are not rows here: they are written in the content source (`app/apps/napasin-portfolio/src/content/site.ts` for `clinic-from-zero`, `src/content/studies/` for the others) and are not repeated. Not repeated from C-00 either: not found, figure failed, image slot, contact band, cover alt text rules.
+| C02.part.nursing-handover | Lead designer. I led the research into the nursing shift handover and designed the Nurse Note prototype. | f-14 [draft]: owner 2026-12-11, lead designer in every project; from the body (research, prototype) |
+| C02.part.symptom-checker | Lead designer. I led the research that reframed the tool, designed its flow and tested the prototype. | f-14 [draft]: from the study's scope (discovery, research, flow design, prototype testing) |
+| C02.part.atelier | Lead designer and team lead. I wrote Atelier’s roles, rules and checks, and decided at every stop. | f-14 [draft]: from the body's "what" |
+| C02.part.studio-44 | Lead designer and product owner. I designed Studio 44 and decided what the AI may change, and built it with AI agents. | f-14 [draft]: from the scope |
+| C02.part.va-prototype | Lead designer, product and brand. I designed the platform and built its prototype with Atelier, as the spec for the developers. | f-14 [draft]: F-25 and the body's "what" |
+| C02.part.nrv-knowledge | Lead designer. I designed the assistant, the phone view and the dashboard, and the rules for what the AI may do. | f-14 [draft]: from the scope |
+| C02.part.this-portfolio | Lead designer and team lead. I wrote the brief, chose the look and judged every result; the agents planned, built, wrote and checked. | f-14 [draft]: the body's "what", in the draft file |
+| C02.project.role.value | Lead designer. {role} | f-14 [draft]: project page, My role: "Lead designer." then F-22 as settled |
+| C02.illus.clinic-from-zero.exam-room.caption / .alt | Illustration: the doctor’s desk from above, … | f-14: from `app/figures/figures.md`, f-15: remade for the component pictures (figure maker's text) |
+| C02.illus.presscribe.delivery.caption / .alt | Illustration: the same note in three places, … | f-14: from `app/figures/figures.md`, f-15: remade for the component pictures |
+| C02.illus.nursing.document.caption / .alt | Illustration: a handover sheet for one bed, … | f-14: from `app/figures/figures.md`, f-15: remade for the component pictures; the figure is back after the first paragraph of Design approach |
+| C02.illus.nursing.prototype.caption / .alt | Illustration: the prototype’s flow in four screens, … | f-14: from `app/figures/figures.md`, f-15: remade for the component pictures; replaces C02.figure.nursing-handover.2.* (the Figma editor screenshot, critic N-1) |
 
 ## Smoke
 
@@ -158,9 +184,16 @@ Page titles reuse C00.shell.page.title with the case study's or the project's na
   { "back": true },
   { "at": "#/project/kindmore" },
   { "goto": "#/case/presscribe-clinical-notes" },
-  { "see": "image to come" },
+  { "see": "Illustration: the same note in three places" },
+  { "gone": "image to come" },
   { "see": "Available on the App Store and Google Play." },
-  { "see": "A Smarter Symptom Checker" }
+  { "see": "A Smarter Symptom Checker" },
+  { "goto": "#/case/nursing-handover" },
+  { "see": "Lead designer." },
+  { "see": "Illustration: a handover sheet for one bed" },
+  { "see": "Illustration: the prototype’s flow in four screens" },
+  { "goto": "#/case/clinic-from-zero" },
+  { "see": "Illustration: the doctor’s desk from above" }
 ]
 ```
 
@@ -217,6 +250,10 @@ Page titles reuse C00.shell.page.title with the case study's or the project's na
 - f-10 (uid): symptom checker reframe and flow and the nursing prototype are real Figma exports now; the nursing handover-document slot is removed (the only source shows real patient data) and listed as owed in the owner view.
 - f-10 (uid): PresScribe: "Available on the App Store and Google Play." is a line under the stations, not a big figure; the next study skips any study shown in "More from" above it, so PresScribe's next is A Smarter Symptom Checker.
 - f-10 (uid): rows of points vary by content (list with run-in title, numbered row, split, pair) so no page repeats the same three-up block more than twice; clinic body speaks in "I" (clinic.we.1-5).
+- f-14: "My part" is its own line at the measure above the short facts (one row, one column per fact); every study's part opens "Lead designer." (owner 2026-12-11).
+- f-14: the cobalt stations panel is kept for the stations of a result (the clinic, PresScribe's reach with the stores line as its third column); process steps (Atelier's run, Symptom Checker, Nursing's prototype, the drafts) are a numbered row on the ground. Their words are not cut to one line: that is the writer's.
+- f-14: the drafts live in `src/content/drafts/` (moved from `studies/`), loaded only by the prototype build; this portfolio's cover is its board illustration, so the board shows twice on that draft until a cover is made.
+- f-14: Atelier's four renders are single figures at the full nine (A-1); Studio 44 opens on its problem (V-2); the Symptom Checker reframe is at the measure (Y-1).
 
 ## Review notes
 

@@ -4,381 +4,114 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1600, height=1000" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- the cover's own copy of ../_kit (node ../_kit/install.mjs refreshes kit.css, kit.js and fonts/) -->
+    <link rel="stylesheet" href="kit.css" />
+    <script src="kit.js"></script>
     <style>
-      /* studio-44: an edit in one pass.
-         Rendered as objects on a dark table (the kit of clinic-from-zero): one light, from the upper left. */
-      :root {
-        --ground: #191917;
-        --ink: #edebe5;
-        --field: #2433e0;
-        --lime: #d4ff3a;
-      }
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        margin: 0;
-        width: 1600px;
-        height: 1000px;
-        overflow: hidden;
-        background: var(--ground);
-      }
-      #root {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        background: var(--ground);
-      }
-      #table,
-      #stage,
-      #grain {
-        position: absolute;
-        inset: 0;
-      }
-      /* the table: lit from the upper left, falling off to the lower right */
-      #table {
-        background:
-          radial-gradient(1500px 1100px at 22% 12%, rgba(237, 235, 229, 0.075), rgba(237, 235, 229, 0) 70%),
-          radial-gradient(1400px 900px at 100% 100%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 70%),
-          var(--ground);
-      }
-      #stage svg,
-      #grain svg {
-        display: block;
-        width: 1600px;
-        height: 1000px;
-      }
-      #grain {
-        mix-blend-mode: overlay;
-        opacity: 0.34;
-        pointer-events: none;
-      }
-      .side {
-        fill: #141f9c;
-      }
-      .top {
-        fill: url(#face);
-      }
-      .rim {
-        fill: none;
-        stroke: url(#rim);
-        stroke-width: 1.5;
-      }
-      .lit {
-        fill: #5a68ff;
-        opacity: 0;
-      }
-      .slot {
-        fill: #121210;
-        stroke: var(--ink);
-        stroke-width: 3;
-        stroke-opacity: 0.3;
-      }
-      .lime-side {
-        fill: #86a818;
-      }
-      #ruler {
-        fill: none;
-        stroke: var(--ink);
-        stroke-width: 3;
-        opacity: 0.42;
-      }
-      #ruler-shade {
-        fill: none;
-        stroke: #000;
-        stroke-width: 3;
-        opacity: 0.6;
-      }
-      #needle {
-        stroke: var(--lime);
-        stroke-width: 5;
-        stroke-linecap: butt;
-      }
-      #needle-edge {
-        stroke: #f6ffc9;
-        stroke-width: 1.5;
-        opacity: 0.75;
-      }
-      #needle-glow {
-        stroke: var(--lime);
-        stroke-width: 14;
-        stroke-opacity: 0.42;
-      }
-      #needle-shade {
-        stroke: #000;
-        stroke-width: 6;
-        opacity: 0.5;
-      }
+      html, body { margin: 0; width: 1600px; height: 1000px; }
+      #root { width: 100%; height: 100%; }
     </style>
   </head>
   <body>
-    <div
-      id="root"
-      data-composition-id="main"
-      data-start="0"
-      data-duration="6"
-      data-width="1600"
-      data-height="1000"
-    >
+    <!-- Designing With an AI Partner. The editor lies on the table as a wide console: a preview monitor,
+         the list of takes, the assistant's card, and under them a ruler and two tracks of clips. The bead is
+         the playhead: it rides the ruler with its line across the tracks. The monitor and the takes rise, then
+         the clips, then the assistant suggests a cut; the playhead goes back to the cut and the clip splits,
+         its kept half lime. The still is the frame at 4.7 s. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1600" data-height="1000">
       <div id="table" class="clip" data-start="0" data-duration="6" data-track-index="0"></div>
-
-      <!-- An edit in one pass. Four tracks, the picture track the tallest; clips as long as they run.
-           The playhead crosses once: one clip is cut where it stops, another is trimmed back to it. -->
-      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1">
-        <svg viewBox="0 0 1600 1000" aria-hidden="true">
-          <defs>
-            <!-- one light for the whole picture: the gradient spans all blocks, not each one -->
-            <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="144" y1="120" x2="1456" y2="820">
-              <stop offset="0" stop-color="#3646ee" />
-              <stop offset="0.5" stop-color="#2635e0" />
-              <stop offset="1" stop-color="#1b29c4" />
-            </linearGradient>
-            <linearGradient id="rim" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0.25" y2="1">
-              <stop offset="0" stop-color="#ffffff" stop-opacity="0.34" />
-              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.05" />
-              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
-            </linearGradient>
-            <radialGradient id="ball" cx="0.36" cy="0.3" r="0.8">
-              <stop offset="0" stop-color="#f6ffc9" />
-              <stop offset="0.28" stop-color="#deff5c" />
-              <stop offset="0.7" stop-color="#d4ff3a" />
-              <stop offset="1" stop-color="#93b81a" />
-            </radialGradient>
-            <radialGradient id="spill">
-              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0.24" />
-              <stop offset="0.35" stop-color="#d4ff3a" stop-opacity="0.11" />
-              <stop offset="1" stop-color="#d4ff3a" stop-opacity="0" />
-            </radialGradient>
-            <filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
-              <feGaussianBlur stdDeviation="20" />
-            </filter>
-            <filter id="tight" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
-              <feGaussianBlur stdDeviation="5" />
-            </filter>
-            <filter id="dotshade" x="-1" y="-1" width="3" height="3">
-              <feGaussianBlur stdDeviation="7" />
-            </filter>
-            <filter id="glow" filterUnits="userSpaceOnUse" x="-60" y="100" width="120" height="800">
-              <feGaussianBlur stdDeviation="8" />
-            </filter>
-            <filter id="lineshade" filterUnits="userSpaceOnUse" x="-60" y="100" width="120" height="800">
-              <feGaussianBlur stdDeviation="3.5" />
-            </filter>
-          </defs>
-
-          <!-- ruler: scored into the table -->
-          <path id="ruler-shade" transform="translate(0 2)" d="M144 176 H1456 M144 176 v18 M226 176 v9 M308 176 v9 M390 176 v9 M472 176 v18 M554 176 v9 M636 176 v9 M718 176 v9 M800 176 v18 M882 176 v9 M964 176 v9 M1046 176 v9 M1128 176 v18 M1210 176 v9 M1292 176 v9 M1374 176 v9 M1456 176 v18" />
-          <path id="ruler" d="M144 176 H1456 M144 176 v18 M226 176 v9 M308 176 v9 M390 176 v9 M472 176 v18 M554 176 v9 M636 176 v9 M718 176 v9 M800 176 v18 M882 176 v9 M964 176 v9 M1046 176 v9 M1128 176 v18 M1210 176 v9 M1292 176 v9 M1374 176 v9 M1456 176 v18" />
-
-          <!-- shadows on the table: a wide soft one and a tight contact one -->
-          <g filter="url(#soft)" opacity="0.6" transform="translate(16 34)">
-            <rect class="a-1-sh" x="144" y="232" width="476" height="240" rx="6" />
-            <rect class="a-2l-sh" x="636" y="232" width="272" height="240" rx="6" />
-            <rect class="a-2r-sh" x="892" y="232" width="288" height="240" rx="6" />
-            <rect class="a-3-sh" x="1196" y="232" width="260" height="240" rx="6" />
-            <rect class="b-1-sh" x="296" y="488" width="524" height="120" rx="6" />
-            <rect class="b-2-sh" x="836" y="488" width="284" height="120" rx="6" />
-            <rect class="c-1-sh" x="144" y="624" width="324" height="120" rx="6" />
-            <rect class="c-2-sh" x="700" y="624" width="756" height="120" rx="6" />
-            <rect class="d-1-sh" x="144" y="760" width="866" height="64" rx="6" />
-            <rect class="d-2-sh" x="1026" y="760" width="430" height="64" rx="6" />
-          </g>
-          <g filter="url(#tight)" opacity="0.75" transform="translate(4 16)">
-            <rect class="a-1-sh" x="144" y="232" width="476" height="240" rx="6" />
-            <rect class="a-2l-sh" x="636" y="232" width="272" height="240" rx="6" />
-            <rect class="a-2r-sh" x="892" y="232" width="288" height="240" rx="6" />
-            <rect class="a-3-sh" x="1196" y="232" width="260" height="240" rx="6" />
-            <rect class="b-1-sh" x="296" y="488" width="524" height="120" rx="6" />
-            <rect class="b-2-sh" x="836" y="488" width="284" height="120" rx="6" />
-            <rect class="c-1-sh" x="144" y="624" width="324" height="120" rx="6" />
-            <rect class="c-2-sh" x="700" y="624" width="756" height="120" rx="6" />
-            <rect class="d-1-sh" x="144" y="760" width="866" height="64" rx="6" />
-            <rect class="d-2-sh" x="1026" y="760" width="430" height="64" rx="6" />
-          </g>
-
-          <!-- the clips. The middle clip of the picture track is two halves that sit as one until the cut -->
-          <g id="a-1">
-            <rect id="a-1-side" class="side" x="144" y="244" width="476" height="228" rx="6" />
-            <rect id="a-1-top" class="top" x="144" y="232" width="476" height="228" rx="6" />
-            <rect id="a-1-lit" class="lit" x="144" y="232" width="476" height="228" rx="6" />
-            <rect id="a-1-rim" class="rim" x="144.75" y="232.75" width="474.5" height="226.5" rx="5.25" />
-          </g>
-          <g id="a-2l">
-            <rect id="a-2l-side" class="side" x="636" y="244" width="272" height="228" rx="6" />
-            <rect id="a-2l-top" class="top" x="636" y="232" width="272" height="228" rx="6" />
-            <rect id="a-2l-lit" class="lit" x="636" y="232" width="272" height="228" rx="6" />
-            <rect id="a-2l-rim" class="rim" x="636.75" y="232.75" width="270.5" height="226.5" rx="5.25" />
-          </g>
-          <g id="a-2r">
-            <rect id="a-2r-side" class="side" x="892" y="244" width="288" height="228" rx="6" />
-            <rect id="a-2r-top" class="top" x="892" y="232" width="288" height="228" rx="6" />
-            <rect id="a-2r-lit" class="lit" x="892" y="232" width="288" height="228" rx="6" />
-            <rect id="a-2r-rim" class="rim" x="892.75" y="232.75" width="286.5" height="226.5" rx="5.25" />
-          </g>
-          <g id="a-3">
-            <rect id="a-3-side" class="side" x="1196" y="244" width="260" height="228" rx="6" />
-            <rect id="a-3-top" class="top" x="1196" y="232" width="260" height="228" rx="6" />
-            <rect id="a-3-lit" class="lit" x="1196" y="232" width="260" height="228" rx="6" />
-            <rect id="a-3-rim" class="rim" x="1196.75" y="232.75" width="258.5" height="226.5" rx="5.25" />
-          </g>
-          <g id="b-1">
-            <rect id="b-1-side" class="side" x="296" y="500" width="524" height="108" rx="6" />
-            <rect id="b-1-top" class="top" x="296" y="488" width="524" height="108" rx="6" />
-            <rect id="b-1-lit" class="lit" x="296" y="488" width="524" height="108" rx="6" />
-            <rect id="b-1-rim" class="rim" x="296.75" y="488.75" width="522.5" height="106.5" rx="5.25" />
-          </g>
-          <g id="b-2">
-            <rect id="b-2-side" class="side" x="836" y="500" width="284" height="108" rx="6" />
-            <rect id="b-2-top" class="top" x="836" y="488" width="284" height="108" rx="6" />
-            <rect id="b-2-lit" class="lit" x="836" y="488" width="284" height="108" rx="6" />
-            <rect id="b-2-rim" class="rim" x="836.75" y="488.75" width="282.5" height="106.5" rx="5.25" />
-          </g>
-          <g id="c-1">
-            <rect id="c-1-side" class="side" x="144" y="636" width="324" height="108" rx="6" />
-            <rect id="c-1-top" class="top" x="144" y="624" width="324" height="108" rx="6" />
-            <rect id="c-1-lit" class="lit" x="144" y="624" width="324" height="108" rx="6" />
-            <rect id="c-1-rim" class="rim" x="144.75" y="624.75" width="322.5" height="106.5" rx="5.25" />
-          </g>
-          <g id="c-2">
-            <rect id="c-2-side" class="side" x="700" y="636" width="756" height="108" rx="6" />
-            <rect id="c-2-top" class="top" x="700" y="624" width="756" height="108" rx="6" />
-            <rect id="c-2-lit" class="lit" x="700" y="624" width="756" height="108" rx="6" />
-            <rect id="c-2-rim" class="rim" x="700.75" y="624.75" width="754.5" height="106.5" rx="5.25" />
-          </g>
-          <g id="d-1">
-            <rect id="d-1-side" class="side" x="144" y="772" width="866" height="52" rx="6" />
-            <rect id="d-1-top" class="top" x="144" y="760" width="866" height="52" rx="6" />
-            <rect id="d-1-lit" class="lit" x="144" y="760" width="866" height="52" rx="6" />
-            <rect id="d-1-rim" class="rim" x="144.75" y="760.75" width="864.5" height="50.5" rx="5.25" />
-          </g>
-          <g id="d-2">
-            <rect id="d-2-side" class="side" x="1026" y="772" width="430" height="52" rx="6" />
-            <rect id="d-2-top" class="top" x="1026" y="760" width="430" height="52" rx="6" />
-            <rect id="d-2-lit" class="lit" x="1026" y="760" width="430" height="52" rx="6" />
-            <rect id="d-2-rim" class="rim" x="1026.75" y="760.75" width="428.5" height="50.5" rx="5.25" />
-          </g>
-          <rect id="a-2-rim" class="rim" x="636.75" y="232.75" width="542.5" height="226.5" rx="5.25" />
-
-          <!-- the playhead: a lit filament over the clips, its shadow on them, a glossy head -->
-          <g id="playhead">
-            <circle cx="0" cy="137" r="95" fill="url(#spill)" />
-            <line id="needle-shade" x1="7" y1="160" x2="7" y2="866" filter="url(#lineshade)" />
-            <ellipse cx="8" cy="150" rx="19" ry="15" fill="#000" opacity="0.5" filter="url(#dotshade)" />
-            <line id="needle-glow" x1="0" y1="150" x2="0" y2="856" filter="url(#glow)" />
-            <line id="needle" x1="0" y1="148" x2="0" y2="856" />
-            <line id="needle-edge" x1="-1.75" y1="150" x2="-1.75" y2="856" />
-            <rect class="lime-side" x="-17" y="126" width="34" height="24" rx="6" />
-            <rect id="head" x="-17" y="120" width="34" height="25" rx="6" fill="url(#ball)" />
-            <ellipse cx="-7" cy="127" rx="5" ry="2.6" fill="#ffffff" opacity="0.5" transform="rotate(-20 -7 127)" />
-          </g>
-        </svg>
-      </div>
-
-      <!-- film grain: one fixed-seed noise field, never animated -->
-      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2">
-        <svg viewBox="0 0 1600 1000" aria-hidden="true">
-          <filter id="noise" x="0" y="0" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" />
-            <feColorMatrix
-              type="matrix"
-              values="0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0 0 0 0 1"
-            />
-          </filter>
-          <rect width="1600" height="1000" filter="url(#noise)" />
-        </svg>
-      </div>
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1"></div>
+      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2"></div>
     </div>
     <script>
-      const tl = gsap.timeline({ paused: true });
-      const CUT = 900;
-      const TRIM = 1240;
-      // the playhead's moves: [leave, arrive, from x, to x, ease]
-      const moves = [
-        [0.35, 1.45, 232, CUT, "power3.inOut"],
-        [2.25, 3.0, CUT, TRIM, "power3.inOut"],
-        [3.95, 4.6, TRIM, 1700, "power3.in"],
-        [5.38, 5.93, -80, 232, "expo.out"],
-      ];
-      const cutAt = 1.62;
-      const trimAt = 3.2;
-      // each clip and the stretch of the ruler it covers at time t
-      const clips = [
-        ["a-1", () => [144, 620]],
-        ["a-2l", (t) => [636, t < cutAt + 0.1 ? CUT : 892]],
-        ["a-2r", (t) => [t < cutAt + 0.1 ? CUT : 908, 1180]],
-        ["a-3", () => [1196, 1456]],
-        ["b-1", () => [296, 820]],
-        ["b-2", () => [836, 1120]],
-        ["c-1", () => [144, 468]],
-        ["c-2", (t) => [700, t < trimAt + 0.2 ? 1456 : 1232]],
-        ["d-1", () => [144, 1010]],
-        ["d-2", () => [1026, 1456]],
-      ];
-      // a block is a top face, a side face, a rim, a shade it steps up to, and two shadows: all resize as one
-      const geo = (id, x, y, w, h, vars, at) => {
-        tl.to(`#${id}-top, #${id}-lit`, { attr: { x, y, width: w, height: h - 12 }, ...vars }, at);
-        tl.to(`#${id}-side`, { attr: { x, y: y + 12, width: w, height: h - 12 }, ...vars }, at);
-        tl.to(`#${id}-rim`, { attr: { x: x + 0.75, y: y + 0.75, width: w - 1.5, height: h - 13.5 }, ...vars }, at);
-        tl.to(`.${id}-sh`, { attr: { x, y, width: w, height: h }, ...vars }, at);
-      };
+      // ---- the picture, assembled ----
+      const s = Kit.scene({ w: 1600, h: 1000, travel: 32 })
+      s.device(152, 138, 1296, 728) // a wide console: 81% of the width, lower than the other covers; screen 172..1428 x 158..846
 
-      // where the playhead is at time t, from the same moves the tweens use
-      const eases = moves.map((m) => gsap.parseEase(m[4]));
-      const headAt = (t) => {
-        let x = moves[0][2];
-        moves.forEach(([go, land, from, to], i) => {
-          if (t >= go) x = from + (to - from) * eases[i](Math.min(1, (t - go) / (land - go)));
-        });
-        return x;
-      };
+      // the ruler the playhead rides: a quiet strip with ticks
+      const RY = 500
+      s.panel(188, 482, 1224, 36)
+      s.add(Array.from({ length: 17 }, (_, i) => Kit.bar(224 + i * 72, i % 4 === 0 ? 490 : 496, 4, i % 4 === 0 ? 20 : 8, { o: 0.35 })).join(""))
 
-      tl.set("#playhead", { x: 232 }, 0);
-      moves.forEach(([go, land, from, to, ease]) => {
-        tl.fromTo("#playhead", { x: from }, { x: to, duration: land - go, ease, immediateRender: false }, go);
-      });
+      // group 1: the preview monitor and the takes
+      s.surface("cobalt", 188, 182, 520, 256, {
+        group: 1,
+        kids: (b) => [
+          Kit.icon("play", 404, 232, 88, b),
+          Kit.num("00:12", 210, 408, b),
+          Kit.bar(452, 384, 232, 12, { on: b.on, o: 0.3 }),
+          Kit.bar(452, 384, 96, 12, b),
+        ],
+      })
+      s.surface("cobalt", 724, 182, 296, 256, {
+        group: 1,
+        kids: (b) => [
+          Kit.row(736, 196, 272, { on: b.on, len: 92 }),
+          Kit.row(736, 260, 272, { on: b.on, active: true, len: 84 }),
+          Kit.row(736, 324, 272, { on: b.on, len: 70 }),
+          Kit.row(736, 380, 272, { on: b.on, len: 96, h: 50 }),
+        ],
+      })
+      // group 2: the clips on two tracks. picture above, sound below
+      const clip = (tone, x, y, w, h, group, kids) => s.surface(tone, x, y, w, h, { group, kids })
+      const T1 = 542, H1 = 116, T2 = 686, H2 = 116
+      clip("cobalt", 188, T1, 320, H1, 2, (b) => [Kit.word("Hook", 210, T1 + 74, b)])
+      clip("cobalt", 524, T1, 150, H1, 2, (b) => [Kit.bar(544, T1 + 48, 90, 20, { on: b.on, o: 0.6 })])
+      clip("cobalt", 996, T1, 416, H1, 2, (b) => [Kit.bar(1018, T1 + 48, 200, 20, { on: b.on, o: 0.6 }), Kit.chip(1310, T1 + 44, 76, 28, { on: b.on, o: 0.4 })])
+      const W1 = [0.3, 0.6, 1, 0.5, 0.8, 0.35, 0.7, 0.95, 0.45, 0.25, 0.6, 0.4, 0.75, 0.5, 0.9, 0.3, 0.55, 0.8, 0.4, 0.65]
+      clip("cobalt", 188, T2, 486, H2, 2, (b) => [Kit.wave(204, T2 + 25, 454, 66, W1, b)])
+      clip("dark", 690, T2, 290, H2, 2, (b) => [Kit.wave(706, T2 + 33, 258, 50, W1.slice(6, 18), { on: b.on })])
+      clip("cobalt", 996, T2, 416, H2, 2, (b) => [Kit.wave(1012, T2 + 25, 384, 66, W1.slice(2, 19), b)])
+      // group 3: the assistant suggests a cut
+      s.surface("lime", 1036, 182, 376, 256, {
+        group: 3,
+        id: "c-ai",
+        kids: (b) => [
+          Kit.head("Cut", 1062, 254, b),
+          Kit.icon("spark", 1340, 208, 46, b),
+          Kit.num("4.7s", 1060, 346, b),
+          Kit.bar(1062, 376, 300, 20, { on: b.on, o: 0.85, cls: "k-line" }),
+          Kit.bar(1062, 408, 180, 14, { on: b.on, o: 0.5, cls: "k-line" }),
+        ],
+      })
+      // group 4: the half of the split clip that stays
+      clip("lime", 690, T1, 290, H1, 4, (b) => [Kit.word("Keep", 712, T1 + 74, b)])
 
-      // the clip under the playhead steps up a shade, and back when the playhead has left it
-      const UP = 0.34;
-      clips.forEach(([id, span]) => {
-        const under = (t) => {
-          const [a, b] = span(t);
-          const x = headAt(t);
-          return x >= a && x <= b;
-        };
-        let lit = under(0);
-        tl.set(`#${id}-lit`, { opacity: lit ? UP : 0 }, 0);
-        for (let i = 1; i <= 1190; i++) {
-          const t = i * 0.005;
-          const now = under(t);
-          if (now && !lit) tl.to(`#${id}-lit`, { opacity: UP, duration: 0.2, ease: "power2.out" }, t);
-          if (!now && lit) tl.to(`#${id}-lit`, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, t);
-          lit = now;
-        }
-      });
+      // the playhead: the bead on the ruler, and its line across both tracks (a dark edge keeps it seen on lime)
+      const HOME = [208, RY], CUT = 682
+      s.top.push(
+        `<g id="k-head" transform="translate(${HOME[0]} 0)"><rect x="-5" y="${RY}" width="10" height="316" rx="5" fill="#0c0c0b"/><rect x="-2" y="${RY}" width="4" height="314" rx="2" fill="#ECEAE4"/></g>`,
+      )
+      s.bead(HOME[0], HOME[1], { tail: true })
+      s.mount()
 
-      // until the cut the two halves are one object: one rim round both
-      tl.set("#a-2l-rim, #a-2r-rim", { opacity: 0 }, 0);
-      tl.set("#a-2-rim", { opacity: 1 }, 0);
-      tl.set("#a-2l-rim, #a-2r-rim", { opacity: 1 }, cutAt);
-      tl.set("#a-2-rim", { opacity: 0 }, cutAt);
-      // the cut: the playhead has stopped, then the two halves part around it
-      geo("a-2l", 636, 232, 256, 240, { duration: 0.4, ease: "power3.out" }, cutAt);
-      geo("a-2r", 908, 232, 272, 240, { duration: 0.4, ease: "power3.out" }, cutAt);
-      // the trim: the long clip's end is pulled back to the playhead
-      geo("c-2", 700, 624, 532, 120, { duration: 0.5, ease: "power3.inOut" }, trimAt);
+      // ---- the motion ----
+      window.__timelines = window.__timelines || {}
+      const tl = gsap.timeline({ paused: true })
+      const m = Kit.motion(tl, s)
+      m.rest()
+      tl.set("#k-head", { x: HOME[0], opacity: 1 }, 0)
+      // the playhead's stations on the ruler: [x, leave the last place, land]
+      const stops = [[448, 0.3, 0.75], [872, 1.0, 1.5], [1224, 1.85, 2.4], [CUT, 3.2, 3.75]]
+      stops.forEach(([x, go, land], i) => {
+        m.walk(x, RY, go, land)
+        tl.to("#k-head", { x, duration: land - go, ease: "power3.inOut" }, go)
+      })
+      m.rise(1, 0.65)
+      m.rise(2, 1.4, { stagger: 0.06 })
+      m.rise(3, 2.3)
+      m.write("#c-ai .k-line", 2.7)
+      m.rise(4, 3.65)
+      // assembled from 4.45 to 5.0 (the still is the frame at 4.7), then the playhead runs off the end and starts again
+      tl.to("#k-head", { x: 1680, duration: 0.42, ease: "power3.in" }, 5.0)
+      tl.to("#k-head", { opacity: 0, duration: 0.2, ease: "power2.in" }, 5.14)
+      m.loop(5.0, { exit: [1680, RY], enter: [-80, RY] })
+      tl.set("#k-head", { x: HOME[0] }, 5.6)
+      tl.to("#k-head", { opacity: 1, duration: 0.25, ease: "power2.out" }, 5.7)
+      tl.set({}, {}, 6)
 
-      // the playhead is out of the frame: the clips return, so the last frame equals the first
-      geo("a-2l", 636, 232, 272, 240, { duration: 0.5, ease: "power2.inOut" }, 4.7);
-      geo("a-2r", 892, 232, 288, 240, { duration: 0.5, ease: "power2.inOut" }, 4.7);
-      geo("c-2", 700, 624, 756, 120, { duration: 0.5, ease: "power2.inOut" }, 4.7);
-      tl.set("#a-2l-rim, #a-2r-rim", { opacity: 0 }, 5.2);
-      tl.set("#a-2-rim", { opacity: 1 }, 5.2);
-
-      window.__timelines["main"] = tl;
-      tl.seek(0);
+      window.__timelines["main"] = tl
+      tl.seek(0)
     </script>
   </body>
 </html>

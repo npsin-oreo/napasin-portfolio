@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="figure" content="1920x1080" />
+    <link rel="stylesheet" href="../_kit/kit.css" />
+    <link rel="stylesheet" href="../_kit/fig.css" />
+    <script src="../_kit/kit.js"></script>
+    <script src="../_kit/fig.js"></script>
+  </head>
+  <body>
+    <!-- A playbook as a column of step cards, the chosen step lime, and that step's settings in the panel at the side. -->
+    <script>
+      const K = Kit
+      const s = Fig.scene(900)
+      s.window(120, 70, 1360, 760)
+      // the steps, top to bottom
+            const steps = [["cobalt", "Greet", "mic"], ["cobalt", "Ask", "search"], ["lime", "Book", "check"], ["dark", "End", "play"]]
+      steps.forEach(([tone, w, icon], i) => s.surface(tone, 156, 150 + i * 166, 640, 132, { kids: (b) => [K.icon(icon, b.x + 54, b.y + 42, 48, b), K.head(w, b.x + 144, b.y + 86, b), K.bar(b.x + 380, b.y + 44, 160, 18, { on: tone, o: 0.6 }), K.bar(b.x + 380, b.y + 78, 110, 14, { on: tone, o: 0.35 }), K.chip(b.x + b.w - 70, b.y + 50, 32, 32, { on: tone, o: 0.5 })] }))
+      // the links between the steps, in the gaps
+s.top.push([0, 1, 2].map((i) => `<rect x="231" y="${150 + i * 166 + 146}" width="6" height="18" rx="3" fill="#ECEAE4" opacity="0.55"/>`).join(""))
+// the settings of the chosen step
+      s.surface("cobalt", 836, 150, 612, 464, { kids: (b) => [K.head("Book", b.x + 30, b.y + 78, b), K.icon("check", b.x + b.w - 82, b.y + 32, 48, b)].concat([0, 1, 2, 3].map((i) => {
+        const y = b.y + 128 + i * 82
+        return K.bar(b.x + 30, y + 20, [220, 170, 250, 190][i], 20, { on: b.on, o: 0.85 }) + `<rect x="${b.x + b.w - 126}" y="${y + 10}" width="96" height="42" rx="21" fill="#ECEAE4" opacity="${i % 2 ? 0.25 : 0.9}"/><circle cx="${b.x + b.w - (i % 2 ? 105 : 51)}" cy="${y + 31}" r="15" fill="${i % 2 ? "#ECEAE4" : "#2433E0"}"/>` + K.bar(b.x + 30, y + 70, b.w - 60, 3, { on: b.on, o: 0.18 })
+      })) })
+      s.button("dark", 836, 642, 280, 138)
+      s.button("lime", 1132, 642, 316, 138, { label: "Save" })
+      s.mount()
+    </script>
+  </body>
+</html>

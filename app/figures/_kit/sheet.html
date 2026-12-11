@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      html, body { margin: 0; background: #0e0e0d; }
+      #sheet { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; width: 2400px; box-sizing: border-box; }
+      #sheet img { display: block; height: 400px; width: auto; }
+    </style>
+  </head>
+  <body>
+    <!-- The contact sheet: render.mjs gives the list of figures to window.fill. -->
+    <div id="sheet"></div>
+    <script>
+      window.fill = (list) => {
+        const sheet = document.getElementById("sheet")
+        for (const it of list) {
+          const img = new Image()
+          img.src = it.src
+          img.alt = ""
+          sheet.appendChild(img)
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -62,9 +62,9 @@ Reused from C-00, not repeated: `C00.shell.status` (status line next to the dot)
 | C01.home.label | (product & service designer, bangkok) | small label above the display line |
 | C01.home.intro | I’m Napasin, a product and service designer. | display line, h1 (owner's Figma) |
 | C01.home.portrait.alt | Portrait of Napasin | portrait image alt |
-| C01.home.now | (now) {role}, {org}, {years} | under the status; role "UXUI Designer" (F-30), org "Looloo Technology", years "2022 to present" (F-15) |
+| C01.home.now | (now) {role}, {org}, since {since} | under the status; role "UXUI Designer" (F-30), org "Looloo Technology", since the first year of F-15 (2022). f-14 [draft]: "since 2022" keeps the line to one line (critic H-2) |
 | C01.home.level | In design since 2019, from packaging and brand to product and service. | f-10, new: one line under C01.home.now, so a reader sees level and span in the first screen. Years of design are not stated (F-14 unsettled); 2019 is F-17 (first job). No "senior". Confirmed by the owner, 2026-12-11 |
-| C01.home.result | PresScribe: 30,000+ cases documented in 40+ hospitals. | f-10, new: one line under the works label, above the strip (F-24, settled). The only number on home |
+| ~~C01.home.result~~ | removed f-14 | critic H-1: one work's result read as the title of all four; PresScribe's result stays once, on its tile (C01.home.tile.result) |
 | C01.home.tile.result | 30,000+ cases in 40+ hospitals | f-10, new: one line under the title of the PresScribe tile only (F-24); no other tile carries a result line; hidden from the tile's accessible name |
 | C01.home.sentence | I design healthcare products and the services around them, and build prototypes with Atelier, my team of AI agents. | one sentence under the portrait (confirmed by the owner, 2026-12-10) |
 | C01.home.link.about | about and résumé | text link to `#/about` |
@@ -126,7 +126,8 @@ Few (home): no new text; a section with none is left out with its label.
 [
   { "goto": "#/" },
   { "see": "Napasin" },
-  { "see": "PresScribe: 30,000+ cases documented in 40+ hospitals." },
+  { "see": "30,000+ cases in 40+ hospitals" },
+  { "gone": "PresScribe: 30,000+" },
   { "see": "Designing a Clinic from Zero" },
   { "goto": "#/work" },
   { "click": "Vibe coding" },
@@ -172,6 +173,7 @@ Few (home): no new text; a section with none is left out with its label.
 - f-01: the masonry gives the lead two columns only with three or more than four tiles; two or four tiles sit in two columns, 2 + 2; home's tag line is the tiles' Badges, each inside a Link; an experiment's line drops the project name its word already says.
 - f-10 (uid): home shows the level (C01.home.level) beside the portrait and the result line (C01.home.result) as the works heading, so both are on the first screen at 1440 and within two screens at 390; the PresScribe tile carries its result under the title (C01.home.tile.result).
 - f-10 (uid): the work index is a plain grid in reading order (six tracks, a lead tile three wide), not masonry: varied without a three-up wall, and nothing moves after the first paint. Its experiments filter is titled "experiments".
+- f-14: home's works band is opened by the label "(works) 04" alone; the portrait (88px, 72 at 390) sits beside status, now and level in one row; "all experiments" ends its section at the left like "all work".
 
 ## Review notes
 

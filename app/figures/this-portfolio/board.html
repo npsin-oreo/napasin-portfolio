@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="figure" content="1920x1080" />
+    <link rel="stylesheet" href="../_kit/kit.css" />
+    <link rel="stylesheet" href="../_kit/fig.css" />
+    <script src="../_kit/kit.js"></script>
+    <script src="../_kit/fig.js"></script>
+  </head>
+  <body>
+    <!-- The project's board as a table: one row per case with its id, a size and a status; the case being built is lime. -->
+    <script>
+      const K = Kit
+      const s = Fig.scene(900)
+      s.window(120, 50, 1360, 800)
+      s.panel(136, 122, 1328, 80)
+      s.add(K.word("Case", 164, 178, { o: 0.7 }) + K.word("Size", 904, 178, { o: 0.7 }) + K.word("Status", 1124, 178, { o: 0.7 }))
+      const rows = [["cobalt", "C-01", "M", 360, "done"], ["cobalt", "C-02", "L", 440, "done"], ["lime", "C-03", "S", 300, "Build"], ["cobalt", "C-04", "M", 390, ""], ["dark", "C-05", "L", 330, ""]]
+      rows.forEach(([tone, id, size, len, st], i) => s.surface(tone, 136, 222 + i * 122, 1328, 98, { kids: (b) => {
+        const c = tone === "lime" ? "#1B1B19" : "#ECEAE4"
+        return [
+          K.word(id, b.x + 28, b.y + 65, { on: tone, o: tone === "dark" ? 0.6 : 1 }), K.bar(b.x + 190, b.y + 39, len, 20, { on: tone, o: tone === "dark" ? 0.4 : 0.85 }),
+          `<rect x="${b.x + 760}" y="${b.y + 19}" width="84" height="60" rx="12" fill="${c}" opacity="0.16"/>`, K.word(size, b.x + 802, b.y + 65, { on: tone, anchor: "middle" }),
+          st === "done" ? K.icon("check", b.x + 990, b.y + 28, 42, b) + K.bar(b.x + 1050, b.y + 39, 110, 20, { on: tone, o: 0.6 }) : st ? K.word(st, b.x + 988, b.y + 65, { on: tone }) : K.chip(b.x + 988, b.y + 33, 170, 32, { on: tone, o: 0.3 }),
+        ]
+      } }))
+      s.mount()
+    </script>
+  </body>
+</html>

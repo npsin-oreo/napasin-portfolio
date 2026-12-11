@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- the cover's own copy of ../_kit (node ../_kit/install.mjs refreshes kit.css, kit.js and fonts/) -->
+    <link rel="stylesheet" href="kit.css" />
+    <script src="kit.js"></script>
+    <style>
+      html, body { margin: 0; width: 1600px; height: 1000px; }
+      #root { width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <!-- This Portfolio, Built the Same Way. The site's own home page lies on the table as a browser window,
+         in miniature: the nav, the headline, a row of four work tiles (each holds a tiny cover) and the
+         cobalt band at the foot with the wordmark. The page is not stepped through: it scrolls. The bead is the
+         scrollbar's thumb; as it travels down the right edge each section of the page settles, top to bottom.
+         The still is the frame at 4.7 s. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1600" data-height="1000">
+      <div id="table" class="clip" data-start="0" data-duration="6" data-track-index="0"></div>
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1"></div>
+      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2"></div>
+    </div>
+    <script>
+      // ---- the picture, assembled ----
+      const s = Kit.scene({ w: 1600, h: 1000, travel: 32 })
+      s.window(152, 100, 1296, 800, { bar: 60 }) // 81% of the width; content 152..1448 x 160..900
+      s.add(Kit.chip(520, 114, 560, 32, { o: 0.1 }) + Kit.bar(548, 124, 180, 12, { o: 0.35 })) // the address field
+
+      const rect = (x, y, w, h, rx, a) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${a}/>`
+      // the scrollbar: a slim track on the right edge; the bead is its thumb
+      const TX = 1418
+      s.add(rect(TX - 9, 176, 18, 690, 9, `fill="#0f0f0e" stroke="#ECEAE4" stroke-opacity="0.22" stroke-width="2"`))
+
+      const PX = 172, PW = 1216
+      // group 1, the nav: a mark, four links as plain bars, a button
+      s.surface("dark", PX, 176, PW, 100, {
+        group: 1,
+        kids: (b) => [
+          Kit.chip(PX + 28, 212, 64, 28, { on: b.on, o: 0.9 }),
+          Kit.bar(PX + 620, 217, 88, 18, { on: b.on, o: 0.55 }),
+          Kit.bar(PX + 740, 217, 64, 18, { on: b.on, o: 0.55 }),
+          Kit.bar(PX + 836, 217, 104, 18, { on: b.on, o: 0.55 }),
+          Kit.bar(PX + 972, 217, 76, 18, { on: b.on, o: 0.55 }),
+          Kit.chip(PX + 1080, 208, 108, 36, { on: b.on, o: 0.3 }),
+        ],
+      })
+      // group 2, the hero: the headline in two lines
+      s.surface("cobalt", PX, 292, PW, 116, {
+        group: 2,
+        kids: (b) => [
+          Kit.bar(PX + 28, 316, 640, 28, { on: b.on, cls: "k-line" }),
+          Kit.bar(PX + 28, 358, 420, 28, { on: b.on, cls: "k-line" }),
+          Kit.avatar(PX + 1104, 312, 84, b),
+          Kit.bar(PX + 800, 330, 220, 18, { on: b.on, o: 0.4 }),
+          Kit.bar(PX + 800, 362, 150, 14, { on: b.on, o: 0.25 }),
+        ],
+      })
+      // group 3, four work tiles, each holding a tiny cover
+      const TY = 424, TH = 200, TW = 292, TGAP = 16
+      const mini = [
+        (x, y) => rect(x, y, 96, 96, 6, `fill="#2635e0"`) + Kit.bar(x + 116, y + 14, 100, 14, { on: "dark", o: 0.8 }) + Kit.bar(x + 116, y + 42, 70, 14, { on: "dark", o: 0.4 }) + Kit.bar(x + 116, y + 70, 90, 14, { on: "dark", o: 0.4 }),
+        (x, y) => Kit.wave(x + 4, y + 4, 228, 88, [0.3, 0.6, 0.9, 0.5, 0.75, 1, 0.55, 0.8, 0.4, 0.65, 0.3, 0.5], { on: "dark" }),
+        (x, y) => rect(x, y + 56, 40, 40, 4, `fill="#2635e0"`) + rect(x + 52, y + 24, 40, 72, 4, `fill="#2635e0"`) + rect(x + 104, y + 4, 40, 92, 4, `fill="#2635e0"`) + rect(x + 156, y + 40, 40, 56, 4, `fill="#2635e0"`) + rect(x + 208, y + 70, 24, 26, 4, `fill="#2635e0"`),
+        (x, y) => Kit.icon("spark", x + 4, y + 4, 56, { on: "dark" }) + Kit.bar(x + 80, y + 20, 130, 16, { on: "dark", o: 0.8 }) + Kit.bar(x + 80, y + 52, 90, 14, { on: "dark", o: 0.4 }),
+      ]
+      mini.forEach((draw, i) => {
+        const x = PX + i * (TW + TGAP)
+        const tone = i === 3 ? "lime" : "cobalt"
+        s.surface(tone, x, TY, TW, TH, {
+          group: 3,
+          kids: (b) => [
+            rect(x + 16, TY + 16, TW - 32, 112, 6, `fill="#1B1B19"`),
+            draw(x + 28, TY + 24),
+            Kit.bar(x + 20, TY + 148, i === 3 ? 150 : 190 - i * 20, 18, { on: b.on, o: 0.9 }),
+            Kit.bar(x + 20, TY + 176, 90, 10, { on: b.on, o: 0.45 }),
+          ],
+        })
+      })
+      // group 4, the band at the foot with the wordmark
+      s.surface("cobalt", PX, 640, PW, 216, { group: 4 })
+      // the wordmark lies on the band and is cut by its foot, as on the page. It is its own piece of the group
+      // so that it keeps its colour while the band lies in the screen
+      s.comps.push({
+        y: 640.5,
+        svg:
+          `<g class="k-comp g4"><clipPath id="c-band"><rect x="${PX}" y="640" width="${PW}" height="216" rx="6"/></clipPath>` +
+          `<g clip-path="url(#c-band)"><text data-layout-allow-occlusion x="${PX + 22}" y="842" style="font-size:244px;letter-spacing:-8px;font-weight:700;fill:#d4ff3a">napasin</text></g></g>`,
+      })
+
+      s.bead(TX, 226, { tail: true }) // the thumb waits at the top of the track
+      s.mount()
+
+      // ---- the motion: the thumb scrolls down the edge, each section settles as it passes ----
+      window.__timelines = window.__timelines || {}
+      const tl = gsap.timeline({ paused: true })
+      const m = Kit.motion(tl, s)
+      m.rest()
+      const stops = [[226, 0.3], [350, 1.0], [524, 1.85], [748, 2.95]] // [thumb y, rise starts]
+      stops.forEach(([y, at], i) => {
+        if (i > 0) m.walk(TX, y, at - 0.1 - 0.45 + 0.1, at + 0.35)
+        m.rise(i + 1, at, i === 2 ? { stagger: 0.12 } : {})
+      })
+      m.write(".k-line", 1.2, { stagger: 0.15 })
+      // assembled from 4.1 to 5.0 (the still is the frame at 4.7), then the thumb is out and the next one comes in
+      m.loop(5.0, { exit: [TX, 1060], enter: [TX, -80] })
+      tl.set({}, {}, 6)
+
+      window.__timelines["main"] = tl
+      tl.seek(0)
+    </script>
+  </body>
+</html>

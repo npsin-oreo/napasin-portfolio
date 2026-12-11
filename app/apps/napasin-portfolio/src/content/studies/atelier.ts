@@ -8,6 +8,7 @@ export const atelier: CaseBody = {
   slug: 'atelier',
   scope: 'The roles, rules and checks of an AI design team, and the run that takes a brief to a clickable prototype.',
   role: copy['C02.role.atelier'],
+  part: copy['C02.part.atelier'],
   workedWith: ['A team of AI agents'],
   skills: ['Design Operations', 'Human-in-the-loop', 'Claude Code'],
   what: 'Atelier is a small team of AI agents I set up to take a brief to a designed, clickable prototype quickly. I write its roles, its rules and its checks, and I decide at every stop.',
@@ -57,14 +58,17 @@ export const atelier: CaseBody = {
       id: 'run', label: 'The run', heading: 'One run, four stops',
       blocks: [
         { kind: 'p', text: 'One file holds one case: its flow, screens, states, copy, test steps and review notes. Nobody works from a hand-off document; everyone reads and writes the case.' },
-        { kind: 'pair', images: [atelierStill('board', 3200 / 2332), atelierStill('case', 3200 / 2474)] },
+        // f-14 (A-1): one render at a time at the full nine, so its text reads at the page size.
+        { kind: 'figure', image: atelierStill('board', 3200 / 2332) },
+        { kind: 'figure', image: atelierStill('case', 3200 / 2474) },
         { kind: 'stations', items: [
           { title: 'Plan', text: 'The lead writes the brief, cases and board. Synthetic users and the flow checker review it. I stop and decide the scope.' },
           { title: 'Direction', text: 'The builder shows the key screens in two looks. I choose.' },
           { title: 'Build', text: 'Each case gets its own branch: words, screens, tests, screenshots, critic. At most two fix rounds, then it merges.' },
           { title: 'Fix', text: 'My comments become a batch of fixes, with the same checks.' },
         ] },
-        { kind: 'pair', images: [atelierStill('directions', 3200 / 1800), atelierStill('review', 3200 / 2118)] },
+        { kind: 'figure', image: atelierStill('directions', 3200 / 1800) },
+        { kind: 'figure', image: atelierStill('review', 3200 / 2118) },
         { kind: 'p', text: 'It grew out of idea-to-release, an open-source Claude Code plugin I published earlier. When I rebuilt it as Atelier I cut its checkpoints, gate reviews and hand-off files on purpose, keeping only what I could verify.' },
       ],
     },

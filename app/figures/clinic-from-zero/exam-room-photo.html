@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="figure" content="1920x1440" />
+    <link rel="stylesheet" href="../_kit/kit.css" />
+    <link rel="stylesheet" href="../_kit/fig.css" />
+    <script src="../_kit/kit.js"></script>
+    <script src="../_kit/fig.js"></script>
+  </head>
+  <body>
+    <!-- The doctor's desk from above: a tablet with the visit screen, a card reader, a small printer and its queue ticket (the one lime thing). -->
+    <script>
+      const K = Kit
+      const s = Fig.scene(1200)
+      // the tablet and its visit screen
+      s.device(90, 100, 940, 1000)
+      s.surface("cobalt", 126, 136, 868, 150, { kids: (b) => [K.avatar(b.x + 18, b.y + 18, 114, b), K.bar(b.x + 156, b.y + 42, 300, 24, b), K.bar(b.x + 156, b.y + 86, 180, 16, { on: b.on, o: 0.45 }), K.chip(b.x + 640, b.y + 58, 90, 30, { on: b.on, o: 0.8 }), K.chip(b.x + 748, b.y + 58, 90, 30, { on: b.on, o: 0.4 })] })
+      s.tile("cobalt", 126, 314, 310, 190, { icon: "bars", num: "120/80" })
+      s.tile("cobalt", 452, 314, 263, 190, { icon: "thermometer", num: "36.8" })
+      s.tile("cobalt", 731, 314, 263, 190, { icon: "pulse", num: "72" })
+      s.card("dark", 126, 532, 426, 380, { title: "Visit", bars: [340, 300, 360, 220, 320] })
+      s.surface("cobalt", 568, 532, 426, 380, { kids: (b) => [0, 1, 2, 3, 4].map((i) => K.row(b.x + 12, b.y + 16 + i * 70, b.w - 24, { on: b.on, active: i === 0, len: [190, 150, 170, 130, 160][i] })) })
+      s.button("dark", 126, 940, 426, 112)
+      s.surface("dark", 568, 940, 426, 112, { kids: (b) => [K.icon("mic", b.x + 24, b.y + 34, 44, b), K.wave(b.x + 90, b.y + 26, 310, 60, [0.3, 0.6, 1, 0.5, 0.8, 0.35, 0.7, 0.95, 0.45, 0.25, 0.6, 0.4, 0.75, 0.3], b)] })
+      // the card reader: a small screen and a keypad
+      s.device(1110, 100, 400, 520, { bezel: 0 })
+      s.tile("cobalt", 1134, 124, 352, 180, { icon: "card", num: "450" })
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) s.surface("dark", 1134 + c * 122, 334 + r * 90, 108, 66, { d: 8 })
+      // the printer and the ticket that has come out of it
+      s.device(1110, 700, 400, 150, { bezel: 0 })
+      s.add(Kit.bar(1140, 736, 120, 16, { o: 0.35 }) + Kit.chip(1420, 730, 60, 28, { o: 0.2 }))
+s.add(`<rect x="1136" y="806" width="348" height="18" rx="6" fill="#0a0a09"/>`)
+      s.surface("lime", 1110, 816, 400, 320, { kids: (b) => [Fig.text("A12", b.x + b.w / 2, b.y + 158, 140, { on: "lime", anchor: "middle" }), K.bar(b.x + 120, b.y + 226, 160, 18, { on: "lime", o: 0.7 })] })
+      s.mount()
+    </script>
+  </body>
+</html>

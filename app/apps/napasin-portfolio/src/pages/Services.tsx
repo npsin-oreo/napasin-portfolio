@@ -83,7 +83,8 @@ export function Services() {
       </Page>
 
       {/* R1: How I work in the same form and grid as on About: the cobalt band, label and heading on three columns, the points on nine. */}
-      <FieldPage label={ts('C05.how.title')}>
+      {/* f-12 (gate): no name on the band; the section inside is named by its heading, so the page has one "How I work". */}
+      <FieldPage>
         <HowIWork layout="aside" id="np-how" onField />
       </FieldPage>
 
@@ -96,7 +97,7 @@ export function Services() {
           </VStack>
           <VStack gap={5}>
             {WAYS.map((w) => (
-              <div key={w} className="np-point-split">
+              <div key={w} className="np-point-split np-point-split--8">
                 <Heading level={3}>{ts(`C05.together.${w}.title` as ServicesKey)}</Heading>
                 <Text type="large" color="secondary">{ts(`C05.together.${w}.text` as ServicesKey)}</Text>
               </div>

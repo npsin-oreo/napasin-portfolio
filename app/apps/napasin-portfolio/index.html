@@ -13,19 +13,37 @@
     <meta property="og:image" content="images/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- f-09: the page is never blank while the script arrives. The ground of the chosen scheme and the name, in the nav's place; the
-         app replaces it. The same frame shows while a page's own chunk arrives (main.tsx, Boot). -->
+         app replaces it. The same frame shows while a page's own chunk arrives (main.tsx, Boot). f-12: the build fills the root with the
+         header and, on home, the hero's line from the app's own copy (vite.config.ts, prerenderShell), readable before the script. -->
     <script>
       try { if (localStorage.getItem('np-mode') === 'light') document.documentElement.dataset.npMode = 'light' } catch (e) {}
+      if (location.hash && location.hash !== '#/' && location.hash.indexOf('#/?') !== 0) document.documentElement.dataset.npAway = ''
     </script>
     <style>
       html { background: #0E0E0D; color: #EDEBE5; }
       html[data-np-mode='light'] { background: #F3F2EE; color: #151513; }
-      .np-boot { box-sizing: border-box; max-width: 1360px; min-height: 100vh; margin: 0 auto; padding: 12px 24px; }
-      .np-boot-name { margin: 0; font: 600 1.125rem/1.5 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif; }
+      .np-boot { box-sizing: border-box; max-width: 1360px; min-height: 100vh; margin: 0 auto; padding: 0 24px; }
+      .np-boot { font-family: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif; --np-boot-soft: #A29F97; }
+      html[data-np-mode='light'] .np-boot { --np-boot-soft: #5E5C56; }
+      .np-boot-bar { display: flex; align-items: center; gap: 24px; height: 48px; }
+      .np-boot-name { margin: 0; font: 400 0.875rem/1.43 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.17px; color: inherit; text-decoration: none; }
+      .np-boot-short { display: none; }
+      .np-boot-nav { display: flex; gap: 4px; }
+      .np-boot-nav a { padding: 6px 12px; font-size: 0.875rem; font-weight: 500; letter-spacing: 0.14px; color: var(--np-boot-soft); text-decoration: none; }
+      .np-boot-hero { max-width: 867px; padding-top: 57px; }
+      html[data-np-away] .np-boot-hero { display: none; }
+      .np-boot-label { margin: 0 0 20px; font-size: 0.8125rem; line-height: 1.45; color: var(--np-boot-soft); }
+      .np-boot-line { margin: 0; font-weight: 300; font-size: clamp(2.5rem, 1.2rem + 4.4vw, 4.75rem); line-height: 1.02; text-wrap: balance; }
+      @media (max-width: 639px) {
+        .np-boot-bar { height: 60px; }
+        .np-boot-nav, .np-boot-full { display: none; }
+        .np-boot-short { display: inline; }
+        .np-boot-hero { padding-top: 56px; }
+      }
     </style>
   </head>
   <body>
-    <div id="root"><div class="np-boot" aria-busy="true"><p class="np-boot-name">napasin intarayotha</p></div></div>
+    <div id="root"><!--np-boot--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

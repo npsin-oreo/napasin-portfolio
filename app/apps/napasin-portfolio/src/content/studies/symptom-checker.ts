@@ -11,6 +11,7 @@ export const symptomChecker: CaseBody = {
   slug: 'symptom-checker',
   scope: 'Product discovery / Research / Flow design / Prototype testing.',
   role: 'Product Designer',
+  part: copy['C02.part.symptom-checker'],
   workedWith: ['Patients', 'Product', 'Clinical Team', 'Engineering'],
   skills: ['UX Research', 'Product Discovery', 'Conversation Design', 'Interaction Design', 'Prototyping', 'Usability Testing'],
   what: 'A prescreen tool for patients that research turned into help with one question: should I see a doctor?',
@@ -50,7 +51,7 @@ export const symptomChecker: CaseBody = {
       id: 'reframe', label: 'Product reframe', heading: 'From clinic efficiency to patient confidence',
       blocks: [
         { kind: 'p', text: 'The first concept collected prescreen information to reduce staff workload. After research, the flow became: understand symptoms, verify the concern, decide whether to seek care. Research had changed the product from a clinic intake tool into a patient decision-support tool.' },
-        { kind: 'figure', image: { ...fig('symptom-reframe', 2730 / 750, copy['C02.figure.symptom-checker.1.alt'], copy['C02.figure.symptom-checker.1.caption']), slot: 'reframe diagram' } },
+        { kind: 'figure', image: { ...fig('symptom-reframe', 2730 / 750, copy['C02.figure.symptom-checker.1.alt'], copy['C02.figure.symptom-checker.1.caption']), slot: 'reframe diagram' }, size: 'small' },
       ],
     },
     {

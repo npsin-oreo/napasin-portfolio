@@ -8,6 +8,7 @@ export const vaPrototype: CaseBody = {
   slug: 'va-prototype',
   scope: 'A clickable prototype of an enterprise voice-agent platform, in place of static screens, handed to the developers as the spec.',
   role: copy['C02.role.va-prototype'],
+  part: copy['C02.part.va-prototype'],
   workedWith: ['Product', 'ML', 'Engineering', 'AI agents (Atelier)'],
   skills: ['Product design', 'Design systems', 'Claude Code'],
   what: 'Virtual Agent is a platform where call-centre teams build, test, run and tune a Thai voice bot without a developer. I built its prototype with Atelier and gave it to the developers to run, instead of pictures.',

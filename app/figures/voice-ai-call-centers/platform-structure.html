@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="figure" content="1920x1080" />
+    <link rel="stylesheet" href="../_kit/kit.css" />
+    <link rel="stylesheet" href="../_kit/fig.css" />
+    <script src="../_kit/kit.js"></script>
+    <script src="../_kit/fig.js"></script>
+  </head>
+  <body>
+    <!-- One wide window with the platform's three places side by side: calls, playbooks (lime) and numbers, each as its own group of components. -->
+    <script>
+      const K = Kit
+      const s = Fig.scene(900)
+      s.window(100, 70, 1400, 760)
+      const X = [116, 580, 1044]
+      ;["Calls", "Playbooks", "Numbers"].forEach((w, i) => { s.panel(X[i], 142, 440, 672); s.add(K.word(w, X[i] + 22, 196)) })
+      // calls
+      s.surface("cobalt", X[0] + 14, 218, 412, 220, { kids: (b) => [K.icon("mic", b.x + 24, b.y + 24, 44, b), K.wave(b.x + 100, b.y + 20, 290, 60, [0.3, 0.6, 1, 0.5, 0.8, 0.35, 0.7, 0.95, 0.45, 0.25, 0.6, 0.4, 0.8], b), K.num("128", b.x + 22, b.y + 190, b), K.spark(b.x + 200, b.y + 130, 180, 50, [0.1, 0.35, 0.25, 0.6, 0.5, 0.95], b)] })
+      s.surface("cobalt", X[0] + 14, 454, 412, 320, { kids: (b) => [0, 1, 2, 3].map((i) => K.row(b.x + 12, b.y + 22 + i * 72, b.w - 24, { on: b.on, active: i === 0, len: [170, 130, 150, 110][i] })) })
+      // playbooks
+      const book = (tone, y, h, bars) => s.surface(tone, X[1] + 14, y, 412, h, { kids: (b) => [K.icon("node", b.x + 24, b.y + 26, 48, b)].concat(bars.map((len, i) => K.bar(b.x + 96, b.y + 36 + i * 44, len, i ? 16 : 24, { on: tone, o: i ? 0.5 : 0.9 })), [K.chip(b.x + 24, b.y + h - 58, 100, 32, { on: tone, o: 0.8 }), K.chip(b.x + 136, b.y + h - 58, 100, 32, { on: tone, o: 0.35 })]) })
+      book("lime", 218, 240, [250, 190])
+      book("cobalt", 474, 142, [220])
+      book("dark", 632, 142, [240])
+      // numbers
+      ;["555 0142", "555 0187"].forEach((n, i) => s.surface("cobalt", X[2] + 14, 218 + i * 186, 412, 170, { kids: (b) => [K.bar(b.x + 24, b.y + 30, 150, 18, { on: b.on, o: 0.6 }), K.chip(b.x + b.w - 110, b.y + 24, 86, 30, { on: b.on, o: i ? 0.35 : 0.9 }), K.num(n, b.x + 22, b.y + 140, b)] }))
+      s.surface("dark", X[2] + 14, 590, 412, 184, { kids: (b) => [K.bar(b.x + 24, b.y + 34, 180, 18, { on: b.on, o: 0.5 }), K.bar(b.x + 24, b.y + 90, 300, 30, { on: b.on, o: 0.25 }), K.bar(b.x + 24, b.y + 136, 200, 14, { on: b.on, o: 0.25 })] })
+      s.mount()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+/* The covers' kit: one interface on a dark table, its components as objects with thickness.
+   One light from the upper left. Ground, cobalt, lime and ink only. A cover carries its own copy beside its index.html
+   (node ../_kit/install.mjs makes it); a still figure links this file. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+}
+:root {
+  --ground: #191917;
+  --ink: #eceae4;
+  --ink-dark: #1b1b19;
+  --field: #2433e0;
+  --lime: #d4ff3a;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: var(--ground); overflow: hidden; }
+#root { position: relative; background: var(--ground); overflow: hidden; }
+#table, #stage, #grain { position: absolute; inset: 0; }
+/* the table: lit from the upper left, falling off to the lower right */
+#table {
+  background:
+    radial-gradient(94% 110% at 22% 12%, rgba(237, 235, 229, 0.075), rgba(237, 235, 229, 0) 70%),
+    radial-gradient(88% 90% at 100% 100%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 70%),
+    var(--ground);
+}
+#stage svg, #grain svg { display: block; width: 100%; height: 100%; }
+/* film grain: one fixed-seed noise field over everything, never animated */
+#grain { mix-blend-mode: overlay; opacity: 0.34; pointer-events: none; }
+
+/* text: the display face at weight 600. A word is 46px in a 1600 frame and never under 44;
+   a heading 56; a number 72. Ink on dark and cobalt, dark ink on lime. */
+#stage text { font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif; font-weight: 600; fill: var(--ink); }
+.k-word { font-size: 46px; letter-spacing: -0.5px; }
+.k-head { font-size: 56px; letter-spacing: -1px; }
+.k-num { font-size: 72px; letter-spacing: -2px; }
+#stage text.on-lime { fill: var(--ink-dark); }
+
+/* surfaces: the lit rim every object carries, the shade a lying component wears */
+.k-rim { fill: none; stroke: url(#k-rim); stroke-width: 1.5; }
+.k-shade { fill: #000; opacity: 0; pointer-events: none; }
+.k-step-lit { opacity: 0; }
+.k-step-lit.is-on { opacity: 1; }
+.k-track { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 4 14; opacity: 0.4; fill: none; }

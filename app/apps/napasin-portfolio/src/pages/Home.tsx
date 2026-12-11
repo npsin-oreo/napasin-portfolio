@@ -53,21 +53,24 @@ export function Home() {
             <Heading level={1} type="display-1" textWrap="balance">{t('C01.home.intro')}</Heading>
           </VStack>
           <VStack gap={4} className="np-hero-side">
-            {/* H4: the portrait at 96px on its own line, so it reads as a face; status, now and level under it. */}
-            <VStack width={96}>
-              <AspectRatio ratio={4 / 5} fit="cover" className="np-frame">
-                <img src={portrait} alt={t('C01.home.portrait.alt')} decoding="async" />
-              </AspectRatio>
-            </VStack>
-            <VStack gap={1}>
-              <HStack gap={2} vAlign="center">
-                <StatusDot variant="accent" label={person.status} />
-                <Text type="note">{person.status}</Text>
-              </HStack>
-              <Text type="note" color="secondary">{t('C01.home.now', { role: now.role ?? '', org: now.org, years: now.years })}</Text>
-              {/* H2 (UX): level and span in the first screen. */}
-              <Text type="note" color="secondary">{t('C01.home.level')}</Text>
-            </VStack>
+            {/* f-14 (H-2, H-3): the portrait beside status, now and level, one row at both widths, so the column ends near the line's
+                last line and the works strip reaches the first screen at 390. */}
+            <HStack gap={4} vAlign="start">
+              <VStack width={isPhone ? 72 : 88} className="np-hero-portrait">
+                <AspectRatio ratio={4 / 5} fit="cover" className="np-frame">
+                  <img src={portrait} alt={t('C01.home.portrait.alt')} decoding="async" />
+                </AspectRatio>
+              </VStack>
+              <VStack gap={1}>
+                <HStack gap={2} vAlign="center">
+                  <StatusDot variant="accent" label={person.status} />
+                  <Text type="note">{person.status}</Text>
+                </HStack>
+                <Text type="note" color="secondary">{t('C01.home.now', { role: now.role ?? '', org: now.org, since: now.years.match(/\d{4}/)?.[0] ?? now.years })}</Text>
+                {/* H2 (UX): level and span in the first screen. */}
+                <Text type="note" color="secondary">{t('C01.home.level')}</Text>
+              </VStack>
+            </HStack>
             <Text color="secondary">{t('C01.home.sentence')}</Text>
             <HStack gap={5} wrap="wrap">
               <Link href="#/about" hasUnderline color="primary" className="np-hit">{t('C01.home.link.about')}</Link>
@@ -78,11 +81,8 @@ export function Home() {
 
         {works.length > 0 && (
           <VStack gap={4} as="section" aria-labelledby="np-works">
-            <VStack gap={1}>
-              <Text as="h2" id="np-works" type="note" color="secondary">{t('C01.home.works.label', { nn: nn(works.length) })}</Text>
-              {/* H3 (UX): the one number on home, above the strip. */}
-              <Text type="large">{t('C01.home.result')}</Text>
-            </VStack>
+            {/* f-14 (H-1): the label alone; PresScribe's result is said once, on its own tile. */}
+            <Text as="h2" id="np-works" type="note" color="secondary">{t('C01.home.works.label', { nn: nn(works.length) })}</Text>
             {/* H3 (UI): no arrows at 390, where "(scroll)" says it and the arrow sat on the first cover. */}
             <Carousel label={t('C01.home.works.aria')} gap={4} hasEdgeFade={false} hasButtons={!isPhone} className="np-strip">
               {works.map((s) => (
@@ -149,7 +149,6 @@ function Experiments({ items }: { items: Study[] }) {
         <div className="np-grid np-trio">
           <Text as="h2" id="np-exp" type="note" color="secondary">{t('C01.home.exp.label', { nn: nn(items.length) })}</Text>
           <Text type="large">{t('C01.home.exp.line')}</Text>
-          <Link href="#/work?tag=vibe-coding" hasUnderline color="primary" className="np-hit">{t('C01.home.exp.all')}</Link>
         </div>
         <div className="np-grid np-exp">
           <VStack gap={3} className="np-preview" aria-hidden>
@@ -171,6 +170,10 @@ function Experiments({ items }: { items: Study[] }) {
             ))}
           </nav>
         </div>
+        {/* f-14 (H-4): "all experiments" ends its section at the left, as "all work" does. */}
+        <HStack>
+          <Link href="#/work?tag=vibe-coding" hasUnderline color="primary" className="np-hit">{t('C01.home.exp.all')}</Link>
+        </HStack>
       </Page>
     </section>
   )
