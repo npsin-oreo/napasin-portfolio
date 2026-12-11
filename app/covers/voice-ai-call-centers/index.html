@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Objects on a dark table, one light from the upper left (the kit of clinic-from-zero).
+         Ground, cobalt, lime, ink stay the family. */
+      :root {
+        --ground: #191917;
+        --ink: #edebe5;
+        --field: #2433e0;
+        --lime: #d4ff3a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+      }
+      #table,
+      #stage,
+      #grain {
+        position: absolute;
+        inset: 0;
+      }
+      /* the table: lit from the upper left, falling off to the lower right */
+      #table {
+        background:
+          radial-gradient(1500px 1100px at 22% 12%, rgba(237, 235, 229, 0.075), rgba(237, 235, 229, 0) 70%),
+          radial-gradient(1400px 900px at 100% 100%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 70%),
+          var(--ground);
+      }
+      #stage svg,
+      #grain svg {
+        display: block;
+        width: 1600px;
+        height: 1000px;
+      }
+      #grain {
+        mix-blend-mode: overlay;
+        opacity: 0.34;
+        pointer-events: none;
+      }
+      .side {
+        fill: #141f9c;
+      }
+      .top {
+        fill: url(#face);
+      }
+      .rim {
+        fill: none;
+        stroke: url(#rim);
+        stroke-width: 1.5;
+      }
+      .lit {
+        fill: #5a68ff;
+        opacity: 0;
+      }
+      /* a wire of the playbook: scored into the table */
+      .wire {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 3;
+        opacity: 0.45;
+      }
+      .wire-shade {
+        fill: none;
+        stroke: #000;
+        stroke-width: 3;
+        opacity: 0.6;
+      }
+      /* the caller's voice: thin lit bars, each with a darker edge, a glow and a shadow on the table */
+      .voice {
+        stroke: var(--lime);
+        stroke-width: 5;
+        stroke-linecap: butt;
+      }
+      .voice-edge {
+        stroke: #8fae1c;
+        stroke-width: 5;
+        stroke-linecap: butt;
+      }
+      .voice-glow {
+        stroke: var(--lime);
+        stroke-width: 14;
+        stroke-linecap: butt;
+      }
+      .voice-shade {
+        stroke: #000;
+        stroke-width: 6;
+        stroke-linecap: butt;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1600"
+      data-height="1000"
+    >
+      <div id="table" class="clip" data-start="0" data-duration="6" data-track-index="0"></div>
+
+      <!-- A playbook: steps as wide as the talk they hold, standing on one floor, one fork.
+           The caller speaks at the left; the call walks the steps and passes the branch it does not need. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <defs>
+            <!-- one light for the whole playbook: the gradient spans all blocks, not each one -->
+            <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="144" y1="120" x2="1456" y2="820">
+              <stop offset="0" stop-color="#3646ee" />
+              <stop offset="0.5" stop-color="#2635e0" />
+              <stop offset="1" stop-color="#1b29c4" />
+            </linearGradient>
+            <linearGradient id="rim" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0.25" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.34" />
+              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.05" />
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="ball" cx="0.36" cy="0.3" r="0.8">
+              <stop offset="0" stop-color="#f6ffc9" />
+              <stop offset="0.28" stop-color="#deff5c" />
+              <stop offset="0.7" stop-color="#d4ff3a" />
+              <stop offset="1" stop-color="#93b81a" />
+            </radialGradient>
+            <radialGradient id="spill">
+              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0.24" />
+              <stop offset="0.35" stop-color="#d4ff3a" stop-opacity="0.11" />
+              <stop offset="1" stop-color="#d4ff3a" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="trail" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="0" y2="0">
+              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0" />
+              <stop offset="1" stop-color="#d4ff3a" stop-opacity="1" />
+            </linearGradient>
+            <filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+              <feGaussianBlur stdDeviation="20" />
+            </filter>
+            <filter id="tight" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+            <filter id="glow" filterUnits="userSpaceOnUse" x="80" y="380" width="300" height="480">
+              <feGaussianBlur stdDeviation="9" />
+            </filter>
+            <filter id="barshade" filterUnits="userSpaceOnUse" x="80" y="380" width="300" height="480">
+              <feGaussianBlur stdDeviation="3.5" />
+            </filter>
+            <filter id="dotshade" x="-1" y="-1" width="3" height="3">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+          </defs>
+
+          <!-- shadows of the steps: a wide soft one and a tight contact one (filled by the script) -->
+          <g id="shade-soft" filter="url(#soft)" opacity="0.6" transform="translate(16 34)"></g>
+          <g id="shade-tight" filter="url(#tight)" opacity="0.75" transform="translate(4 16)"></g>
+
+          <!-- wires -->
+          <g transform="translate(1.5 2)">
+            <path class="wire-shade" d="M322 620 H356" />
+            <path class="wire-shade" d="M556 620 H596" />
+            <path class="wire-shade" d="M996 620 H1036" />
+            <path class="wire-shade" d="M1016 620 V275 H1036" />
+            <path class="wire-shade" d="M1276 620 H1316" />
+          </g>
+          <path id="wire-0" class="wire" d="M322 620 H356" />
+          <path id="wire-1" class="wire" d="M556 620 H596" />
+          <path id="wire-2" class="wire" d="M996 620 H1036" />
+          <path id="wire-up" class="wire" d="M1016 620 V275 H1036" />
+          <path id="wire-3" class="wire" d="M1276 620 H1316" />
+
+          <!-- steps of the playbook: a side face, a top face, a lit rim, and the shade a step holds while the call is in it -->
+          <g id="blocks"></g>
+
+          <!-- the caller's voice -->
+          <g filter="url(#barshade)" opacity="0.7" transform="translate(4 7)">
+            <line class="voice-shade v-1" x1="146.5" y1="585" x2="146.5" y2="655" />
+            <line class="voice-shade v-2" x1="172.5" y1="535" x2="172.5" y2="705" />
+            <line class="voice-shade v-3" x1="198.5" y1="490" x2="198.5" y2="750" />
+            <line class="voice-shade v-4" x1="224.5" y1="452" x2="224.5" y2="788" />
+            <line class="voice-shade v-5" x1="250.5" y1="515" x2="250.5" y2="725" />
+            <line class="voice-shade v-6" x1="276.5" y1="475" x2="276.5" y2="765" />
+            <line class="voice-shade v-7" x1="302.5" y1="560" x2="302.5" y2="680" />
+          </g>
+          <g filter="url(#glow)" opacity="0.28">
+            <line class="voice-glow v-1" x1="146.5" y1="585" x2="146.5" y2="655" />
+            <line class="voice-glow v-2" x1="172.5" y1="535" x2="172.5" y2="705" />
+            <line class="voice-glow v-3" x1="198.5" y1="490" x2="198.5" y2="750" />
+            <line class="voice-glow v-4" x1="224.5" y1="452" x2="224.5" y2="788" />
+            <line class="voice-glow v-5" x1="250.5" y1="515" x2="250.5" y2="725" />
+            <line class="voice-glow v-6" x1="276.5" y1="475" x2="276.5" y2="765" />
+            <line class="voice-glow v-7" x1="302.5" y1="560" x2="302.5" y2="680" />
+          </g>
+          <g transform="translate(2 2.5)">
+            <line class="voice-edge v-1" x1="146.5" y1="585" x2="146.5" y2="655" />
+            <line class="voice-edge v-2" x1="172.5" y1="535" x2="172.5" y2="705" />
+            <line class="voice-edge v-3" x1="198.5" y1="490" x2="198.5" y2="750" />
+            <line class="voice-edge v-4" x1="224.5" y1="452" x2="224.5" y2="788" />
+            <line class="voice-edge v-5" x1="250.5" y1="515" x2="250.5" y2="725" />
+            <line class="voice-edge v-6" x1="276.5" y1="475" x2="276.5" y2="765" />
+            <line class="voice-edge v-7" x1="302.5" y1="560" x2="302.5" y2="680" />
+          </g>
+          <line id="voice-1" class="voice v-1" x1="146.5" y1="585" x2="146.5" y2="655" />
+          <line id="voice-2" class="voice v-2" x1="172.5" y1="535" x2="172.5" y2="705" />
+          <line id="voice-3" class="voice v-3" x1="198.5" y1="490" x2="198.5" y2="750" />
+          <line id="voice-4" class="voice v-4" x1="224.5" y1="452" x2="224.5" y2="788" />
+          <line id="voice-5" class="voice v-5" x1="250.5" y1="515" x2="250.5" y2="725" />
+          <line id="voice-6" class="voice v-6" x1="276.5" y1="475" x2="276.5" y2="765" />
+          <line id="voice-7" class="voice v-7" x1="302.5" y1="560" x2="302.5" y2="680" />
+
+          <!-- the call: a glossy bead, its light on what it passes, its shadow away from the light -->
+          <g id="call">
+            <g id="bead-under" class="bead">
+              <g transform="scale(0.8333)">
+                <circle cx="0" cy="6" r="170" fill="url(#spill)" />
+                <ellipse cx="9" cy="17" rx="23" ry="21" fill="#000" opacity="0.5" filter="url(#dotshade)" />
+              </g>
+            </g>
+            <rect id="tail" x="-170" y="-2.5" width="170" height="5" fill="url(#trail)" />
+            <g id="bead-top" class="bead">
+              <g transform="scale(0.8333)">
+                <circle id="dot" cx="0" cy="0" r="24" fill="url(#ball)" />
+                <ellipse cx="-8" cy="-10" rx="7" ry="4.5" fill="#ffffff" opacity="0.5" transform="rotate(-35 -8 -10)" />
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- film grain: one fixed-seed noise field, never animated -->
+      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <filter id="noise" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" />
+            <feColorMatrix
+              type="matrix"
+              values="0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0 0 0 0 1"
+            />
+          </filter>
+          <rect width="1600" height="1000" filter="url(#noise)" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const NS = "http://www.w3.org/2000/svg";
+      const T = 12; // the thickness of a block
+
+      // a block is six rects that share one geometry: two shadows, a side, a top, the in-use shade, the rim
+      const put = (parent, attrs) => {
+        const el = document.createElementNS(NS, attrs.tag || "rect");
+        Object.keys(attrs).forEach((k) => k !== "tag" && el.setAttribute(k, attrs[k]));
+        parent.appendChild(el);
+        return el;
+      };
+      const geo = (v, dy, inset) => {
+        const a = {};
+        if ("x" in v) a.x = v.x + inset;
+        if ("y" in v) a.y = v.y + dy + inset;
+        if ("width" in v) a.width = v.width - inset * 2;
+        if ("height" in v) a.height = v.height - inset * 2;
+        return a;
+      };
+      const block = (id, x, y, width, height) => {
+        const v = { x, y, width, height };
+        put(document.querySelector("#shade-soft"), { id: `${id}-s1`, rx: 6, ...geo(v, 0, 0) });
+        put(document.querySelector("#shade-tight"), { id: `${id}-s2`, rx: 6, ...geo(v, 0, 0) });
+        const g = put(document.querySelector("#blocks"), { tag: "g", id });
+        put(g, { id: `${id}-side`, class: "side", rx: 6, ...geo(v, T, 0) });
+        put(g, { id: `${id}-top`, class: "top", rx: 6, ...geo(v, 0, 0) });
+        put(g, { id: `${id}-lit`, class: "lit", rx: 6, ...geo(v, 0, 0) });
+        put(g, { id: `${id}-rim`, class: "rim", rx: 5.25, ...geo(v, 0, 0.75) });
+      };
+
+      block("node-1", 356, 500, 200, 280);
+      block("node-2", 596, 340, 400, 440);
+      block("node-up", 1036, 170, 420, 210);
+      block("node-3", 1036, 420, 240, 360);
+      block("node-4", 1316, 420, 140, 360);
+
+      const MID = 620;
+
+      // the caller speaks: bar heights per pose, the last pose is the rest pose of frame 0
+      const rest = [70, 170, 260, 336, 210, 290, 120];
+      const poses = [
+        [190, 90, 320, 150, 300, 110, 230],
+        [100, 280, 140, 300, 120, 336, 80],
+        [240, 130, 336, 200, 280, 160, 190],
+        [130, 310, 180, 260, 90, 240, 60],
+        rest,
+      ];
+      poses.forEach((pose, p) => {
+        pose.forEach((h, i) => {
+          // a bar, its edge, its glow and its shadow change as one
+          tl.to(
+            `.v-${i + 1}`,
+            { attr: { y1: MID - h / 2, y2: MID + h / 2 }, duration: 0.2, ease: "power2.inOut" },
+            0.3 + p * 0.22 + i * 0.012,
+          );
+        });
+      });
+
+      // where the call rests in each step, and when: [x, leave the last place, arrive, leave]
+      const stops = [
+        [456, 1.6, 2.0, 2.3],
+        [796, 2.3, 2.95, 3.55],
+        [1156, 3.55, 4.2, 4.5],
+        [1386, 4.5, 5.0, 5.35],
+      ];
+
+      tl.set("#call", { x: 339, y: MID }, 0);
+      tl.set(".bead", { scale: 0, svgOrigin: "0 0" }, 0);
+      tl.set("#tail", { scaleX: 0, svgOrigin: "0 0" }, 0);
+
+      // what was said becomes the call
+      tl.to(".bead", { scale: 1, duration: 0.25, ease: "power3.out" }, 1.4);
+
+      stops.forEach(([x, go, land, leave], i) => {
+        const n = i + 1;
+        // the step the call has reached steps up a shade and holds it until the call moves on
+        tl.to(`#node-${n}-lit`, { opacity: 0.3, duration: 0.25, ease: "power2.out" }, go + (land - go) * 0.5);
+        tl.to(`#node-${n}-lit`, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, leave + 0.15);
+        // the walk
+        tl.to("#call", { x, duration: land - go, ease: "power3.inOut" }, go);
+        tl.to("#tail", { scaleX: 1, duration: (land - go) * 0.45, ease: "power2.in" }, go);
+        tl.to("#tail", { scaleX: 0, duration: (land - go) * 0.55, ease: "power2.out" }, go + (land - go) * 0.45);
+      });
+
+      // the call ends in the last step
+      tl.to(".bead", { scale: 0, duration: 0.25, ease: "power2.in" }, 5.35);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

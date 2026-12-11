@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Objects on a dark table, one light from the upper left (the kit of clinic-from-zero).
+         Ground, cobalt, lime, ink stay the family. */
+      :root {
+        --ground: #191917;
+        --ink: #edebe5;
+        --field: #2433e0;
+        --lime: #d4ff3a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+      }
+      #table,
+      #stage,
+      #grain {
+        position: absolute;
+        inset: 0;
+      }
+      /* the table: lit from the upper left, falling off to the lower right */
+      #table {
+        background:
+          radial-gradient(1500px 1100px at 22% 12%, rgba(237, 235, 229, 0.075), rgba(237, 235, 229, 0) 70%),
+          radial-gradient(1400px 900px at 100% 100%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 70%),
+          var(--ground);
+      }
+      #stage svg,
+      #grain svg {
+        display: block;
+        width: 1600px;
+        height: 1000px;
+      }
+      #grain {
+        mix-blend-mode: overlay;
+        opacity: 0.34;
+        pointer-events: none;
+      }
+      .side {
+        fill: #141f9c;
+      }
+      .top {
+        fill: url(#face);
+      }
+      .rim {
+        fill: none;
+        stroke: url(#rim);
+        stroke-width: 1.5;
+      }
+      .lit {
+        fill: #5a68ff;
+        opacity: 0;
+      }
+      /* a column of the board: a shallow tray sunk into the table */
+      .slot {
+        fill: #121210;
+        stroke: var(--ink);
+        stroke-width: 3;
+        stroke-opacity: 0.3;
+      }
+      .slot-lip {
+        fill: none;
+        stroke: url(#lip);
+        stroke-width: 10;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1600"
+      data-height="1000"
+    >
+      <div id="table" class="clip" data-start="0" data-duration="6" data-track-index="0"></div>
+
+      <!-- The board the clinic runs on: waiting, in the room, done. A row is as long as its wait,
+           so the queue is a stair. One doctor, so the room holds one visit, opened large. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <defs>
+            <!-- one light for the whole board: the gradient spans all blocks, not each one -->
+            <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="144" y1="120" x2="1456" y2="820">
+              <stop offset="0" stop-color="#3646ee" />
+              <stop offset="0.5" stop-color="#2635e0" />
+              <stop offset="1" stop-color="#1b29c4" />
+            </linearGradient>
+            <linearGradient id="rim" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0.25" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.34" />
+              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.05" />
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <!-- the wall of a tray shades its floor on the side of the light -->
+            <linearGradient id="lip" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0.5" y2="0.5">
+              <stop offset="0" stop-color="#000000" stop-opacity="0.55" />
+              <stop offset="1" stop-color="#000000" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="ball" cx="0.36" cy="0.3" r="0.8">
+              <stop offset="0" stop-color="#f6ffc9" />
+              <stop offset="0.28" stop-color="#deff5c" />
+              <stop offset="0.7" stop-color="#d4ff3a" />
+              <stop offset="1" stop-color="#93b81a" />
+            </radialGradient>
+            <radialGradient id="spill">
+              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0.24" />
+              <stop offset="0.35" stop-color="#d4ff3a" stop-opacity="0.11" />
+              <stop offset="1" stop-color="#d4ff3a" stop-opacity="0" />
+            </radialGradient>
+            <filter id="soft" filterUnits="userSpaceOnUse" x="-400" y="0" width="2100" height="1000">
+              <feGaussianBlur stdDeviation="20" />
+            </filter>
+            <filter id="tight" filterUnits="userSpaceOnUse" x="-400" y="0" width="2100" height="1000">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+            <filter id="dotshade" x="-1" y="-1" width="3" height="3">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+          </defs>
+
+          <!-- the three columns -->
+          <rect class="slot" x="145.5" y="181.5" width="525" height="557" rx="5" />
+          <rect class="slot-lip" x="152" y="188" width="512" height="544" rx="3" />
+          <rect class="slot" x="689.5" y="181.5" width="477" height="557" rx="5" />
+          <rect class="slot-lip" x="696" y="188" width="464" height="544" rx="3" />
+          <rect class="slot" x="1185.5" y="181.5" width="269" height="557" rx="5" />
+          <rect class="slot-lip" x="1192" y="188" width="256" height="544" rx="3" />
+
+          <!-- shadows of the rows: a wide soft one and a tight contact one (filled by the script) -->
+          <g id="shade-soft" filter="url(#soft)" opacity="0.6" transform="translate(14 28)"></g>
+          <g id="shade-tight" filter="url(#tight)" opacity="0.75" transform="translate(4 15)"></g>
+
+          <!-- the rows: a side face, a top face, a lit rim, and the shade a row steps up to in the room -->
+          <g id="blocks"></g>
+
+          <!-- the hand that moves a visit along: a glossy bead, its light on what it passes, its shadow -->
+          <g id="hand">
+            <g transform="scale(0.8333)">
+              <circle cx="0" cy="6" r="170" fill="url(#spill)" />
+              <ellipse cx="9" cy="17" rx="23" ry="21" fill="#000" opacity="0.5" filter="url(#dotshade)" />
+              <circle id="dot" cx="0" cy="0" r="24" fill="url(#ball)" />
+              <ellipse cx="-8" cy="-10" rx="7" ry="4.5" fill="#ffffff" opacity="0.5" transform="rotate(-35 -8 -10)" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- film grain: one fixed-seed noise field, never animated -->
+      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <filter id="noise" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" />
+            <feColorMatrix
+              type="matrix"
+              values="0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0 0 0 0 1"
+            />
+          </filter>
+          <rect width="1600" height="1000" filter="url(#noise)" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const NS = "http://www.w3.org/2000/svg";
+      const T = 12; // the thickness of a row
+
+      // a row is six rects that share one geometry: two shadows, a side, a top, the in-use shade, the rim
+      const put = (parent, attrs) => {
+        const el = document.createElementNS(NS, attrs.tag || "rect");
+        Object.keys(attrs).forEach((k) => k !== "tag" && el.setAttribute(k, attrs[k]));
+        parent.appendChild(el);
+        return el;
+      };
+      const geo = (v, dy, inset) => {
+        const a = {};
+        if ("x" in v) a.x = v.x + inset;
+        if ("y" in v) a.y = v.y + dy + inset;
+        if ("width" in v) a.width = v.width - inset * 2;
+        if ("height" in v) a.height = v.height - inset * 2;
+        return a;
+      };
+      const block = (id, x, y, width, height) => {
+        const v = { x, y, width, height };
+        put(document.querySelector("#shade-soft"), { id: `${id}-s1`, rx: 6, ...geo(v, 0, 0) });
+        put(document.querySelector("#shade-tight"), { id: `${id}-s2`, rx: 6, ...geo(v, 0, 0) });
+        const g = put(document.querySelector("#blocks"), { tag: "g", id });
+        put(g, { id: `${id}-side`, class: "side", rx: 6, ...geo(v, T, 0) });
+        put(g, { id: `${id}-top`, class: "top", rx: 6, ...geo(v, 0, 0) });
+        put(g, { id: `${id}-lit`, class: "lit", rx: 6, ...geo(v, 0, 0) });
+        put(g, { id: `${id}-rim`, class: "rim", rx: 5.25, ...geo(v, 0, 0.75) });
+      };
+      // the shadows move with the row, on the same timeline
+      const move = (id, v, duration, ease, at) => {
+        const flat = [`#${id}-s1`, `#${id}-s2`, `#${id}-top`, `#${id}-lit`];
+        tl.to(flat, { attr: geo(v, 0, 0), duration, ease }, at);
+        tl.to(`#${id}-side`, { attr: geo(v, T, 0), duration, ease }, at);
+        tl.to(`#${id}-rim`, { attr: geo(v, 0, 0.75), duration, ease }, at);
+      };
+
+      // done
+      block("done-1", 1208, 204, 224, 112);
+      block("done-2", 1208, 336, 224, 112);
+      block("done-3", 1208, 468, 224, 112);
+      // waiting, and the one who has not arrived yet
+      block("wait-2", 168, 336, 392, 112);
+      block("wait-3", 168, 468, 336, 112);
+      block("wait-4", 168, 600, 280, 112);
+      block("wait-5", -320, 600, 280, 112);
+      block("wait-1", 168, 204, 448, 112);
+      // in the room
+      block("visit", 712, 204, 432, 512);
+
+      // the hand holds a row 48px in from its left end
+      const hold = (x) => x + 48;
+      const Y = 260;
+
+      tl.set("#hand", { x: hold(712), y: Y }, 0);
+      tl.set("#visit-lit", { opacity: 0.3 }, 0);
+
+      // the visit in the room is over: the note closes back to a row
+      move("visit", { height: 112 }, 0.4, "power3.inOut", 0.3);
+      tl.to("#visit-lit", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 0.4);
+      // done makes room at the top, the oldest row leaves the board
+      move("done-1", { y: 336 }, 0.5, "power3.inOut", 0.75);
+      move("done-2", { y: 468 }, 0.5, "power3.inOut", 0.8);
+      move("done-3", { y: 600 }, 0.5, "power3.inOut", 0.85);
+      tl.to(["#done-3", "#done-3-s1", "#done-3-s2"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 0.95);
+      // carried to done
+      tl.to("#hand", { x: hold(1208), duration: 0.7, ease: "power3.inOut" }, 0.8);
+      move("visit", { x: 1208, width: 224 }, 0.7, "power3.inOut", 0.8);
+
+      // the hand goes back for the one who waited longest
+      tl.to("#hand", { x: hold(168), duration: 0.75, ease: "power3.inOut" }, 1.8);
+      // into the room: the row steps up as it crosses the line
+      tl.to("#hand", { x: hold(712), duration: 0.7, ease: "power3.inOut" }, 2.85);
+      move("wait-1", { x: 712, width: 432 }, 0.7, "power3.inOut", 2.85);
+      tl.to("#wait-1-lit", { opacity: 0.3, duration: 0.25, ease: "power2.out" }, 3.2);
+      // the note opens and the visit rests
+      move("wait-1", { height: 512 }, 0.55, "power3.out", 3.6);
+
+      // the queue closes the gap; every row has waited one place longer
+      move("wait-2", { y: 204, width: 448 }, 0.55, "power3.out", 3.75);
+      move("wait-3", { y: 336, width: 392 }, 0.55, "power3.out", 3.83);
+      move("wait-4", { y: 468, width: 336 }, 0.55, "power3.out", 3.91);
+      // the next patient comes in at the front desk: the last frame equals the first
+      move("wait-5", { x: 168 }, 0.7, "expo.out", 4.6);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

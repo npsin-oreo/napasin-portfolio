@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.000
+It starts with a brief: the problem, the readers and what must be true.
+
+2
+00:00:05.000 --> 00:00:09.800
+The lead turns the brief into a board of small cases, each with a size.
+
+3
+00:00:09.800 --> 00:00:16.200
+Each case is one file: its flow, its states and the steps that test it.
+
+4
+00:00:16.200 --> 00:00:22.800
+The builder makes the case a working page of the site.
+
+5
+00:00:22.800 --> 00:00:27.200
+The critic reviews real screenshots and marks what must change.
+
+6
+00:00:27.200 --> 00:00:33.667
+The designer sees what each case study still needs, and decides.

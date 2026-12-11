@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* studio-44: an edit in one pass.
+         Rendered as objects on a dark table (the kit of clinic-from-zero): one light, from the upper left. */
+      :root {
+        --ground: #191917;
+        --ink: #edebe5;
+        --field: #2433e0;
+        --lime: #d4ff3a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+      }
+      #table,
+      #stage,
+      #grain {
+        position: absolute;
+        inset: 0;
+      }
+      /* the table: lit from the upper left, falling off to the lower right */
+      #table {
+        background:
+          radial-gradient(1500px 1100px at 22% 12%, rgba(237, 235, 229, 0.075), rgba(237, 235, 229, 0) 70%),
+          radial-gradient(1400px 900px at 100% 100%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 70%),
+          var(--ground);
+      }
+      #stage svg,
+      #grain svg {
+        display: block;
+        width: 1600px;
+        height: 1000px;
+      }
+      #grain {
+        mix-blend-mode: overlay;
+        opacity: 0.34;
+        pointer-events: none;
+      }
+      .side {
+        fill: #141f9c;
+      }
+      .top {
+        fill: url(#face);
+      }
+      .rim {
+        fill: none;
+        stroke: url(#rim);
+        stroke-width: 1.5;
+      }
+      .lit {
+        fill: #5a68ff;
+        opacity: 0;
+      }
+      .slot {
+        fill: #121210;
+        stroke: var(--ink);
+        stroke-width: 3;
+        stroke-opacity: 0.3;
+      }
+      .lime-side {
+        fill: #86a818;
+      }
+      #ruler {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 3;
+        opacity: 0.42;
+      }
+      #ruler-shade {
+        fill: none;
+        stroke: #000;
+        stroke-width: 3;
+        opacity: 0.6;
+      }
+      #needle {
+        stroke: var(--lime);
+        stroke-width: 5;
+        stroke-linecap: butt;
+      }
+      #needle-edge {
+        stroke: #f6ffc9;
+        stroke-width: 1.5;
+        opacity: 0.75;
+      }
+      #needle-glow {
+        stroke: var(--lime);
+        stroke-width: 14;
+        stroke-opacity: 0.42;
+      }
+      #needle-shade {
+        stroke: #000;
+        stroke-width: 6;
+        opacity: 0.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1600"
+      data-height="1000"
+    >
+      <div id="table" class="clip" data-start="0" data-duration="6" data-track-index="0"></div>
+
+      <!-- An edit in one pass. Four tracks, the picture track the tallest; clips as long as they run.
+           The playhead crosses once: one clip is cut where it stops, another is trimmed back to it. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <defs>
+            <!-- one light for the whole picture: the gradient spans all blocks, not each one -->
+            <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="144" y1="120" x2="1456" y2="820">
+              <stop offset="0" stop-color="#3646ee" />
+              <stop offset="0.5" stop-color="#2635e0" />
+              <stop offset="1" stop-color="#1b29c4" />
+            </linearGradient>
+            <linearGradient id="rim" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0.25" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.34" />
+              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.05" />
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="ball" cx="0.36" cy="0.3" r="0.8">
+              <stop offset="0" stop-color="#f6ffc9" />
+              <stop offset="0.28" stop-color="#deff5c" />
+              <stop offset="0.7" stop-color="#d4ff3a" />
+              <stop offset="1" stop-color="#93b81a" />
+            </radialGradient>
+            <radialGradient id="spill">
+              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0.24" />
+              <stop offset="0.35" stop-color="#d4ff3a" stop-opacity="0.11" />
+              <stop offset="1" stop-color="#d4ff3a" stop-opacity="0" />
+            </radialGradient>
+            <filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+              <feGaussianBlur stdDeviation="20" />
+            </filter>
+            <filter id="tight" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+            <filter id="dotshade" x="-1" y="-1" width="3" height="3">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+            <filter id="glow" filterUnits="userSpaceOnUse" x="-60" y="100" width="120" height="800">
+              <feGaussianBlur stdDeviation="8" />
+            </filter>
+            <filter id="lineshade" filterUnits="userSpaceOnUse" x="-60" y="100" width="120" height="800">
+              <feGaussianBlur stdDeviation="3.5" />
+            </filter>
+          </defs>
+
+          <!-- ruler: scored into the table -->
+          <path id="ruler-shade" transform="translate(0 2)" d="M144 176 H1456 M144 176 v18 M226 176 v9 M308 176 v9 M390 176 v9 M472 176 v18 M554 176 v9 M636 176 v9 M718 176 v9 M800 176 v18 M882 176 v9 M964 176 v9 M1046 176 v9 M1128 176 v18 M1210 176 v9 M1292 176 v9 M1374 176 v9 M1456 176 v18" />
+          <path id="ruler" d="M144 176 H1456 M144 176 v18 M226 176 v9 M308 176 v9 M390 176 v9 M472 176 v18 M554 176 v9 M636 176 v9 M718 176 v9 M800 176 v18 M882 176 v9 M964 176 v9 M1046 176 v9 M1128 176 v18 M1210 176 v9 M1292 176 v9 M1374 176 v9 M1456 176 v18" />
+
+          <!-- shadows on the table: a wide soft one and a tight contact one -->
+          <g filter="url(#soft)" opacity="0.6" transform="translate(16 34)">
+            <rect class="a-1-sh" x="144" y="232" width="476" height="240" rx="6" />
+            <rect class="a-2l-sh" x="636" y="232" width="272" height="240" rx="6" />
+            <rect class="a-2r-sh" x="892" y="232" width="288" height="240" rx="6" />
+            <rect class="a-3-sh" x="1196" y="232" width="260" height="240" rx="6" />
+            <rect class="b-1-sh" x="296" y="488" width="524" height="120" rx="6" />
+            <rect class="b-2-sh" x="836" y="488" width="284" height="120" rx="6" />
+            <rect class="c-1-sh" x="144" y="624" width="324" height="120" rx="6" />
+            <rect class="c-2-sh" x="700" y="624" width="756" height="120" rx="6" />
+            <rect class="d-1-sh" x="144" y="760" width="866" height="64" rx="6" />
+            <rect class="d-2-sh" x="1026" y="760" width="430" height="64" rx="6" />
+          </g>
+          <g filter="url(#tight)" opacity="0.75" transform="translate(4 16)">
+            <rect class="a-1-sh" x="144" y="232" width="476" height="240" rx="6" />
+            <rect class="a-2l-sh" x="636" y="232" width="272" height="240" rx="6" />
+            <rect class="a-2r-sh" x="892" y="232" width="288" height="240" rx="6" />
+            <rect class="a-3-sh" x="1196" y="232" width="260" height="240" rx="6" />
+            <rect class="b-1-sh" x="296" y="488" width="524" height="120" rx="6" />
+            <rect class="b-2-sh" x="836" y="488" width="284" height="120" rx="6" />
+            <rect class="c-1-sh" x="144" y="624" width="324" height="120" rx="6" />
+            <rect class="c-2-sh" x="700" y="624" width="756" height="120" rx="6" />
+            <rect class="d-1-sh" x="144" y="760" width="866" height="64" rx="6" />
+            <rect class="d-2-sh" x="1026" y="760" width="430" height="64" rx="6" />
+          </g>
+
+          <!-- the clips. The middle clip of the picture track is two halves that sit as one until the cut -->
+          <g id="a-1">
+            <rect id="a-1-side" class="side" x="144" y="244" width="476" height="228" rx="6" />
+            <rect id="a-1-top" class="top" x="144" y="232" width="476" height="228" rx="6" />
+            <rect id="a-1-lit" class="lit" x="144" y="232" width="476" height="228" rx="6" />
+            <rect id="a-1-rim" class="rim" x="144.75" y="232.75" width="474.5" height="226.5" rx="5.25" />
+          </g>
+          <g id="a-2l">
+            <rect id="a-2l-side" class="side" x="636" y="244" width="272" height="228" rx="6" />
+            <rect id="a-2l-top" class="top" x="636" y="232" width="272" height="228" rx="6" />
+            <rect id="a-2l-lit" class="lit" x="636" y="232" width="272" height="228" rx="6" />
+            <rect id="a-2l-rim" class="rim" x="636.75" y="232.75" width="270.5" height="226.5" rx="5.25" />
+          </g>
+          <g id="a-2r">
+            <rect id="a-2r-side" class="side" x="892" y="244" width="288" height="228" rx="6" />
+            <rect id="a-2r-top" class="top" x="892" y="232" width="288" height="228" rx="6" />
+            <rect id="a-2r-lit" class="lit" x="892" y="232" width="288" height="228" rx="6" />
+            <rect id="a-2r-rim" class="rim" x="892.75" y="232.75" width="286.5" height="226.5" rx="5.25" />
+          </g>
+          <g id="a-3">
+            <rect id="a-3-side" class="side" x="1196" y="244" width="260" height="228" rx="6" />
+            <rect id="a-3-top" class="top" x="1196" y="232" width="260" height="228" rx="6" />
+            <rect id="a-3-lit" class="lit" x="1196" y="232" width="260" height="228" rx="6" />
+            <rect id="a-3-rim" class="rim" x="1196.75" y="232.75" width="258.5" height="226.5" rx="5.25" />
+          </g>
+          <g id="b-1">
+            <rect id="b-1-side" class="side" x="296" y="500" width="524" height="108" rx="6" />
+            <rect id="b-1-top" class="top" x="296" y="488" width="524" height="108" rx="6" />
+            <rect id="b-1-lit" class="lit" x="296" y="488" width="524" height="108" rx="6" />
+            <rect id="b-1-rim" class="rim" x="296.75" y="488.75" width="522.5" height="106.5" rx="5.25" />
+          </g>
+          <g id="b-2">
+            <rect id="b-2-side" class="side" x="836" y="500" width="284" height="108" rx="6" />
+            <rect id="b-2-top" class="top" x="836" y="488" width="284" height="108" rx="6" />
+            <rect id="b-2-lit" class="lit" x="836" y="488" width="284" height="108" rx="6" />
+            <rect id="b-2-rim" class="rim" x="836.75" y="488.75" width="282.5" height="106.5" rx="5.25" />
+          </g>
+          <g id="c-1">
+            <rect id="c-1-side" class="side" x="144" y="636" width="324" height="108" rx="6" />
+            <rect id="c-1-top" class="top" x="144" y="624" width="324" height="108" rx="6" />
+            <rect id="c-1-lit" class="lit" x="144" y="624" width="324" height="108" rx="6" />
+            <rect id="c-1-rim" class="rim" x="144.75" y="624.75" width="322.5" height="106.5" rx="5.25" />
+          </g>
+          <g id="c-2">
+            <rect id="c-2-side" class="side" x="700" y="636" width="756" height="108" rx="6" />
+            <rect id="c-2-top" class="top" x="700" y="624" width="756" height="108" rx="6" />
+            <rect id="c-2-lit" class="lit" x="700" y="624" width="756" height="108" rx="6" />
+            <rect id="c-2-rim" class="rim" x="700.75" y="624.75" width="754.5" height="106.5" rx="5.25" />
+          </g>
+          <g id="d-1">
+            <rect id="d-1-side" class="side" x="144" y="772" width="866" height="52" rx="6" />
+            <rect id="d-1-top" class="top" x="144" y="760" width="866" height="52" rx="6" />
+            <rect id="d-1-lit" class="lit" x="144" y="760" width="866" height="52" rx="6" />
+            <rect id="d-1-rim" class="rim" x="144.75" y="760.75" width="864.5" height="50.5" rx="5.25" />
+          </g>
+          <g id="d-2">
+            <rect id="d-2-side" class="side" x="1026" y="772" width="430" height="52" rx="6" />
+            <rect id="d-2-top" class="top" x="1026" y="760" width="430" height="52" rx="6" />
+            <rect id="d-2-lit" class="lit" x="1026" y="760" width="430" height="52" rx="6" />
+            <rect id="d-2-rim" class="rim" x="1026.75" y="760.75" width="428.5" height="50.5" rx="5.25" />
+          </g>
+          <rect id="a-2-rim" class="rim" x="636.75" y="232.75" width="542.5" height="226.5" rx="5.25" />
+
+          <!-- the playhead: a lit filament over the clips, its shadow on them, a glossy head -->
+          <g id="playhead">
+            <circle cx="0" cy="137" r="95" fill="url(#spill)" />
+            <line id="needle-shade" x1="7" y1="160" x2="7" y2="866" filter="url(#lineshade)" />
+            <ellipse cx="8" cy="150" rx="19" ry="15" fill="#000" opacity="0.5" filter="url(#dotshade)" />
+            <line id="needle-glow" x1="0" y1="150" x2="0" y2="856" filter="url(#glow)" />
+            <line id="needle" x1="0" y1="148" x2="0" y2="856" />
+            <line id="needle-edge" x1="-1.75" y1="150" x2="-1.75" y2="856" />
+            <rect class="lime-side" x="-17" y="126" width="34" height="24" rx="6" />
+            <rect id="head" x="-17" y="120" width="34" height="25" rx="6" fill="url(#ball)" />
+            <ellipse cx="-7" cy="127" rx="5" ry="2.6" fill="#ffffff" opacity="0.5" transform="rotate(-20 -7 127)" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- film grain: one fixed-seed noise field, never animated -->
+      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <filter id="noise" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" />
+            <feColorMatrix
+              type="matrix"
+              values="0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0 0 0 0 1"
+            />
+          </filter>
+          <rect width="1600" height="1000" filter="url(#noise)" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const CUT = 900;
+      const TRIM = 1240;
+      // the playhead's moves: [leave, arrive, from x, to x, ease]
+      const moves = [
+        [0.35, 1.45, 232, CUT, "power3.inOut"],
+        [2.25, 3.0, CUT, TRIM, "power3.inOut"],
+        [3.95, 4.6, TRIM, 1700, "power3.in"],
+        [5.38, 5.93, -80, 232, "expo.out"],
+      ];
+      const cutAt = 1.62;
+      const trimAt = 3.2;
+      // each clip and the stretch of the ruler it covers at time t
+      const clips = [
+        ["a-1", () => [144, 620]],
+        ["a-2l", (t) => [636, t < cutAt + 0.1 ? CUT : 892]],
+        ["a-2r", (t) => [t < cutAt + 0.1 ? CUT : 908, 1180]],
+        ["a-3", () => [1196, 1456]],
+        ["b-1", () => [296, 820]],
+        ["b-2", () => [836, 1120]],
+        ["c-1", () => [144, 468]],
+        ["c-2", (t) => [700, t < trimAt + 0.2 ? 1456 : 1232]],
+        ["d-1", () => [144, 1010]],
+        ["d-2", () => [1026, 1456]],
+      ];
+      // a block is a top face, a side face, a rim, a shade it steps up to, and two shadows: all resize as one
+      const geo = (id, x, y, w, h, vars, at) => {
+        tl.to(`#${id}-top, #${id}-lit`, { attr: { x, y, width: w, height: h - 12 }, ...vars }, at);
+        tl.to(`#${id}-side`, { attr: { x, y: y + 12, width: w, height: h - 12 }, ...vars }, at);
+        tl.to(`#${id}-rim`, { attr: { x: x + 0.75, y: y + 0.75, width: w - 1.5, height: h - 13.5 }, ...vars }, at);
+        tl.to(`.${id}-sh`, { attr: { x, y, width: w, height: h }, ...vars }, at);
+      };
+
+      // where the playhead is at time t, from the same moves the tweens use
+      const eases = moves.map((m) => gsap.parseEase(m[4]));
+      const headAt = (t) => {
+        let x = moves[0][2];
+        moves.forEach(([go, land, from, to], i) => {
+          if (t >= go) x = from + (to - from) * eases[i](Math.min(1, (t - go) / (land - go)));
+        });
+        return x;
+      };
+
+      tl.set("#playhead", { x: 232 }, 0);
+      moves.forEach(([go, land, from, to, ease]) => {
+        tl.fromTo("#playhead", { x: from }, { x: to, duration: land - go, ease, immediateRender: false }, go);
+      });
+
+      // the clip under the playhead steps up a shade, and back when the playhead has left it
+      const UP = 0.34;
+      clips.forEach(([id, span]) => {
+        const under = (t) => {
+          const [a, b] = span(t);
+          const x = headAt(t);
+          return x >= a && x <= b;
+        };
+        let lit = under(0);
+        tl.set(`#${id}-lit`, { opacity: lit ? UP : 0 }, 0);
+        for (let i = 1; i <= 1190; i++) {
+          const t = i * 0.005;
+          const now = under(t);
+          if (now && !lit) tl.to(`#${id}-lit`, { opacity: UP, duration: 0.2, ease: "power2.out" }, t);
+          if (!now && lit) tl.to(`#${id}-lit`, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, t);
+          lit = now;
+        }
+      });
+
+      // until the cut the two halves are one object: one rim round both
+      tl.set("#a-2l-rim, #a-2r-rim", { opacity: 0 }, 0);
+      tl.set("#a-2-rim", { opacity: 1 }, 0);
+      tl.set("#a-2l-rim, #a-2r-rim", { opacity: 1 }, cutAt);
+      tl.set("#a-2-rim", { opacity: 0 }, cutAt);
+      // the cut: the playhead has stopped, then the two halves part around it
+      geo("a-2l", 636, 232, 256, 240, { duration: 0.4, ease: "power3.out" }, cutAt);
+      geo("a-2r", 908, 232, 272, 240, { duration: 0.4, ease: "power3.out" }, cutAt);
+      // the trim: the long clip's end is pulled back to the playhead
+      geo("c-2", 700, 624, 532, 120, { duration: 0.5, ease: "power3.inOut" }, trimAt);
+
+      // the playhead is out of the frame: the clips return, so the last frame equals the first
+      geo("a-2l", 636, 232, 272, 240, { duration: 0.5, ease: "power2.inOut" }, 4.7);
+      geo("a-2r", 892, 232, 288, 240, { duration: 0.5, ease: "power2.inOut" }, 4.7);
+      geo("c-2", 700, 624, 756, 120, { duration: 0.5, ease: "power2.inOut" }, 4.7);
+      tl.set("#a-2l-rim, #a-2r-rim", { opacity: 0 }, 5.2);
+      tl.set("#a-2-rim", { opacity: 1 }, 5.2);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+.storybook-static/
+.audit/
+node_modules/
+tools/scaffold/.port-logs/
+.preview/
+.gate/
+
+# built Astryx theme (npm run theme:build)
+theme/uid/uid.css
+theme/uid/uid.css.d.ts
+theme/uid/uid.d.ts
+theme/uid/uid.js
+theme/uid/uid.variants.d.ts

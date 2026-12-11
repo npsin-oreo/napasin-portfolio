@@ -1,0 +1,26 @@
+{
+  "$description": "What UID takes from the upstream UI UX Pro Max data, and what it leaves. Read by knowledge/import.mjs. The rules in DESIGN.md always win over a row in the data.",
+  "mode": "UID builds product interfaces in Operate mode: dashboards, tools, forms, admin, settings, chat. Styles that decorate rather than help the task are left out.",
+  "styles": {
+    "allow": [
+      "Minimalism & Swiss Style", "Swiss Modernism 2.0", "Flat Design", "Accessible & Ethical", "Inclusive Design", "Soft UI Evolution",
+      "Minimal & Direct", "Zero Interface", "Micro-interactions", "Trust & Authority", "AI-Native UI", "Bento Box Grid",
+      "Data-Dense Dashboard", "Executive Dashboard", "Real-Time Monitoring", "Drill-Down Analytics", "Comparative Analysis Dashboard",
+      "Predictive Analytics", "User Behavior Analytics", "Financial Dashboard", "Sales Intelligence Dashboard", "Heat Map & Heatmap Style"
+    ],
+    "fallback": "Minimalism & Swiss Style",
+    "reason": "Left out: glass, neumorphic, brutalist, skeuomorphic, 3D, aurora and other decorative styles (blur, gradients, heavy shadow, novelty type). They conflict with the shadcn base, the contrast rules and the no-slop rules, and they do not help someone finish a task."
+  },
+  "left_out": {
+    "colors.csv": "192 hand-picked hex palettes. UID's colour comes only from the Radix scales; palettes.csv replaces it with the nearest Radix hue for each product type.",
+    "typography.csv": "font pairings. UID's fonts are fixed (Noto Sans Thai and Geist Mono).",
+    "google-fonts.csv": "1,900 fonts. UID's fonts are fixed.",
+    "icons.csv": "Phosphor icons only. UID uses lucide-react and BrandIcon.",
+    "react-performance.csv": "framework performance rules, not design."
+  },
+  "motion": {
+    "tokens": { "fast": 100, "base": 200, "slow": 300 },
+    "dropped_columns": ["GSAP Snippet", "Framework Notes"],
+    "reason": "GSAP is not in the stack. Durations are mapped to --duration-fast, -base and -slow."
+  }
+}

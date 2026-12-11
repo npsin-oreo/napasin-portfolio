@@ -1,0 +1,25 @@
+{
+  "name": "napasin-portfolio",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "design-system"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @uid/napasin-portfolio",
+    "build": "npm run build -w @uid/napasin-portfolio",
+    "build:public": "npm run build:public -w @uid/napasin-portfolio",
+    "check:public": "npm run check:public -w @uid/napasin-portfolio",
+    "smoke": "node design-system/tools/review/smoke.mjs",
+    "shots": "node design-system/tools/review/shots.mjs",
+    "astryx:audit": "node design-system/tools/review/astryx-audit.mjs",
+    "spacing:scan": "node design-system/tools/review/spacing-scan.mjs",
+    "boxes:scan": "node design-system/tools/review/boxes.mjs",
+    "theme:build": "npm run theme:build -w @uid/design-system",
+    "ds:check": "npm run ds:check -w @uid/design-system",
+    "ds:slop": "npm run ds:slop -w @uid/design-system --",
+    "ds:gate:app": "npm run ds:gate:app -w @uid/design-system --",
+    "ds:qa-probe": "npm run ds:qa-probe -w @uid/design-system --"
+  }
+}

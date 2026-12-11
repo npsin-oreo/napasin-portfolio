@@ -1,44 +1,19 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# agent skills (local only)
-/.agents/
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
+node_modules
+dist/
+dist-public/
 *.tsbuildinfo
-next-env.d.ts
+.DS_Store
+.env*
+.worktrees/
+app/design-system/.gate/
+app/design-system/.audit/
+app/design-system/.preview/
+app/design-system/.storybook-static/
+# raw client and research files stay on this machine
+design/inputs/research/
+**/*.private.*
+
+# Review screenshots: only the latest set is kept on disk, never committed. Retake with npm run shots.
+design/review/*
+# The chosen key screens of /direction are the bar every critic judges against: they stay in the repo.
+!design/review/direction/

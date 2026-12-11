@@ -1,0 +1,32 @@
+[
+  {
+    "story": "forms-select--open",
+    "rule": "aria-hidden-focus",
+    "reason": "Radix hides the page behind an open listbox (aria-hidden on the root) and moves focus into it; the trigger behind it cannot be reached. Radix always does this for an open modal listbox."
+  },
+  {
+    "story": "overlays-dropdown-menu--open",
+    "rule": "aria-hidden-focus",
+    "reason": "Radix hides the page behind an open modal menu (aria-hidden on the root) and moves focus into the menu; the trigger behind it cannot be reached. Same exception as the select."
+  },
+  {
+    "story": "forms-calendar--single",
+    "rule": "label-content-name-mismatch",
+    "reason": "react-day-picker names each day with its full date (\"Sunday, November 1st, 2026\") while the cell shows only \"1\"; the full date is the better name, and the number is contained in it."
+  },
+  {
+    "story": "forms-calendar--single",
+    "rule": "row-height",
+    "reason": "Calendar cells and navigation buttons are 32px on a pointer (row-sm) and 44px on touch via --cell-size; they are cells of a grid, not rows of the ladder."
+  },
+  {
+    "story": "navigation-tabs--default",
+    "rule": "touch-target",
+    "reason": "Radix gives the tab panel tabindex=0 so keyboard users can scroll it; the panel is not a pointer target."
+  },
+  {
+    "story": "navigation-tabs--line",
+    "rule": "touch-target",
+    "reason": "Radix gives the tab panel tabindex=0 so keyboard users can scroll it; the panel is not a pointer target."
+  }
+]

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1600, height=1000" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* nrv-knowledge: what one branch learns reaches every branch through the shelf.
+         Rendered as objects on a dark table (the kit of clinic-from-zero): one light, from the upper left. */
+      :root {
+        --ground: #191917;
+        --ink: #edebe5;
+        --field: #2433e0;
+        --lime: #d4ff3a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+      }
+      #table,
+      #stage,
+      #grain {
+        position: absolute;
+        inset: 0;
+      }
+      /* the table: lit from the upper left, falling off to the lower right */
+      #table {
+        background:
+          radial-gradient(1500px 1100px at 22% 12%, rgba(237, 235, 229, 0.075), rgba(237, 235, 229, 0) 70%),
+          radial-gradient(1400px 900px at 100% 100%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 70%),
+          var(--ground);
+      }
+      #stage svg,
+      #grain svg {
+        display: block;
+        width: 1600px;
+        height: 1000px;
+      }
+      #grain {
+        mix-blend-mode: overlay;
+        opacity: 0.34;
+        pointer-events: none;
+      }
+      .side {
+        fill: #141f9c;
+      }
+      .top {
+        fill: url(#face);
+      }
+      .rim {
+        fill: none;
+        stroke: url(#rim);
+        stroke-width: 1.5;
+      }
+      .lit {
+        fill: #5a68ff;
+        opacity: 0;
+      }
+      .slot {
+        fill: #121210;
+        stroke: var(--ink);
+        stroke-width: 3;
+        stroke-opacity: 0.3;
+      }
+      .lime-side {
+        fill: #86a818;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1600"
+      data-height="1000"
+    >
+      <div id="table" class="clip" data-start="0" data-duration="6" data-track-index="0"></div>
+
+      <!-- A street of branches, each as big as it is, standing on one long shelf. What the first
+           branch learns drops into the shelf, travels along inside it to the far end, and comes up
+           in every branch on the way. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <defs>
+            <!-- one light for the whole picture: the gradient spans all blocks, not each one -->
+            <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="144" y1="120" x2="1456" y2="820">
+              <stop offset="0" stop-color="#3646ee" />
+              <stop offset="0.5" stop-color="#2635e0" />
+              <stop offset="1" stop-color="#1b29c4" />
+            </linearGradient>
+            <linearGradient id="rim" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0.25" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.34" />
+              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.05" />
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="ball" cx="0.36" cy="0.3" r="0.8">
+              <stop offset="0" stop-color="#f6ffc9" />
+              <stop offset="0.28" stop-color="#deff5c" />
+              <stop offset="0.7" stop-color="#d4ff3a" />
+              <stop offset="1" stop-color="#93b81a" />
+            </radialGradient>
+            <radialGradient id="spill">
+              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0.24" />
+              <stop offset="0.35" stop-color="#d4ff3a" stop-opacity="0.11" />
+              <stop offset="1" stop-color="#d4ff3a" stop-opacity="0" />
+            </radialGradient>
+            <filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+              <feGaussianBlur stdDeviation="20" />
+            </filter>
+            <filter id="tight" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+            <filter id="dotshade" x="-1" y="-1" width="3" height="3">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+          </defs>
+
+          <!-- shadows on the table: a wide soft one and a tight contact one -->
+          <g filter="url(#soft)" opacity="0.6" transform="translate(16 34)">
+            <rect class="branch-0-sh" x="144" y="384" width="232" height="300" rx="6" />
+            <rect class="branch-1-sh" x="392" y="184" width="440" height="500" rx="6" />
+            <rect class="branch-2-sh" x="848" y="464" width="168" height="220" rx="6" />
+            <rect class="branch-3-sh" x="1032" y="304" width="296" height="380" rx="6" />
+            <rect class="branch-4-sh" x="1344" y="404" width="112" height="280" rx="6" />
+            <rect class="shelf-sh" x="144" y="700" width="1312" height="120" rx="6" />
+          </g>
+          <g filter="url(#tight)" opacity="0.75" transform="translate(4 16)">
+            <rect class="branch-0-sh" x="144" y="384" width="232" height="300" rx="6" />
+            <rect class="branch-1-sh" x="392" y="184" width="440" height="500" rx="6" />
+            <rect class="branch-2-sh" x="848" y="464" width="168" height="220" rx="6" />
+            <rect class="branch-3-sh" x="1032" y="304" width="296" height="380" rx="6" />
+            <rect class="branch-4-sh" x="1344" y="404" width="112" height="280" rx="6" />
+            <rect class="shelf-sh" x="144" y="700" width="1312" height="120" rx="6" />
+          </g>
+
+          <!-- the branches: the first is where the note is learned, the last is the smallest. Then the shelf -->
+          <g id="branch-0">
+            <rect id="branch-0-side" class="side" x="144" y="396" width="232" height="288" rx="6" />
+            <rect id="branch-0-top" class="top" x="144" y="384" width="232" height="288" rx="6" />
+            <rect id="branch-0-lit" class="lit" x="144" y="384" width="232" height="288" rx="6" />
+            <rect id="branch-0-rim" class="rim" x="144.75" y="384.75" width="230.5" height="286.5" rx="5.25" />
+          </g>
+          <g id="branch-1">
+            <rect id="branch-1-side" class="side" x="392" y="196" width="440" height="488" rx="6" />
+            <rect id="branch-1-top" class="top" x="392" y="184" width="440" height="488" rx="6" />
+            <rect id="branch-1-lit" class="lit" x="392" y="184" width="440" height="488" rx="6" />
+            <rect id="branch-1-rim" class="rim" x="392.75" y="184.75" width="438.5" height="486.5" rx="5.25" />
+          </g>
+          <g id="branch-2">
+            <rect id="branch-2-side" class="side" x="848" y="476" width="168" height="208" rx="6" />
+            <rect id="branch-2-top" class="top" x="848" y="464" width="168" height="208" rx="6" />
+            <rect id="branch-2-lit" class="lit" x="848" y="464" width="168" height="208" rx="6" />
+            <rect id="branch-2-rim" class="rim" x="848.75" y="464.75" width="166.5" height="206.5" rx="5.25" />
+          </g>
+          <g id="branch-3">
+            <rect id="branch-3-side" class="side" x="1032" y="316" width="296" height="368" rx="6" />
+            <rect id="branch-3-top" class="top" x="1032" y="304" width="296" height="368" rx="6" />
+            <rect id="branch-3-lit" class="lit" x="1032" y="304" width="296" height="368" rx="6" />
+            <rect id="branch-3-rim" class="rim" x="1032.75" y="304.75" width="294.5" height="366.5" rx="5.25" />
+          </g>
+          <g id="branch-4">
+            <rect id="branch-4-side" class="side" x="1344" y="416" width="112" height="268" rx="6" />
+            <rect id="branch-4-top" class="top" x="1344" y="404" width="112" height="268" rx="6" />
+            <rect id="branch-4-lit" class="lit" x="1344" y="404" width="112" height="268" rx="6" />
+            <rect id="branch-4-rim" class="rim" x="1344.75" y="404.75" width="110.5" height="266.5" rx="5.25" />
+          </g>
+          <g id="shelf">
+            <rect id="shelf-side" class="side" x="144" y="712" width="1312" height="108" rx="6" />
+            <rect id="shelf-top" class="top" x="144" y="700" width="1312" height="108" rx="6" />
+            <rect id="shelf-lit" class="lit" x="144" y="700" width="1312" height="108" rx="6" />
+            <rect id="shelf-rim" class="rim" x="144.75" y="700.75" width="1310.5" height="106.5" rx="5.25" />
+          </g>
+
+          <!-- the copy each branch keeps: a glossy lime tile, its light on the block, its shadow away from the light -->
+          <g id="copy-1">
+            <g id="copy-1-body">
+              <circle id="copy-1-spill" cx="0" cy="5" r="130" fill="url(#spill)" />
+              <ellipse cx="8" cy="15" rx="30" ry="19" fill="#000" opacity="0.5" filter="url(#dotshade)" />
+              <rect class="lime-side" x="-28" y="-14" width="56" height="34" rx="6" />
+              <rect x="-28" y="-20" width="56" height="34" rx="6" fill="url(#ball)" />
+              <ellipse cx="-14" cy="-12" rx="8" ry="3" fill="#ffffff" opacity="0.38" transform="rotate(-18 -14 -12)" />
+            </g>
+          </g>
+          <g id="copy-2">
+            <g id="copy-2-body">
+              <circle id="copy-2-spill" cx="0" cy="5" r="130" fill="url(#spill)" />
+              <ellipse cx="8" cy="15" rx="30" ry="19" fill="#000" opacity="0.5" filter="url(#dotshade)" />
+              <rect class="lime-side" x="-28" y="-14" width="56" height="34" rx="6" />
+              <rect x="-28" y="-20" width="56" height="34" rx="6" fill="url(#ball)" />
+              <ellipse cx="-14" cy="-12" rx="8" ry="3" fill="#ffffff" opacity="0.38" transform="rotate(-18 -14 -12)" />
+            </g>
+          </g>
+          <g id="copy-3">
+            <g id="copy-3-body">
+              <circle id="copy-3-spill" cx="0" cy="5" r="130" fill="url(#spill)" />
+              <ellipse cx="8" cy="15" rx="30" ry="19" fill="#000" opacity="0.5" filter="url(#dotshade)" />
+              <rect class="lime-side" x="-28" y="-14" width="56" height="34" rx="6" />
+              <rect x="-28" y="-20" width="56" height="34" rx="6" fill="url(#ball)" />
+              <ellipse cx="-14" cy="-12" rx="8" ry="3" fill="#ffffff" opacity="0.38" transform="rotate(-18 -14 -12)" />
+            </g>
+          </g>
+
+          <!-- the note -->
+          <g id="carrier">
+            <g id="note">
+              <circle cx="0" cy="5" r="130" fill="url(#spill)" />
+              <ellipse cx="8" cy="15" rx="30" ry="19" fill="#000" opacity="0.5" filter="url(#dotshade)" />
+              <rect class="lime-side" x="-28" y="-14" width="56" height="34" rx="6" />
+              <rect x="-28" y="-20" width="56" height="34" rx="6" fill="url(#ball)" />
+              <ellipse cx="-14" cy="-12" rx="8" ry="3" fill="#ffffff" opacity="0.38" transform="rotate(-18 -14 -12)" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- film grain: one fixed-seed noise field, never animated -->
+      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <filter id="noise" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" />
+            <feColorMatrix
+              type="matrix"
+              values="0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0 0 0 0 1"
+            />
+          </filter>
+          <rect width="1600" height="1000" filter="url(#noise)" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const HOME = [260, 460];
+      const SHELF = 760;
+      const END = [1400, 480];
+      const goAt = 1.1;
+      const goFor = 1.7;
+      const UP = 0.34;
+      // the branches the note passes: [number, x of its middle, where its copy rests]
+      const passed = [
+        [1, 612, 260],
+        [2, 932, 540],
+        [3, 1180, 380],
+      ];
+      // when the note in the shelf is under x: its ease, turned round
+      const goEase = gsap.parseEase("power1.inOut");
+      const under = (x) => {
+        const part = (x - HOME[0]) / (END[0] - HOME[0]);
+        let lo = 0;
+        let hi = 1;
+        for (let i = 0; i < 30; i++) {
+          const mid = (lo + hi) / 2;
+          if (goEase(mid) < part) lo = mid;
+          else hi = mid;
+        }
+        return goAt + goFor * hi;
+      };
+
+      tl.set("#carrier", { x: HOME[0], y: HOME[1] }, 0);
+      tl.set("#note", { scale: 1, svgOrigin: "0 0" }, 0);
+      tl.set("#branch-0-lit", { opacity: UP }, 0);
+      passed.forEach(([n, x]) => {
+        tl.set(`#copy-${n}`, { x, y: SHELF, opacity: 0 }, 0);
+        tl.set(`#copy-${n}-body`, { scale: 1, svgOrigin: "0 0" }, 0);
+        tl.set(`#copy-${n}-spill`, { opacity: 0 }, 0);
+      });
+
+      // what the first branch learned drops into the shelf
+      tl.to("#carrier", { y: SHELF, duration: 0.6, ease: "power3.inOut" }, 0.3);
+      tl.to("#branch-0-lit", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 0.65);
+      tl.to("#shelf-lit", { opacity: UP, duration: 0.25, ease: "power2.out" }, 0.75);
+      // and travels along inside it, to the far end
+      tl.to("#carrier", { x: END[0], duration: goFor, ease: "power1.inOut" }, goAt);
+
+      // under each branch a copy comes up, and the branch steps up when it has it
+      passed.forEach(([n, x, rest]) => {
+        const at = under(x);
+        tl.set(`#copy-${n}`, { opacity: 1 }, at);
+        tl.to(`#copy-${n}`, { y: rest, duration: 0.6, ease: "power3.out" }, at);
+        // its own light comes on as it parts from the note, so the two never add up
+        tl.to(`#copy-${n}-spill`, { opacity: 1, duration: 0.4, ease: "power2.out" }, at);
+        tl.to(`#branch-${n}-lit`, { opacity: UP, duration: 0.25, ease: "power2.out" }, at + 0.25);
+      });
+      // at the end of the shelf the note itself comes up, into the last branch
+      tl.to("#carrier", { y: END[1], duration: 0.55, ease: "power3.inOut" }, goAt + goFor + 0.1);
+      tl.to("#shelf-lit", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, goAt + goFor + 0.4);
+      tl.to("#branch-4-lit", { opacity: UP, duration: 0.25, ease: "power2.out" }, goAt + goFor + 0.45);
+
+      // every branch has it. All come to rest in one move
+      passed.forEach(([n]) => {
+        tl.to(`#copy-${n}-body`, { scale: 0, duration: 0.3, ease: "power2.in" }, 4.5);
+        tl.to(`#branch-${n}-lit`, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 4.65);
+      });
+      tl.to("#note", { scale: 0, duration: 0.3, ease: "power2.in" }, 4.5);
+      tl.to("#branch-4-lit", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 4.65);
+      // the next thing is learned in the first branch: the last frame equals the first
+      tl.set("#carrier", { x: HOME[0], y: HOME[1] }, 5.2);
+      tl.to("#note", { scale: 1, duration: 0.5, ease: "expo.out" }, 5.3);
+      tl.to("#branch-0-lit", { opacity: UP, duration: 0.25, ease: "power2.out" }, 5.4);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
