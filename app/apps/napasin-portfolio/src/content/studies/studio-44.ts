@@ -1,11 +1,13 @@
 // Body of the case study "studio-44". Same shape as `clinic` in ../site.ts (first-screen lines, then sections of blocks).
 // Written by uwd; uid wires it into the page. A fact is used only if it is Settled in design/board.md.
+import { copy } from '../copy'
 import type { CaseBody } from '../site'
+import { still } from '../vibe'
 
 export const studio44: CaseBody = {
   slug: 'studio-44',
   scope: 'The four-step flow, the review screen, the rules for what the AI may change, and the Thai interface.',
-  role: 'Designer and product owner',
+  role: copy['C02.role.studio-44'],
   workedWith: ['AI agents (Atelier)'],
   skills: ['AI product UX', 'Human-in-the-loop', 'Claude Code'],
   what: 'Studio 44 is a personal desktop app for a creator who cuts short vertical clips by hand. The AI makes a first draft of the cut, and the creator checks it.',
@@ -14,8 +16,9 @@ export const studio44: CaseBody = {
     {
       id: 'built', label: 'What was built', heading: 'An editing room for one',
       blocks: [
-        { kind: 'figure', image: { src: '', ratio: 16 / 9, slot: 'recording', alt: 'Recording of Studio 44: a clip from upload to the review of kept and dropped sentences, to the render step.', caption: 'A clip, from raw file to rendered video. Mock data; no real person appears.' } },
+        { kind: 'figure', image: { src: '', ratio: 1440 / 900, slot: 'recording', alt: 'Recording of Studio 44: a clip the AI has drafted, the review of kept and dropped sentences, one suggested cut accepted, then the render.', caption: 'A clip, from raw file to rendered video. Mock data; no real person appears.' } },
         { kind: 'p', text: 'The app is a desktop tool that sits next to the editing app the creator already uses. Each clip runs through four steps: upload, the AI’s draft, review sentence by sentence, render.' },
+        { kind: 'pair', images: [still('studio-44', 1), still('studio-44', 4)] },
         { kind: 'p', text: 'I built it as an experiment in working with an AI partner on a tool for one person: a real need, a single user and no one to hand it off to.' },
       ],
     },
@@ -53,7 +56,7 @@ export const studio44: CaseBody = {
       id: 'review', label: 'The review', heading: 'Every cut shows why',
       blocks: [
         { kind: 'p', text: 'In step three each sentence is marked kept or dropped, with the AI’s reason. The sentences it is unsure of come first. One action overrules a choice, and the draft’s length changes against the target at once.' },
-        { kind: 'figure', image: { src: '', ratio: 16 / 9, slot: 'review screen', alt: 'The review screen: sentences marked kept or dropped with reasons, a preview and a timeline below.', caption: 'The review: what the AI kept and dropped, and why.' }, size: 'small' },
+        { kind: 'pair', images: [still('studio-44', 2, { slot: 'review screen' }), still('studio-44', 3)] },
       ],
     },
     {

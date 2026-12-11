@@ -73,7 +73,7 @@ function DraftPage({ r }: { r: Row }) {
               <TagBadges tags={r.study.tags} />
             </HStack>
             <VStack gap={3}>
-              <Heading level={1} type="display-1" textWrap="balance">{r.study.title}</Heading>
+              <Heading level={1} type="display-1" textWrap="balance" color="accent">{r.study.title}</Heading>
               <Text type="note" color="secondary">{t('C02.case.author')}</Text>
             </VStack>
           </VStack>

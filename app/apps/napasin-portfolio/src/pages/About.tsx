@@ -12,6 +12,7 @@ import { t4, type Copy04Key } from '~/content/copy-c04'
 import { ts } from '~/content/copyServices'
 import { career, person, projectPage, publicStudies } from '~/content/site'
 import { caseHref, useIsPhone, usePageDescription } from './shared'
+import { goToSection } from './nav'
 import { HowIWork } from './HowIWork'
 import { FieldPage, Page, Shell } from './Shell'
 import './about.css'
@@ -76,12 +77,6 @@ function usePrintTitle() {
   }, [])
 }
 
-const scrollToResume = () => {
-  const el = document.getElementById(RESUME_ID)
-  if (!el) return
-  el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
-}
-
 /** "Save as PDF": opens the print dialog; its hint shows on hover and focus. Where print is not available, the line says so instead. */
 function SaveAsPdf({ printable }: { printable: boolean }) {
   return (
@@ -92,7 +87,14 @@ function SaveAsPdf({ printable }: { printable: boolean }) {
         icon={<Icon icon={DownloadIcon} />}
         tooltip={printable ? t4('C04.resume.save.hint') : undefined}
         isDisabled={!printable}
-        onClick={() => printable && window.print()}
+        onClick={() => {
+          if (!printable) return
+          // The saved file is named by the title at the moment the dialog opens (some browsers read it before beforeprint).
+          const before = document.title
+          document.title = t4('C04.print.doc.title')
+          window.print()
+          window.setTimeout(() => { document.title = before }, 0)
+        }}
       />
       {!printable && <Text type="supporting" color="secondary" role="status">{t4('C04.resume.save.unavailable')}</Text>}
     </VStack>
@@ -111,15 +113,10 @@ export function About({ toResume, printOff }: { toResume: boolean; printOff: boo
   const printable = canPrint(printOff)
   usePageDescription(t4('C04.about.page.description'))
   usePrintTitle()
-  useEffect(() => {
-    if (!toResume) return
-    // After the route's own scroll to the top (App's effect runs after this one).
-    const id = window.setTimeout(scrollToResume, 80)
-    return () => window.clearTimeout(id)
-  }, [toResume])
+  // #/resume and ?section=resume land on the résumé: nav.ts scrolls to the section (f-09), the tab and the nav say résumé.
 
   return (
-    <Shell screen={toResume ? 'resume' : 'about'} title={t4('C04.about.page.title')}>
+    <Shell screen={toResume ? 'resume' : 'about'} title={t4(toResume ? 'C04.resume.page.title' : 'C04.about.page.title')}>
       {/* The about part is left out of print (a wrapper outside the Layout, nothing between a Layout and its parts). */}
       <div className="np-noprint">
       <Page gap={10}>
@@ -133,9 +130,19 @@ export function About({ toResume, printOff }: { toResume: boolean; printOff: boo
             <VStack maxWidth={640}>
               <Text type="large" color="secondary">{t4('C04.about.intro')}</Text>
             </VStack>
+            {/* B1: Save as PDF lives on the résumé's head only; the hero keeps the jump. */}
             <HStack gap={5} vAlign="center" wrap="wrap">
-              <SaveAsPdf printable={printable} />
-              <Link href={`#/about?section=${RESUME_ID}`} hasUnderline color="accent" onClick={() => window.setTimeout(scrollToResume, 30)}>
+              <Link
+                href={`#/about?section=${RESUME_ID}`}
+                hasUnderline
+                color="accent"
+                className="np-hit"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                  e.preventDefault()
+                  goToSection(RESUME_ID)
+                }}
+              >
                 {t4('C04.about.jump')}
               </Link>
             </HStack>
@@ -169,7 +176,7 @@ export function About({ toResume, printOff }: { toResume: boolean; printOff: boo
 
       {/* How I work: the shared block (C05.how.*, R7) on the cobalt field, beside its label like every section */}
       <FieldPage label={ts('C05.how.title')}>
-        <HowIWork layout="aside" id="np-how-about" />
+        <HowIWork layout="aside" id="np-how-about" onField />
       </FieldPage>
       </div>
 
@@ -233,7 +240,7 @@ function Resume({ printable }: { printable: boolean }) {
                 {projectLinks.map((p) => (
                   <li key={p.name}>
                     <VStack gap={1}>
-                      <Link href={p.href} hasUnderline color="accent" label={t4('C04.resume.project.link.aria', { project: p.name })}>{p.name}</Link>
+                      <Link href={p.href} hasUnderline color="primary" className="np-hit" label={t4('C04.resume.project.link.aria', { project: p.name })}>{p.name}</Link>
                       <Text color="secondary">{t4(p.text)}</Text>
                     </VStack>
                   </li>

@@ -10,10 +10,11 @@ import { Text } from '@astryxdesign/core/Text'
 import { t } from '~/content/copy'
 import { career, filterTags, person, publicStudies, type Study } from '~/content/site'
 import { caseHref, Cover, parseHash, TAG_COLOUR, TagBadges, tagLabels, useHash, useIsPhone } from './shared'
+import { useColorMode } from './play'
 import { Page, Shell } from './Shell'
 import { ownRatio, WorkTile } from './parts'
 
-const portrait = `${import.meta.env.BASE_URL}images/me/napasin-portrait.jpg`
+const portrait = `${import.meta.env.BASE_URL}images/me/napasin-portrait-240.jpg`
 const nn = (n: number) => String(n).padStart(2, '0')
 /** A tile's accessible name (C01.home.tile.aria, C01.work.tile.aria): the title, then its three tags. */
 export const tileLabel = (s: Study, key: 'C01.home.tile.aria' | 'C01.work.tile.aria' = 'C01.home.tile.aria') => t(key, { title: s.title, tags: tagLabels(s).join(', ') })
@@ -52,40 +53,46 @@ export function Home() {
             <Heading level={1} type="display-1" textWrap="balance">{t('C01.home.intro')}</Heading>
           </VStack>
           <VStack gap={4} className="np-hero-side">
-            <HStack gap={4} vAlign="end">
-              <VStack width={88}>
-                <AspectRatio ratio={4 / 5} fit="cover" className="np-frame">
-                  <img src={portrait} alt={t('C01.home.portrait.alt')} decoding="async" />
-                </AspectRatio>
-              </VStack>
-              <VStack gap={1}>
-                <HStack gap={2} vAlign="center">
-                  <StatusDot variant="accent" label={person.status} />
-                  <Text type="note">{person.status}</Text>
-                </HStack>
-                <Text type="note" color="secondary">{t('C01.home.now', { role: now.role ?? '', org: now.org, years: now.years })}</Text>
-              </VStack>
-            </HStack>
+            {/* H4: the portrait at 96px on its own line, so it reads as a face; status, now and level under it. */}
+            <VStack width={96}>
+              <AspectRatio ratio={4 / 5} fit="cover" className="np-frame">
+                <img src={portrait} alt={t('C01.home.portrait.alt')} decoding="async" />
+              </AspectRatio>
+            </VStack>
+            <VStack gap={1}>
+              <HStack gap={2} vAlign="center">
+                <StatusDot variant="accent" label={person.status} />
+                <Text type="note">{person.status}</Text>
+              </HStack>
+              <Text type="note" color="secondary">{t('C01.home.now', { role: now.role ?? '', org: now.org, years: now.years })}</Text>
+              {/* H2 (UX): level and span in the first screen. */}
+              <Text type="note" color="secondary">{t('C01.home.level')}</Text>
+            </VStack>
             <Text color="secondary">{t('C01.home.sentence')}</Text>
             <HStack gap={5} wrap="wrap">
-              <Link href="#/about" hasUnderline color="primary">{t('C01.home.link.about')}</Link>
-              <Link href="#/services" hasUnderline color="primary">{t('C01.home.link.services')}</Link>
+              <Link href="#/about" hasUnderline color="primary" className="np-hit">{t('C01.home.link.about')}</Link>
+              <Link href="#/services" hasUnderline color="primary" className="np-hit">{t('C01.home.link.services')}</Link>
             </HStack>
           </VStack>
         </div>
 
         {works.length > 0 && (
           <VStack gap={4} as="section" aria-labelledby="np-works">
-            <Text as="h2" id="np-works" type="note" color="secondary">{t('C01.home.works.label', { nn: nn(works.length) })}</Text>
-            <Carousel label={t('C01.home.works.aria')} gap={4} hasEdgeFade={false} className="np-strip">
+            <VStack gap={1}>
+              <Text as="h2" id="np-works" type="note" color="secondary">{t('C01.home.works.label', { nn: nn(works.length) })}</Text>
+              {/* H3 (UX): the one number on home, above the strip. */}
+              <Text type="large">{t('C01.home.result')}</Text>
+            </VStack>
+            {/* H3 (UI): no arrows at 390, where "(scroll)" says it and the arrow sat on the first cover. */}
+            <Carousel label={t('C01.home.works.aria')} gap={4} hasEdgeFade={false} hasButtons={!isPhone} className="np-strip">
               {works.map((s) => (
                 <VStack key={s.slug} vAlign="start" className="np-strip-item">
-                  <WorkTile s={s} ratio={ownRatio(s)} reveal={false} label={tileLabel(s)} />
+                  <WorkTile s={s} ratio={ownRatio(s)} reveal={false} label={tileLabel(s)} result={s.slug === 'presscribe-clinical-notes' ? t('C01.home.tile.result') : undefined} />
                 </VStack>
               ))}
             </Carousel>
             <HStack hAlign="between">
-              <Link href="#/work" type="supporting" color="secondary" hasUnderline>{t('C01.home.works.all')}</Link>
+              <Link href="#/work" hasUnderline color="primary" className="np-hit">{t('C01.home.works.all')}</Link>
               {isPhone && works.length > 1 && <Text type="note" color="secondary">{t('C01.home.works.scroll')}</Text>}
             </HStack>
           </VStack>
@@ -99,14 +106,14 @@ export function Home() {
           <div className="np-grid np-trio np-reveal" role="navigation" aria-label={t('C01.home.tags.aria')}>
             <Text type="note" color="secondary">{t('C01.home.tags.label')}</Text>
             {/* The same Badges as the tiles' tags; a Badge is read-only, so each sits inside its own Link (Badge's guidance). */}
-            <HStack gap={2} wrap="wrap" vAlign="center">
+            {/* 12px between tag links (T1), so their 44px touch targets do not overlap. */}
+            <HStack gap={3} wrap="wrap" vAlign="center">
               {tags.map((tag) => (
-                <Link key={tag.id} href={`#/work?tag=${tag.id}`} type="inherit" color="inherit" label={tag.label}>
+                <Link key={tag.id} href={`#/work?tag=${tag.id}`} type="inherit" color="inherit" label={tag.label} className="np-hit">
                   <Badge variant={TAG_COLOUR[tag.kind]} label={tag.label} />
                 </Link>
               ))}
             </HStack>
-            <Link href="#/work" hasUnderline color="primary">{t('C01.home.tags.all')}</Link>
           </div>
         </Page>
       )}
@@ -126,6 +133,8 @@ const subtitle = (s: Study) => {
  */
 function Experiments({ items }: { items: Study[] }) {
   const [active, setActive] = useState(0)
+  // S8: in the light scheme the lime turns olive, muddy at display size; the word in hand is ink, underlined, and olive stays for links.
+  const [mode] = useColorMode()
   const cur = items[active]
   const pick = (el: EventTarget) => {
     const a = (el as Element).closest('a')
@@ -140,17 +149,21 @@ function Experiments({ items }: { items: Study[] }) {
         <div className="np-grid np-trio">
           <Text as="h2" id="np-exp" type="note" color="secondary">{t('C01.home.exp.label', { nn: nn(items.length) })}</Text>
           <Text type="large">{t('C01.home.exp.line')}</Text>
-          <Link href="#/work?tag=vibe-coding" hasUnderline color="primary">{t('C01.home.exp.all')}</Link>
+          <Link href="#/work?tag=vibe-coding" hasUnderline color="primary" className="np-hit">{t('C01.home.exp.all')}</Link>
         </div>
         <div className="np-grid np-exp">
           <VStack gap={3} className="np-preview" aria-hidden>
             <Cover image={cur.cover} ratio={ownRatio(cur)} />
-            <TagBadges tags={cur.tags} />
+            {/* H2: the tile's title above its Badges, as in the chosen key screen. */}
+            <VStack gap={2}>
+              <Heading level={3}>{cur.slug === 'atelier' ? t('C01.home.exp.lead.title') : cur.title}</Heading>
+              <TagBadges tags={cur.tags} />
+            </VStack>
           </VStack>
           <nav className="np-words" aria-label={t('C01.home.exp.aria')} onPointerOver={(e) => pick(e.target)} onFocus={(e) => pick(e.target)}>
             {items.map((s, i) => (
               <VStack key={s.slug} gap={0} paddingBlockEnd={2}>
-                <Link href={caseHref(s)} type="display-1" color={i === active ? 'accent' : 'secondary'} label={t('C01.home.exp.word.aria', { project: s.project, title: s.title })}>
+                <Link href={caseHref(s)} type="display-1" color={i === active ? (mode === 'light' ? 'primary' : 'accent') : 'secondary'} hasUnderline={mode === 'light' && i === active} label={t('C01.home.exp.word.aria', { project: s.project, title: s.title })}>
                   {s.project.toLowerCase()}
                 </Link>
                 <Text type="note" color="secondary">{subtitle(s)}</Text>

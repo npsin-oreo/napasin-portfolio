@@ -47,7 +47,7 @@ Fails: an unknown tag gives the no-results state with a way to all work; a cover
 - R6 The first screen at 1440 shows the display line and the four works whole; at 390 the display line and the top of the first work. The portrait, status, job, sentence and links may not push the works below that line.
 - R7 The current job reads title, employer and years: "UXUI Designer" (F-30, settled by the owner 2026-12-10) and F-15. The full career line is on About (C-04).
 - R8 The filter offers discipline and domain tags only (C-00 R3); focus tags are labels.
-- R9 Covers follow C-00 R12: on home's first screen the strip loads stills only, and the GIFs start once the text is in place.
+- R9 Covers follow C-00 R12: on home's first screen the strip loads stills only, and the videos start once the text is in place, and only the covers in view play.
 
 ## Copy
 
@@ -62,7 +62,10 @@ Reused from C-00, not repeated: `C00.shell.status` (status line next to the dot)
 | C01.home.label | (product & service designer, bangkok) | small label above the display line |
 | C01.home.intro | I’m Napasin, a product and service designer. | display line, h1 (owner's Figma) |
 | C01.home.portrait.alt | Portrait of Napasin | portrait image alt |
-| C01.home.now | (now) {role}, {org}, {years} | under the status; role "UXUI Designer" (F-30), org "Looloo Technology", years "2022 to present" (F-15) [draft] |
+| C01.home.now | (now) {role}, {org}, {years} | under the status; role "UXUI Designer" (F-30), org "Looloo Technology", years "2022 to present" (F-15) |
+| C01.home.level | In design since 2019, from packaging and brand to product and service. | f-10, new: one line under C01.home.now, so a reader sees level and span in the first screen. Years of design are not stated (F-14 unsettled); 2019 is F-17 (first job). No "senior". Confirmed by the owner, 2026-12-11 |
+| C01.home.result | PresScribe: 30,000+ cases documented in 40+ hospitals. | f-10, new: one line under the works label, above the strip (F-24, settled). The only number on home |
+| C01.home.tile.result | 30,000+ cases in 40+ hospitals | f-10, new: one line under the title of the PresScribe tile only (F-24); no other tile carries a result line; hidden from the tile's accessible name |
 | C01.home.sentence | I design healthcare products and the services around them, and build prototypes with Atelier, my team of AI agents. | one sentence under the portrait (confirmed by the owner, 2026-12-10) |
 | C01.home.link.about | about and résumé | text link to `#/about` |
 | C01.home.link.services | services | text link to `#/services` |
@@ -74,11 +77,12 @@ Reused from C-00, not repeated: `C00.shell.status` (status line next to the dot)
 | C01.home.exp.label | (experiments) {nn} | experiments band heading, h2 |
 | C01.home.exp.aria | Experiments | the band and the word list accessible name |
 | C01.home.exp.line | Design experiments born from questions I couldn’t leave unanswered. | one line in the band (owner's Figma) |
-| C01.home.exp.all | all experiments | link to `#/work?tag=vibe-coding` |
+| C01.home.exp.all | all experiments | link to `#/work?tag=vibe-coding`; same size as "all work" |
+| C01.home.exp.lead.title | Designing How Design Works | f-10, new: title above the Badges of the lead experiments tile (the title of the Atelier case study) |
 | C01.home.exp.word.aria | {project}: {title} | accessible name of a big word |
 | C01.home.tags.label | (browse by tag) | tags line label |
 | C01.home.tags.aria | Browse by tag | tags line navigation name |
-| C01.home.tags.all | all work | link at the end of the tags line |
+| C01.home.tags.all | (removed) | f-10: removed; "all work" appears once on home, under the strip (C01.home.works.all) |
 
 **Work index**
 
@@ -87,14 +91,16 @@ Reused from C-00, not repeated: `C00.shell.status` (status line next to the dot)
 | C01.work.label | (index) | label, left of the line |
 | C01.work.count | ({nn}) | count when All is set |
 | C01.work.count.filtered | ({nn} of {total}) | count when a tag is set (two digits each) |
-| C01.work.title | work | h1 when All is set; with a tag the h1 is that tag in lower case |
-| C01.work.line | Every case study, in the order I would show them. | one line under the label |
-| C01.work.line.vibe | Things I built with AI agents, each one you can watch or open. | one line when Vibe coding is set |
-| C01.work.page.title | Work | browser title part, All set; with a tag the tag's label |
+| C01.work.title | work | h1 when All is set; with a tag the h1 is that tag in lower case, except Vibe coding (next row) |
+| C01.work.title.vibe | experiments | f-10, new: h1 when Vibe coding is set, the same name as the nav; "vibe coding" stays the name of the selected tab |
+| C01.work.line | Every case study, in the order I would show them. | one line under the title |
+| C01.work.line.vibe | Built with AI agents. Each one you can watch. | f-10, shortened (one line at 1440): one line when Vibe coding is set |
+| C01.work.page.title | Work | browser title part, All set; with a tag the tag's label; Vibe coding: "Experiments" |
+| C01.work.list.heading | Case studies | f-09: hidden heading of the gallery (h2 between the page's h1 and the tiles' h3) |
 | C01.work.page.description | Case studies in healthcare, enterprise and AI, and experiments built with AI agents. | meta description |
 | C01.work.filter.aria | Filter by tag | tab row accessible name, 1440 |
 | C01.work.filter.all | All | first tab, 1440 |
-| C01.work.select.label | Show | Selector label, 390 |
+| C01.work.select.label | show | f-10, lower case (the site's note style): Selector label, 390 |
 | C01.work.select.all | All work ({n}) | Selector first option |
 | C01.work.select.discipline | Discipline | Selector group title |
 | C01.work.select.domain | Domain | Selector group title |
@@ -120,6 +126,7 @@ Few (home): no new text; a section with none is left out with its label.
 [
   { "goto": "#/" },
   { "see": "Napasin" },
+  { "see": "PresScribe: 30,000+ cases documented in 40+ hospitals." },
   { "see": "Designing a Clinic from Zero" },
   { "goto": "#/work" },
   { "click": "Vibe coding" },
@@ -128,7 +135,15 @@ Few (home): no new text; a section with none is left out with its label.
   { "see": "Show all work" },
   { "click": "Show all work" },
   { "click": "Designing a Clinic from Zero" },
-  { "see": "My part" }
+  { "see": "My part" },
+  { "goto": "#/work" },
+  { "scroll": 600 },
+  { "click": "Designing How Design Works" },
+  { "see": "My part" },
+  { "scrollY": 0 },
+  { "back": true },
+  { "at": "#/work" },
+  { "scrollY": 600 }
 ]
 ```
 
@@ -142,7 +157,7 @@ Few (home): no new text; a section with none is left out with its label.
 - Tiles do not link their tags (a link inside a clickable tile is a trap for keyboard and screen reader); tags link to the filtered index from home's tags line and the case study's first screen (C-02).
 - Home keeps the works as a one-height strip in Astryx Carousel, not the masonry: four landscape covers of near one ratio gain nothing from masonry, and the strip keeps the first screen short. At 1440 all four fit and nothing scrolls.
 - The work index is Astryx's Mixed Gallery (owner 2026-12-10): three columns at a 12px gutter, one column when the gallery is 720px or narrower, the first tile spanning two columns, tiles at their picture's own ratio, 32px from a caption to the next tile. When a GIF cover arrives with a different ratio, the gallery re-packs by itself.
-- An experiment with no cover yet keeps a slot of the shape its picture is expected to have (Atelier tall 2:3 for a run's recording, the others 4:3, 16:10, 16:9), as the shared Image slot / to come.
+- An experiment with no cover yet shows the shared Image slot / to come band (f-10); today every experiment has its cover.
 - On home the word in hand (pointer or focus; the first at rest) is lime, the rest secondary ink; the picture slot beside shows that experiment's cover. At 390 the words stand alone.
 - Home's experiments band sits on the dark ground (owner 2026-12-10); the contact band keeps the cobalt field. Measured at 1440: cobalt about 25 % of home's pixels (contact band 23 % by area, the rest the covers' shapes).
 - The experiments band is set apart by space and its label only, not by a raised band: the covers carry the raised grey as their own ground, so on a raised band the preview's frame disappears.
@@ -155,6 +170,8 @@ Few (home): no new text; a section with none is left out with its label.
 - Copy: the work tile carries no blurb or reading time; its only text is title and three tag Badges (R5). Counts are two-digit in labels, plain in the Selector.
 - Copy: "(scroll)" and the tags line separators are not rows of their own beyond C01.home.works.scroll; the "|" between tags is decoration, hidden from reading.
 - f-01: the masonry gives the lead two columns only with three or more than four tiles; two or four tiles sit in two columns, 2 + 2; home's tag line is the tiles' Badges, each inside a Link; an experiment's line drops the project name its word already says.
+- f-10 (uid): home shows the level (C01.home.level) beside the portrait and the result line (C01.home.result) as the works heading, so both are on the first screen at 1440 and within two screens at 390; the PresScribe tile carries its result under the title (C01.home.tile.result).
+- f-10 (uid): the work index is a plain grid in reading order (six tracks, a lead tile three wide), not masonry: varied without a three-up wall, and nothing moves after the first paint. Its experiments filter is titled "experiments".
 
 ## Review notes
 

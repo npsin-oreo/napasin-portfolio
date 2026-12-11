@@ -56,3 +56,14 @@ Only what the owner decided. One line each: `YYYY-MM-DD · <decision> · <cases 
 2026-12-10 · Experiments go public with "recording to come" until their recordings exist.
 2026-12-10 · Confirmed as written: "the platform is an employer's product", "it was made for a restaurant chain", "Dummy data only".
 2026-12-10 · Delivery 1: tag `delivery-1` and push to npsin-oreo/napasin-portfolio after the reports.
+2026-12-10 · The blue field is too glaring as a large background: it gets a deeper, calmer blue.
+2026-12-10 · The field goes back to the original blue `#2433E0` (the deeper blue is not wanted). Lime is used more: display text on the blue field is lime.
+2026-12-10 · The site has its own cursor, in the form of the Figma cursor component (Porfolio 2026, node 44:387): a white dot by default; on hover it turns lime and carries a text label.
+2026-12-10 · The cursor over a link or button is a lime ring (hollow, the words stay readable), not a filled circle; the change between the default and the hover states is animated.
+2026-12-10 · The head of a case study is shorter: less blue on the first screen, the credits move down onto the dark ground.
+2026-12-10 · Covers: not flat vector. Same compositions and motion, rendered with depth and surface (option 2 of the three shown); the site plays them as video.
+2026-12-11 · Fix everything the UI and UX audits of 2026-12-10 found (`design/review/audit-ui.md`, `audit-ux.md`).
+2026-12-11 · The NRV Knowledge recording keeps its maroon accent; no re-record.
+2026-12-11 · The About headline as rewritten stays. "In design since 2019" is right.
+2026-12-11 · The KindMore clinic project is from late 2024.
+2026-12-11 · Push the current state to branch `redesign` (same terms: not `main`, no `design/inputs/`).

@@ -1,21 +1,24 @@
 // Body of the case study "atelier". Same shape as `clinic` in ../site.ts (first-screen lines, then sections of blocks).
 // Written by uwd; uid wires it into the page. A fact is used only if it is Settled in design/board.md.
+import { copy } from '../copy'
 import type { CaseBody } from '../site'
+import { atelierStill, copyC03 } from '../vibe'
 
 export const atelier: CaseBody = {
   slug: 'atelier',
   scope: 'The roles, rules and checks of an AI design team, and the run that takes a brief to a clickable prototype.',
-  role: 'Designer and lead of the team',
+  role: copy['C02.role.atelier'],
   workedWith: ['A team of AI agents'],
   skills: ['Design Operations', 'Human-in-the-loop', 'Claude Code'],
   what: 'Atelier is a small team of AI agents I set up to take a brief to a designed, clickable prototype quickly. I write its roles, its rules and its checks, and I decide at every stop.',
-  resultLong: 'A brief becomes a prototype people can click, with every case checked before and after it is built. The recording follows one run from brief to review.',
+  resultLong: copy['C02.atelier.result.long'],
   sections: [
     {
       id: 'built', label: 'What was built', heading: 'A design team that runs on files and checks',
       blocks: [
-        { kind: 'figure', image: { src: '', ratio: 16 / 9, slot: 'recording', alt: 'Recording of one Atelier run: a brief, the plan, the build of a case and its review.', caption: 'One run, from brief to review.' } },
+        // f-10: the recording follows the first paragraph, so the page opens on words, then the run.
         { kind: 'p', text: 'Atelier is a way of working, not an app. Each agent is an AI assistant with one job, set down in a short file: what it reads, what it writes and what it must not touch. Together they take a brief to a prototype you can click.' },
+        { kind: 'figure', image: { src: '', ratio: 1440 / 900, slot: 'recording', alt: copyC03['C03.rec.atelier.alt'], caption: copyC03['C03.rec.atelier.caption'] } },
         { kind: 'points', items: [
           { title: 'Lead designer', text: 'Turns the brief into cases, flows, states and a sized board.' },
           { title: 'Synthetic users', text: 'Walk the cases as invented personas to find steps that are missing.' },
@@ -54,12 +57,14 @@ export const atelier: CaseBody = {
       id: 'run', label: 'The run', heading: 'One run, four stops',
       blocks: [
         { kind: 'p', text: 'One file holds one case: its flow, screens, states, copy, test steps and review notes. Nobody works from a hand-off document; everyone reads and writes the case.' },
+        { kind: 'pair', images: [atelierStill('board', 3200 / 2332), atelierStill('case', 3200 / 2474)] },
         { kind: 'stations', items: [
           { title: 'Plan', text: 'The lead writes the brief, cases and board. Synthetic users and the flow checker review it. I stop and decide the scope.' },
           { title: 'Direction', text: 'The builder shows the key screens in two looks. I choose.' },
           { title: 'Build', text: 'Each case gets its own branch: words, screens, tests, screenshots, critic. At most two fix rounds, then it merges.' },
           { title: 'Fix', text: 'My comments become a batch of fixes, with the same checks.' },
         ] },
+        { kind: 'pair', images: [atelierStill('directions', 3200 / 1800), atelierStill('review', 3200 / 2118)] },
         { kind: 'p', text: 'It grew out of idea-to-release, an open-source Claude Code plugin I published earlier. When I rebuilt it as Atelier I cut its checkpoints, gate reviews and hand-off files on purpose, keeping only what I could verify.' },
       ],
     },

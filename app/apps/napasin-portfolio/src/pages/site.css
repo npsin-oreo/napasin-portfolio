@@ -55,7 +55,7 @@
   line-height: 0.8;
   letter-spacing: -0.04em;
   font-size: clamp(4.5rem, 19.5cqi, 17rem);
-  color: var(--color-text-primary);
+  color: var(--color-text-accent);
   white-space: nowrap;
   user-select: none;
 }
@@ -65,6 +65,10 @@
 .np-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* A cover keeps its own dark ground in both schemes (owner 2026-12-10): its frame is the covers' ground, never a light mat. */
 .np-cover { background-color: #191917; }
+/* A cover's video (R12) lies exactly over its still, which shows until the video's first played frame; both fill the frame, so the
+   frame's ground never shows at an edge. */
+.np-cover .np-cover-motion { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.np-cover .np-cover-motion[data-shown] { opacity: 1; }
 /* A recording's captions in the site's one face at the body size, on the overlay grey, not the browser's sans on black. */
 .np-frame video::cue {
   font-family: var(--font-family-body);
@@ -79,27 +83,14 @@
 /* Inside the field theme, the ground token is cobalt: the band paints it. A panel inside the page takes the picture radius. */
 .np-field { background: var(--color-background-body); color: var(--color-text-primary); }
 .np-field--panel { border-radius: var(--radius-element); }
+/* Display text on the field is lime (owner 2026-12-10, f-05), so a link on the field is white with its underline and takes the lime
+   only on hover: small, underlined and white, it never reads as one more lime heading. Focus keeps the theme's ring. */
+.np-field a:hover { color: var(--color-text-accent); }
 
-/* ---------- 3. Masonry (work index) ---------- */
+/* ---------- 3. Work index ---------- */
 
-/* The template's grid: three columns at a 12px gutter, one column when the gallery is 720px or narrower. Rows are 4px units; each tile
-   is placed by useMasonry under the column that ends first; the first work spans two columns, as the template's hero does.
-   Between a caption and the next picture: 32px. */
+/* The gallery's container (its grid is .np-index, f-10 block below): one column when the gallery is 720px or narrower. */
 .np-gallery { container: gallery / inline-size; }
-.np-masonry {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: 4px;
-  column-gap: var(--spacing-3);
-  align-items: start;
-}
-
-.np-masonry > * { padding-block-end: var(--spacing-8); }
-/* Four tiles or two: two columns and no lead, so they sit 2 + 2 and no column is left empty. */
-.np-masonry--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@container gallery (max-width: 720px) {
-  .np-masonry { grid-template-columns: minmax(0, 1fr); }
-}
 
 /* ---------- 4. Scroll entrances: fade and rise once ---------- */
 
@@ -117,43 +108,128 @@
   .np-reveal { opacity: 1; translate: none; transition: none; }
 }
 
-/* ---------- The cursor label: a small lime label, no box ---------- */
-
+/* ---------- The site's cursor (owner 2026-12-10, f-05 and f-06): the owner's Figma "Cursor" ----------
+   One shape that changes, never a swap (f-06). Its fill and stroke are one inset shadow whose spread and colour animate:
+   default: a white 24px dot (spread 12 fills it) with a hair of dark ring, so it stays seen on the light ground and on white pictures.
+   action (a link or button): a lime RING, 32px, a 2px stroke; the dot grows and its fill empties to the stroke while white turns lime.
+     A hair of dark on both sides of the stroke keeps it seen on light grounds and over lime words; the words inside stay readable.
+   open (a work): the shape stretches sideways into the lime pill (its width is measured from the content and set as --np-pill-w),
+     then the dot, the label and the arrow fade and slide in, one after the other; leaving, the words go first, then the shape.
+   Entering 240ms ease-out, leaving 180ms ease-in, no overshoot. Centred on the pointer throughout (translate -50% -50%).
+   Pressing squeezes it to 0.9. Reduced motion: every change at once. */
 .np-cursor {
+  --np-in: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --np-out: cubic-bezier(0.5, 0, 0.75, 0.2);
+  --np-edge: rgba(14, 14, 13, 0.3);
   position: fixed;
   inset: 0 auto auto 0;
-  z-index: 50;
+  z-index: 2147483000;
   pointer-events: none;
   opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-standard);
-}
-.np-cursor > span {
-  display: inline-block;
-  translate: 14px 14px;
-  scale: 0.6;
-  transition: scale var(--duration-fast) var(--ease-entrance);
-  font-family: var(--font-family-body);
-  font-size: 0.8125rem;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  color: var(--color-text-accent);
+  transition: opacity 140ms var(--np-in);
+  will-change: transform;
 }
 .np-cursor.is-on { opacity: 1; }
-.np-cursor.is-on > span { scale: 1; }
+.np-cursor-shape {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 12px #FFFFFF, inset 0 0 0 12px transparent, 0 0 0 1px var(--np-edge);
+  transition:
+    width 180ms var(--np-out),
+    height 180ms var(--np-out),
+    box-shadow 180ms var(--np-out),
+    scale 120ms var(--np-out);
+}
+.np-cursor[data-state='action'] .np-cursor-shape,
+.np-cursor[data-state='open'] .np-cursor-shape {
+  transition:
+    width 240ms var(--np-in),
+    height 240ms var(--np-in),
+    box-shadow 240ms var(--np-in),
+    scale 120ms var(--np-in);
+}
+.np-cursor[data-state='action'] .np-cursor-shape {
+  width: 32px;
+  height: 32px;
+  box-shadow: inset 0 0 0 2px #D4FF3A, inset 0 0 0 3px var(--np-edge), 0 0 0 1px var(--np-edge);
+}
+.np-cursor[data-state='open'] .np-cursor-shape {
+  width: var(--np-pill-w, 132px);
+  height: 32px;
+  box-shadow: inset 0 0 0 16px #D4FF3A, inset 0 0 0 16px transparent, 0 0 0 1px transparent;
+}
+/* Back from the pill: the words leave first, then the shape closes. */
+.np-cursor[data-from='open']:not([data-state='open']) .np-cursor-shape { transition-delay: 70ms, 70ms, 70ms, 0ms; }
+.np-cursor.is-pressed .np-cursor-shape { scale: 0.9; }
+/* The pill's content: dot, label, arrow; padding 6 / 8, gap 6, dark ink. Laid out always (so it can be measured), seen only when open. */
+.np-cursor-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  color: #0E0E0D;
+  white-space: nowrap;
+}
+.np-cursor-pill > * {
+  opacity: 0;
+  translate: -6px 0;
+  transition: opacity 90ms var(--np-out), translate 90ms var(--np-out);
+}
+.np-cursor[data-state='open'] .np-cursor-pill > * {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 160ms var(--np-in), translate 200ms var(--np-in);
+}
+.np-cursor[data-state='open'] .np-cursor-mark { transition-delay: 90ms; }
+.np-cursor[data-state='open'] .np-cursor-label { transition-delay: 130ms; }
+.np-cursor[data-state='open'] .np-cursor-arrow { transition-delay: 170ms; }
+.np-cursor:not([data-state='open']) .np-cursor-mark { transition-delay: 30ms; }
+.np-cursor-mark, .np-cursor-arrow { flex: none; width: 16px; height: 16px; background: currentColor; mask: center / 16px 16px no-repeat; }
+.np-cursor-mark { mask-image: url('../assets/cursor-dot.svg'); }
+.np-cursor-arrow { mask-image: url('../assets/cursor-arrow.svg'); }
+.np-cursor-label {
+  font-family: var(--font-family-body);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 420;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+/* The native cursor hides only while ours shows; a text field keeps its I-beam (ours hides there). */
+html.np-cursor-on, html.np-cursor-on * { cursor: none !important; }
+html.np-cursor-on :is(input:not([type='checkbox']):not([type='radio']), textarea, [contenteditable='true']) { cursor: text !important; }
 @media (prefers-reduced-motion: reduce) {
-  .np-cursor, .np-cursor > span { transition: none; scale: 1; }
+  .np-cursor, .np-cursor-shape, .np-cursor-pill > * { transition: none !important; }
 }
 @media not ((hover: hover) and (pointer: fine)) {
+  .np-cursor { display: none; }
+}
+@media print {
   .np-cursor { display: none; }
 }
 
 /* ---------- Work tiles: the cover zooms slowly inside its frame; the title takes the lime ---------- */
 
-.np-tile .np-frame img { transition: scale var(--duration-slow) var(--ease-move); }
+.np-tile .np-frame :is(img, video) { transition: scale var(--duration-slow) var(--ease-move); }
 .np-tile :is(h2, h3) { transition: color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) {
-  .np-tile:hover .np-frame img { scale: 1.035; }
+  .np-tile:hover .np-frame :is(img, video) { scale: 1.035; }
   .np-tile:hover :is(h2, h3) { color: var(--color-text-accent); }
+}
+/* Reduced motion (f-09, K5): the slow zoom stops too. */
+@media (prefers-reduced-motion: reduce) {
+  .np-tile .np-frame :is(img, video) { transition: none; }
+  .np-tile:hover .np-frame :is(img, video) { scale: none; }
 }
 
 /* ---------- Home ---------- */
@@ -169,7 +245,7 @@
   .np-strip-item { width: calc((100cqi - var(--spacing-4)) / 2); }
 }
 @container page (max-width: 39.99rem) {
-  .np-strip-item { width: 84cqi; }
+  .np-strip-item { width: 76cqi; }
 }
 
 /* Big words (experiments): the word in hand is lime, the rest soft; a picture beside follows the word. */
@@ -193,9 +269,8 @@
 /* ---------- Case study: head, rail, reading column, wide figures ---------- */
 
 @container page (min-width: 54rem) {
-  .np-head > .np-title { grid-column: 1 / span 10; }
-  .np-head > .np-lead { grid-column: 1 / span 6; }
-  .np-head > .np-credit { grid-column: 8 / span 5; }
+  /* The head rule (f-10): back on the rail's three columns, the title on the body's nine: one left edge for head, summary and body. */
+  .np-case > .np-rail-head { grid-column: 1 / span 3; padding-block-start: var(--spacing-1); }
   .np-case > .np-rail { grid-column: 1 / span 3; position: sticky; top: var(--spacing-24, 6rem); align-self: start; }
   .np-case > .np-wide { grid-column: 4 / -1; }
 }
@@ -229,10 +304,8 @@
 
 /* ---------- Services (C-05) ---------- */
 
-/* Head: the line on eight columns, the status and one line on three, at the line's foot. Body: main on eight, the rail on three. */
+/* Body: main on eight, the rail on three. */
 @container page (min-width: 54rem) {
-  .np-svc-head > .np-svc-title { grid-column: 1 / span 8; }
-  .np-svc-head > .np-svc-side { grid-column: 10 / span 3; align-self: end; }
   .np-svc > .np-svc-main { grid-column: 1 / span 8; }
   .np-svc > .np-svc-rail { grid-column: 10 / span 3; position: sticky; top: var(--spacing-24, 6rem); align-self: start; }
 }
@@ -254,4 +327,93 @@
 @container page (min-width: 54rem) {
   .np-how-aside > :nth-child(1) { grid-column: 1 / span 3; }
   .np-how-aside > :nth-child(2) { grid-column: 4 / span 9; }
+}
+
+/* ---------- f-09: mechanics ---------- */
+
+/* A section a link lands on clears the sticky header (49px at 1440, 60px at 390) with room to breathe; on a case study at 390 the
+   "on this page" bar sits under the header too. Outline's `offset` reads the same 72. */
+html { scroll-padding-top: 72px; }
+@media (max-width: 639px) {
+  html { scroll-padding-top: 84px; }
+  html:has(.np-onpage) { scroll-padding-top: 136px; }
+}
+
+/* "on this page" at 390: stays under the header on the page's ground while a long case study scrolls by. */
+.np-onpage {
+  position: sticky;
+  top: 60px;
+  z-index: 2;
+  background: var(--color-background-body);
+}
+
+/* A figure can be opened: a small mark in its corner, seen by touch and keyboard readers (the pointer's pill says "Open"). It sits on
+   the overlay grey so it reads on light and dark pictures alike, and does not catch the pointer (the card under it does). */
+.np-openable { position: relative; }
+.np-enlarge {
+  position: absolute;
+  inset-block-start: var(--spacing-6);
+  inset-inline-end: var(--spacing-6);
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--radius-element);
+  background: color-mix(in srgb, var(--color-background-popover) 88%, transparent);
+  color: var(--color-text-primary);
+  pointer-events: none;
+}
+
+/* A text-sized link stands in a 44px target on touch screens (T1): an invisible area around it, so nothing moves on the page. */
+@media (pointer: coarse) {
+  .np-hit { position: relative; }
+  .np-hit::after { content: ''; position: absolute; inset: 50% -4px auto; block-size: 44px; translate: 0 -50%; min-inline-size: 44px; }
+}
+
+/* ---------- f-10: layout and content ---------- */
+
+/* The mat rule: every picture's mat (a figure, a pair, a recording, a slot, a failed frame) is a step of shade, never a hairline
+   (direction: no borders on panels). The Card keeps its 1px border box, only its colour goes, so nothing moves. */
+.np-mat { border-color: transparent; }
+
+/* A pair laid out by its two ratios (--np-r1, --np-r2, set by the page): both pictures, each on a mat inset 16px, share one height and
+   fill it. One column on a phone. */
+.np-pair { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--spacing-6); row-gap: var(--spacing-8); align-items: start; }
+@container page (min-width: 40rem) {
+  .np-pair {
+    grid-template-columns:
+      calc((100% - var(--spacing-6) - 4 * var(--spacing-4)) * var(--np-r1) / (var(--np-r1) + var(--np-r2)) + 2 * var(--spacing-4))
+      minmax(0, 1fr);
+  }
+}
+
+/* Captions (S5): one line height, so a second line reads as the same caption. */
+.np-caption, .np-caption * { line-height: 1.4; }
+/* "Tap to enlarge" in secondary ink; lime only while the figure is pressed. */
+.np-hint { color: var(--color-text-secondary); }
+figure:has(.np-openable:active) .np-hint { color: var(--color-text-accent); }
+
+/* A label written as it is: the note style sets labels lower-case; the word "I" keeps its capital (H9). */
+.np-as-written { text-transform: none; }
+
+/* Points as rows of title and text side by side (the third list of three on a page): four of nine, then five. */
+.np-point-split { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--spacing-1); column-gap: var(--spacing-6); align-items: baseline; }
+@container page (min-width: 54rem) {
+  .np-point-split { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
+}
+
+/* The work index (W1): a grid, not a masonry, since every cover has one shape. Six tracks: a work spans two (rows of three); the
+   remainder of a count that does not divide by three opens the list as larger works spanning three (rows of two). One column on a
+   phone. Rows line up and the list ends level. */
+.np-index { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--spacing-6); row-gap: var(--spacing-10); align-items: start; }
+.np-index > * { grid-column: span 2; min-width: 0; }
+.np-index > .np-index-lead { grid-column: span 3; }
+@container gallery (max-width: 720px) {
+  .np-index { grid-template-columns: minmax(0, 1fr); row-gap: var(--spacing-8); }
+  .np-index > *, .np-index > .np-index-lead { grid-column: 1 / -1; }
+}
+
+/* Five stations stay one row on the wide body (no orphan under four). */
+@container page (min-width: 54rem) {
+  .np-cols--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: var(--spacing-5); }
 }

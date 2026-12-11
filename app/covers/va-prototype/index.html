@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=1600, height=1000" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
-      /* The site's own three colours (design/direction.md): ground, cobalt field, lime. */
+      /* va-prototype: a screen that is still a drawing, built part by part.
+         Rendered as objects on a dark table (the kit of clinic-from-zero): one light, from the upper left. */
       :root {
         --ground: #191917;
         --ink: #edebe5;
@@ -31,26 +32,56 @@
         height: 100%;
         background: var(--ground);
       }
-      #stage {
+      #table,
+      #stage,
+      #grain {
         position: absolute;
         inset: 0;
       }
-      #stage svg {
+      /* the table: lit from the upper left, falling off to the lower right */
+      #table {
+        background:
+          radial-gradient(1500px 1100px at 22% 12%, rgba(237, 235, 229, 0.075), rgba(237, 235, 229, 0) 70%),
+          radial-gradient(1400px 900px at 100% 100%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 70%),
+          var(--ground);
+      }
+      #stage svg,
+      #grain svg {
         display: block;
         width: 1600px;
         height: 1000px;
       }
-      .part-fill {
-        fill: var(--field);
+      #grain {
+        mix-blend-mode: overlay;
+        opacity: 0.34;
+        pointer-events: none;
       }
-      .part-line {
+      .side {
+        fill: #141f9c;
+      }
+      .top {
+        fill: url(#face);
+      }
+      .rim {
         fill: none;
+        stroke: url(#rim);
+        stroke-width: 1.5;
+      }
+      .lit {
+        fill: #5a68ff;
+        opacity: 0;
+      }
+      .slot {
+        fill: #121210;
         stroke: var(--ink);
         stroke-width: 3;
-        opacity: 0.45;
+        stroke-opacity: 0.3;
       }
-      #dot {
-        fill: var(--lime);
+      .lime-side {
+        fill: #86a818;
+      }
+      .part-fill {
+        opacity: 0;
       }
     </style>
   </head>
@@ -63,29 +94,134 @@
       data-width="1600"
       data-height="1000"
     >
-      <!-- A screen that is still a drawing: only the side bar is built. The pointer builds the rest
-           part by part, then presses the low panel and the layout answers. It is not a picture. -->
-      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+      <div id="table" class="clip" data-start="0" data-duration="6" data-track-index="0"></div>
+
+      <!-- A screen that is still a drawing: only the side bar is built, the rest are empty trays. The pointer
+           builds the rest part by part, then presses the low panel and the layout answers. It is not a picture. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1">
         <svg viewBox="0 0 1600 1000" aria-hidden="true">
-          <!-- the side bar, built already -->
-          <rect id="bar" class="part-fill" x="144" y="160" width="240" height="680" rx="6" />
+          <defs>
+            <!-- one light for the whole picture: the gradient spans all blocks, not each one -->
+            <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="144" y1="120" x2="1456" y2="820">
+              <stop offset="0" stop-color="#3646ee" />
+              <stop offset="0.5" stop-color="#2635e0" />
+              <stop offset="1" stop-color="#1b29c4" />
+            </linearGradient>
+            <linearGradient id="rim" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0.25" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.34" />
+              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.05" />
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="ball" cx="0.36" cy="0.3" r="0.8">
+              <stop offset="0" stop-color="#f6ffc9" />
+              <stop offset="0.28" stop-color="#deff5c" />
+              <stop offset="0.7" stop-color="#d4ff3a" />
+              <stop offset="1" stop-color="#93b81a" />
+            </radialGradient>
+            <radialGradient id="spill">
+              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0.24" />
+              <stop offset="0.35" stop-color="#d4ff3a" stop-opacity="0.11" />
+              <stop offset="1" stop-color="#d4ff3a" stop-opacity="0" />
+            </radialGradient>
+            <filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+              <feGaussianBlur stdDeviation="20" />
+            </filter>
+            <filter id="tight" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+            <filter id="dotshade" x="-1" y="-1" width="3" height="3">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+          </defs>
 
-          <!-- header and four panels: a fill under each outline -->
-          <rect id="fill-header" class="part-fill" x="400" y="160" width="1056" height="96" rx="6" />
-          <rect id="line-header" class="part-line" x="401.5" y="161.5" width="1053" height="93" rx="5" />
-          <rect id="fill-top" class="part-fill" x="1056" y="272" width="400" height="228" rx="6" />
-          <rect id="line-top" class="part-line" x="1057.5" y="273.5" width="397" height="225" rx="5" />
-          <rect id="fill-side" class="part-fill" x="1056" y="516" width="400" height="324" rx="6" />
-          <rect id="line-side" class="part-line" x="1057.5" y="517.5" width="397" height="321" rx="5" />
-          <rect id="fill-low" class="part-fill" x="400" y="636" width="640" height="204" rx="6" />
-          <rect id="line-low" class="part-line" x="401.5" y="637.5" width="637" height="201" rx="5" />
-          <rect id="fill-main" class="part-fill" x="400" y="272" width="640" height="348" rx="6" />
-          <rect id="line-main" class="part-line" x="401.5" y="273.5" width="637" height="345" rx="5" />
+          <!-- the parts not built yet: shallow trays in the table -->
+          <rect id="line-header" class="slot part-line" x="401.5" y="161.5" width="1053" height="93" rx="5" />
+          <rect id="line-top" class="slot part-line" x="1057.5" y="273.5" width="397" height="225" rx="5" />
+          <rect id="line-side" class="slot part-line" x="1057.5" y="517.5" width="397" height="321" rx="5" />
+          <rect id="line-low" class="slot part-line" x="401.5" y="637.5" width="637" height="201" rx="5" />
+          <rect id="line-main" class="slot part-line" x="401.5" y="273.5" width="637" height="345" rx="5" />
 
-          <!-- the pointer -->
-          <g id="pointer">
-            <circle id="dot" cx="0" cy="0" r="24" />
+          <!-- shadows on the table: a wide soft one and a tight contact one -->
+          <g filter="url(#soft)" opacity="0.6" transform="translate(16 34)">
+            <rect class="bar-sh" x="144" y="160" width="240" height="680" rx="6" />
+            <rect class="fill-header-sh part-fill" x="400" y="160" width="1056" height="96" rx="6" />
+            <rect class="fill-top-sh part-fill" x="1056" y="272" width="400" height="228" rx="6" />
+            <rect class="fill-side-sh part-fill" x="1056" y="516" width="400" height="324" rx="6" />
+            <rect class="fill-low-sh part-fill" x="400" y="636" width="640" height="204" rx="6" />
+            <rect class="fill-main-sh part-fill" x="400" y="272" width="640" height="348" rx="6" />
           </g>
+          <g filter="url(#tight)" opacity="0.75" transform="translate(4 16)">
+            <rect class="bar-sh" x="144" y="160" width="240" height="680" rx="6" />
+            <rect class="fill-header-sh part-fill" x="400" y="160" width="1056" height="96" rx="6" />
+            <rect class="fill-top-sh part-fill" x="1056" y="272" width="400" height="228" rx="6" />
+            <rect class="fill-side-sh part-fill" x="1056" y="516" width="400" height="324" rx="6" />
+            <rect class="fill-low-sh part-fill" x="400" y="636" width="640" height="204" rx="6" />
+            <rect class="fill-main-sh part-fill" x="400" y="272" width="640" height="348" rx="6" />
+          </g>
+
+          <!-- the side bar, built already -->
+          <g id="bar">
+            <rect id="bar-side" class="side" x="144" y="172" width="240" height="668" rx="6" />
+            <rect id="bar-top" class="top" x="144" y="160" width="240" height="668" rx="6" />
+            <rect id="bar-lit" class="lit" x="144" y="160" width="240" height="668" rx="6" />
+            <rect id="bar-rim" class="rim" x="144.75" y="160.75" width="238.5" height="666.5" rx="5.25" />
+          </g>
+
+          <!-- header and four panels: a block that drops into each tray -->
+          <g id="fill-header" class="part-fill">
+            <rect id="fill-header-side" class="side" x="400" y="172" width="1056" height="84" rx="6" />
+            <rect id="fill-header-top" class="top" x="400" y="160" width="1056" height="84" rx="6" />
+            <rect id="fill-header-lit" class="lit" x="400" y="160" width="1056" height="84" rx="6" />
+            <rect id="fill-header-rim" class="rim" x="400.75" y="160.75" width="1054.5" height="82.5" rx="5.25" />
+          </g>
+          <g id="fill-top" class="part-fill">
+            <rect id="fill-top-side" class="side" x="1056" y="284" width="400" height="216" rx="6" />
+            <rect id="fill-top-top" class="top" x="1056" y="272" width="400" height="216" rx="6" />
+            <rect id="fill-top-lit" class="lit" x="1056" y="272" width="400" height="216" rx="6" />
+            <rect id="fill-top-rim" class="rim" x="1056.75" y="272.75" width="398.5" height="214.5" rx="5.25" />
+          </g>
+          <g id="fill-side" class="part-fill">
+            <rect id="fill-side-side" class="side" x="1056" y="528" width="400" height="312" rx="6" />
+            <rect id="fill-side-top" class="top" x="1056" y="516" width="400" height="312" rx="6" />
+            <rect id="fill-side-lit" class="lit" x="1056" y="516" width="400" height="312" rx="6" />
+            <rect id="fill-side-rim" class="rim" x="1056.75" y="516.75" width="398.5" height="310.5" rx="5.25" />
+          </g>
+          <g id="fill-low" class="part-fill">
+            <rect id="fill-low-side" class="side" x="400" y="648" width="640" height="192" rx="6" />
+            <rect id="fill-low-top" class="top" x="400" y="636" width="640" height="192" rx="6" />
+            <rect id="fill-low-lit" class="lit" x="400" y="636" width="640" height="192" rx="6" />
+            <rect id="fill-low-rim" class="rim" x="400.75" y="636.75" width="638.5" height="190.5" rx="5.25" />
+          </g>
+          <g id="fill-main" class="part-fill">
+            <rect id="fill-main-side" class="side" x="400" y="284" width="640" height="336" rx="6" />
+            <rect id="fill-main-top" class="top" x="400" y="272" width="640" height="336" rx="6" />
+            <rect id="fill-main-lit" class="lit" x="400" y="272" width="640" height="336" rx="6" />
+            <rect id="fill-main-rim" class="rim" x="400.75" y="272.75" width="638.5" height="334.5" rx="5.25" />
+          </g>
+
+          <!-- the pointer: a small glossy bead, its light on the surface it passes, its shadow away from the light -->
+          <g id="pointer">
+            <circle cx="0" cy="6" r="170" fill="url(#spill)" />
+            <g id="dot">
+              <ellipse cx="9" cy="17" rx="23" ry="21" fill="#000" opacity="0.5" filter="url(#dotshade)" />
+              <circle cx="0" cy="0" r="24" fill="url(#ball)" />
+              <ellipse cx="-8" cy="-10" rx="7" ry="4.5" fill="#ffffff" opacity="0.5" transform="rotate(-35 -8 -10)" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- film grain: one fixed-seed noise field, never animated -->
+      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <filter id="noise" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" />
+            <feColorMatrix
+              type="matrix"
+              values="0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0 0 0 0 1"
+            />
+          </filter>
+          <rect width="1600" height="1000" filter="url(#noise)" />
         </svg>
       </div>
     </div>
@@ -100,15 +236,21 @@
         ["low", 800, 742, 2.3, 2.8],
         ["main", 640, 430, 3.0, 3.4],
       ];
+      // a block is a top face, a side face, a rim, a shade it steps up to, and two shadows: all resize as one
+      const geo = (id, x, y, w, h, vars, at) => {
+        tl.to(`#${id}-top, #${id}-lit`, { attr: { x, y, width: w, height: h - 12 }, ...vars }, at);
+        tl.to(`#${id}-side`, { attr: { x, y: y + 12, width: w, height: h - 12 }, ...vars }, at);
+        tl.to(`#${id}-rim`, { attr: { x: x + 0.75, y: y + 0.75, width: w - 1.5, height: h - 13.5 }, ...vars }, at);
+        tl.to(`.${id}-sh`, { attr: { x, y, width: w, height: h }, ...vars }, at);
+      };
 
       tl.set("#pointer", { x: HOME[0], y: HOME[1] }, 0);
       tl.set("#dot", { scale: 1, svgOrigin: "0 0" }, 0);
-      tl.set(".part-fill:not(#bar)", { opacity: 0 }, 0);
 
       stops.forEach(([name, x, y, go, land]) => {
         tl.to("#pointer", { x, y, duration: land - go, ease: "power3.inOut" }, go);
-        // the pointer is on it: the outline becomes a solid part
-        tl.to(`#fill-${name}`, { opacity: 1, duration: 0.3, ease: "power2.out" }, land - 0.1);
+        // the pointer is on it: the tray becomes a solid part (the block and its two shadows)
+        tl.to(`#fill-${name}, .fill-${name}-sh`, { opacity: 1, duration: 0.3, ease: "power2.out" }, land - 0.1);
         tl.to(`#line-${name}`, { opacity: 0, duration: 0.3, ease: "power2.out" }, land - 0.1);
       });
 
@@ -117,20 +259,20 @@
       tl.to("#dot", { scale: 0.66, duration: 0.1, ease: "power2.in" }, 4.1);
       tl.to("#dot", { scale: 1, duration: 0.35, ease: "power3.out" }, 4.2);
       // it answers: the pressed panel steps up and opens, the panel above gives way
-      tl.to("#fill-low", { fill: "#3442e8", duration: 0.2, ease: "power2.out" }, 4.2);
-      tl.to("#fill-low", { attr: { y: 492, height: 348 }, duration: 0.5, ease: "power3.out" }, 4.24);
+      tl.to("#fill-low-lit", { opacity: 0.34, duration: 0.2, ease: "power2.out" }, 4.2);
+      geo("fill-low", 400, 492, 640, 348, { duration: 0.5, ease: "power3.out" }, 4.24);
       tl.to("#line-low", { attr: { y: 493.5, height: 345 }, duration: 0.5, ease: "power3.out" }, 4.24);
-      tl.to("#fill-main", { attr: { height: 204 }, duration: 0.5, ease: "power3.out" }, 4.24);
+      geo("fill-main", 400, 272, 640, 204, { duration: 0.5, ease: "power3.out" }, 4.24);
       tl.to("#line-main", { attr: { height: 201 }, duration: 0.5, ease: "power3.out" }, 4.24);
 
       // back to the drawing in one move: the last frame equals the first
-      tl.to(".part-fill:not(#bar)", { opacity: 0, duration: 0.5, ease: "power2.inOut" }, 4.95);
-      tl.to(".part-line", { opacity: 0.45, duration: 0.5, ease: "power2.inOut" }, 4.95);
-      tl.to("#fill-low", { attr: { y: 636, height: 204 }, duration: 0.5, ease: "power2.inOut" }, 4.95);
+      tl.to(".part-fill", { opacity: 0, duration: 0.5, ease: "power2.inOut" }, 4.95);
+      tl.to(".part-line", { opacity: 1, duration: 0.5, ease: "power2.inOut" }, 4.95);
+      geo("fill-low", 400, 636, 640, 204, { duration: 0.5, ease: "power2.inOut" }, 4.95);
       tl.to("#line-low", { attr: { y: 637.5, height: 201 }, duration: 0.5, ease: "power2.inOut" }, 4.95);
-      tl.to("#fill-main", { attr: { height: 348 }, duration: 0.5, ease: "power2.inOut" }, 4.95);
+      geo("fill-main", 400, 272, 640, 348, { duration: 0.5, ease: "power2.inOut" }, 4.95);
       tl.to("#line-main", { attr: { height: 345 }, duration: 0.5, ease: "power2.inOut" }, 4.95);
-      tl.set("#fill-low", { fill: "#2433e0" }, 5.46);
+      tl.set("#fill-low-lit", { opacity: 0 }, 5.46);
       tl.to("#pointer", { x: HOME[0], y: HOME[1], duration: 0.6, ease: "power3.inOut" }, 5.3);
 
       window.__timelines["main"] = tl;

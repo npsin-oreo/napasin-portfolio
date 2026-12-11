@@ -4,7 +4,7 @@
 
 import { asOfNotGiven, found, settled, toSettle, type FactId } from '~/content/facts'
 import { draftCovers, evidence, WORDS, type Need } from '~/content/evidence'
-import { bodies, countBody, covers, studies, type Image, type Study } from '~/content/site'
+import { bodies, countBody, COVER_RATIO, coverFiles, covers, studies, type Image, type Study } from '~/content/site'
 import { vibe } from '~/content/vibe'
 
 export type Status = 'published' | 'ready' | 'draft' | 'held'
@@ -53,8 +53,7 @@ export function coverOf(s: Study): Image | undefined {
   if (covers[s.slug]) return covers[s.slug]
   const alt = draftCovers[s.slug]
   if (!alt) return undefined
-  const base = `${import.meta.env.BASE_URL}images/covers/${s.slug}`
-  return { src: `${base}-still.png`, gif: `${base}.gif`, ratio: 16 / 10, alt, caption: '' }
+  return { ...coverFiles(s.slug), ratio: COVER_RATIO, alt, caption: '' }
 }
 
 /** A need that is still to come from the team (not owed): its kind and where it stands. */

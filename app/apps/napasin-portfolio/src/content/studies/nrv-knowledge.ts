@@ -1,6 +1,7 @@
 // Body of the case study "nrv-knowledge". Same shape as `clinic` in ../site.ts (first-screen lines, then sections of blocks).
 // Written by uwd; uid wires it into the page. A fact is used only if it is Settled in design/board.md.
 import type { CaseBody } from '../site'
+import { still } from '../vibe'
 
 export const nrvKnowledge: CaseBody = {
   slug: 'nrv-knowledge',
@@ -14,7 +15,7 @@ export const nrvKnowledge: CaseBody = {
     {
       id: 'built', label: 'What was built', heading: 'What one branch learns reaches the rest',
       blocks: [
-        { kind: 'figure', image: { src: '', ratio: 16 / 9, slot: 'recording', alt: 'Recording of the prototype: a question to the assistant in the chat, its answer with sources, and the executive dashboard. The client’s brand is removed.', caption: 'A question in the chat, an answer with its sources, and the dashboard. Dummy data; the client’s brand removed.' } },
+        { kind: 'figure', image: { src: '', ratio: 1440 / 900, slot: 'recording', alt: 'Recording of the prototype: a question to the assistant in the chat, its answer with sources, the executive dashboard, and the case a fix came from. The client’s brand is removed.', caption: 'A question in the chat, an answer with its sources, the dashboard and a case. Dummy data; the client’s brand removed.' } },
         { kind: 'p', text: 'The prototype has three parts. In the chat app, staff ask questions and managers see open cases. On the web, executives read a dashboard and admins manage documents and people. Behind them, an AI turns a problem posted in a branch group into a case.' },
         { kind: 'p', text: 'It is shown as a recording, because the work was made for a client.' },
       ],
@@ -24,6 +25,7 @@ export const nrvKnowledge: CaseBody = {
       blocks: [
         { kind: 'p', text: 'Staff in a restaurant chain phoned a manager to get an answer. What a branch worked out stayed in its own group chat, and left when people moved on. Executives saw a problem that kept coming back only after it had come back many times.' },
         { kind: 'p', text: 'The brief was to make the fix stay, and to make repeats visible early.' },
+        { kind: 'pair', images: [still('nrv-knowledge', 3), still('nrv-knowledge', 4)] },
       ],
     },
     {
@@ -54,7 +56,7 @@ export const nrvKnowledge: CaseBody = {
       id: 'trust', label: 'Trust', heading: 'The assistant shows where an answer came from',
       blocks: [
         { kind: 'p', text: 'Under each answer sits a card listing its sources. A document opens at the cited page with the used lines highlighted. A case opens only for people allowed to see that branch. A person who can see only their own branch never sees another’s cases.' },
-        { kind: 'figure', image: { src: '', ratio: 16 / 9, slot: 'answer and its source', alt: 'An answer in the chat with its source card, and the document opened at the cited page.', caption: 'An answer, its sources and the page it came from. Dummy data.' }, size: 'small' },
+        { kind: 'pair', size: 'small', images: [still('nrv-knowledge', 1, { phone: true, slot: 'answer and its source' }), still('nrv-knowledge', 2, { phone: true })] },
       ],
     },
     {

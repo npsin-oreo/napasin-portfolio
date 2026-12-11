@@ -34,7 +34,7 @@ Fails: the portrait fails to load → Figure / failed (C-00) without the caption
 - R2 The print layout is the same content as the page, not a second file, so they cannot disagree.
 - R3 Selected projects list only projects with a public case study. Each links to its project page when one exists (C-02 R5), else to its one public case study. A case study with no known project (Symptom Checker, F-34) is not listed until the owner names its project.
 - R4 No phone number on the page or in print (owner 2026-12-09, twice; the owner's Figma résumé shows one, it is dropped), no home address, no date of birth.
-- R5 An unsettled fact (`board.md` → Facts: dates of PresScribe and KindMore, years designing F-14, years in healthcare AI F-08, "~40% faster" F-07) is left out of the page and the print, with its line (C-00 R2). The owner's intro "8 years designing · 4 years in AI healthcare" and "Seven years in" are shown without the numbers until F-14 and F-08 are settled. The design-system pipeline bullet is dropped, since that work is out (owner 2026-12-09).
+- R5 An unsettled fact (`board.md` → Facts: dates of PresScribe (KindMore's F-02 settled 2026-12-11 as late 2024; About and the résumé carry no project dates, so nothing changes here), years designing F-14 (first job 2019 settled, the count is not), years in healthcare AI F-08, "~40% faster" F-07) is left out of the page and the print, with its line (C-00 R2). The owner's intro "8 years designing · 4 years in AI healthcare" and "Seven years in" are shown without the numbers until F-14 and F-08 are settled. The design-system pipeline bullet is dropped, since that work is out (owner 2026-12-09).
 - R6 The résumé's "leadership" entry is left out until the owner writes it (it is a placeholder in Figma).
 - R7 "How I work" is one content block, shown here and on Services (C-05) from the same source; its point 2 shows no gate count until F-12 is settled.
 
@@ -43,9 +43,10 @@ Fails: the portrait fails to load → Figure / failed (C-00) without the caption
 | Key | Text | Where |
 |---|---|---|
 | C04.about.page.title | About | About / populated: {page} of C00.shell.page.title, browser tab |
+| C04.resume.page.title | Résumé | f-09: {page} of C00.shell.page.title for #/resume and ?section=resume |
 | C04.about.page.description | Who I am, how I work, and my résumé. Product and service designer in Bangkok. | About: page description for search and link previews |
 | C04.about.id | Napasin Intarayotha · Product & Service Designer · Bangkok, Thailand | About, top label line (F-13) |
-| C04.about.headline | I’m a designer, learner and explorer who starts from craft and moves toward systems. | About, the display line (confirmed by the owner, 2026-12-10) |
+| C04.about.headline | I’m a designer who starts from craft and moves toward systems. | f-10, shortened from "I’m a designer, learner and explorer who starts from craft and moves toward systems." so the display line runs to three lines, not four (audit B3). The longer line was confirmed by the owner, 2026-12-10; the short line kept by the owner, 2026-12-11 |
 | C04.about.intro | Hello, I’m Napasin, a designer based in Bangkok. One thread runs through my work: understand the real problem first, then design for it. | About, under the headline (no years, F-14 and F-08 left out) |
 | C04.about.portrait.alt | Portrait of Napasin Intarayotha. | About, portrait, alt text |
 | C04.about.portrait.caption | Napasin, in Bangkok | About, portrait, caption; the only text of Figure / failed (C-00) when the picture does not load |
@@ -63,14 +64,14 @@ Fails: the portrait fails to load → Figure / failed (C-00) without the caption
 | C04.about.path.operations.text | Today I also design how design gets done. My DesignOps work turns design judgment into repeatable systems. The scope has changed. The principle hasn’t: understand the real work first, then design for it. | About, step 4 (confirmed by the owner, 2026-12-10) |
 | C04.how.label | (how I work) | About and Services (C-05), one block from one source (R7) |
 | C04.how.1.title | AI augments. It doesn’t replace. | How I work, point 1 |
-| C04.how.1.text | Every AI product I design starts from one question: what should the human own? AI drafts the clinical note, the doctor signs it. AI answers the routine call, a person takes the one that matters. | How I work, point 1 |
+| C04.how.1.text | Every AI product I design starts from one question: what should the human own? AI drafts the clinical note, the doctor signs it. AI answers the routine call, a person takes the one that matters. | How I work, point 1; f-10: the one text for About and Services (C05.how.1.text now reads the same) |
 | C04.how.2.title | Don’t trust. Verify. | How I work, point 2 |
-| C04.how.2.text | “Looks right” isn’t a quality bar. I measure: clinic visits timed at every station, design output checked by gates that recalculate everything themselves. If it can’t be checked, it isn’t done. | How I work, point 2 (no gate count, F-12) |
+| C04.how.2.text | “Looks right” isn’t a quality bar. I measure: clinic visits timed at every station, design output audited by checks that recalculate everything themselves. If it can’t be checked, it isn’t done. | How I work, point 2 (no gate count, F-12); f-10: "gates" changed to "checks" so About and Services read the same (C05.how.2.text, confirmed by the owner 2026-12-10) |
 | C04.how.3.title | Design the backstage first. | How I work, point 3 |
 | C04.how.3.text | A clinic visit isn’t won in the exam room. It’s won in the workflows around it. The best improvements are usually invisible to the person receiving them. | How I work, point 3 (no minutes, F-09) |
 | C04.resume.label | (résumé) | About, label of the résumé part |
 | C04.resume.title | Résumé | About, heading of the résumé part; print document title is C04.print.doc.title |
-| C04.resume.save | Save as PDF | About, top of page and head of the résumé part; opens the print dialog |
+| C04.resume.save | Save as PDF | f-10: About, head of the résumé part only; the top of the page keeps "Jump to résumé" (audit B1); opens the print dialog |
 | C04.resume.save.hint | Opens your browser’s print dialog. Choose “Save as PDF” as the printer. | About, help under Save as PDF, shown on focus and hover |
 | C04.resume.save.unavailable | Printing isn’t available in this browser. The résumé below is plain text you can copy. | About / print not available: replaces the hint under Save as PDF; the page stays readable |
 | C04.resume.summary | A product and service designer who starts from craft and works toward systems, designing AI products for healthcare and enterprise. | Résumé, summary line, also first line of the print (no years, F-14) |
@@ -126,7 +127,12 @@ Fails: the portrait fails to load → Figure / failed (C-00) without the caption
   { "see": "Experience" },
   { "see": "Save as PDF" },
   { "click": "KindMore" },
-  { "see": "My part" }
+  { "see": "My part" },
+  { "goto": "#/about" },
+  { "click": "Jump to résumé" },
+  { "at": "#/about?section=resume" },
+  { "reload": true },
+  { "inview": "Experience" }
 ]
 ```
 
@@ -138,7 +144,7 @@ Fails: the portrait fails to load → Figure / failed (C-00) without the caption
 - Employer names stay on the résumé (they are the owner's own history); client names do not.
 - The résumé's jobs, dates, education and languages are the settled facts F-13 and F-15 to F-19; the old résumé and the owner's Figma résumé agree on all of them except the current job title (F-30, settled by the owner 2026-12-10 as "UXUI Designer") and years (F-14, to settle). Languages come from the old résumé only.
 - Content is the owner's Figma About and résumé (headline, intro, four steps, skills, experience, education); the print fits one A4 page as the owner's file does, instead of two.
-- The page takes the Studio look (`design/direction.md`): dark ground, mono lower-case labels, no borders, the portrait on the page, the cobalt contact band at the foot; `uid` picks the Astryx template. "Save as PDF" sits at the top of the page beside a jump to the résumé, so a reader at 390 finds both on the first screen.
+- The page takes the Studio look (`design/direction.md`): dark ground, mono lower-case labels, no borders, the portrait on the page, the cobalt contact band at the foot; `uid` picks the Astryx template. "Jump to résumé" sits at the top of the page; "Save as PDF" sits in the résumé part (f-10: one place for it, the audit found it twice).
 - The print layout is light ground, dark ink, no cobalt and no pictures, whatever scheme the screen is in.
 - Job titles are the settled F-16, F-17 and F-30; every job reads "Role, Employer" on the page and in print.
 
@@ -158,6 +164,7 @@ Fails: the portrait fails to load → Figure / failed (C-00) without the caption
 - uid: the four steps are two-up on the nine columns from column 4, the page's one content edge below the head.
 - uid: C04.resume.links.label is not shown: the links stand as text in the print head, the page's own links are in the contact band.
 - uid: the jobs' years are read from the facts (F-15 to F-17) and set with an en dash; they match the copy rows.
+- f-10 (uid): the headline is uwd's "I’m a designer who starts from craft and moves toward systems." (kept by the owner, 2026-12-11); the portrait keeps its column, no fixed max width.
 
 ## Review notes
 

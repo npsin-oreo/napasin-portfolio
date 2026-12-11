@@ -2,6 +2,7 @@ import { ClickableCard } from '@astryxdesign/core/ClickableCard'
 import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
+import { t } from '~/content/copy'
 import { COVER_RATIO, type Study } from '~/content/site'
 import { caseHref, Cover, TagBadges } from './shared'
 
@@ -9,14 +10,18 @@ import { caseHref, Cover, TagBadges } from './shared'
  * A work, after the ProductCard of Astryx's product-gallery template with the owner's cut (2026-12-09): the cover, the title and its
  * three tags, nothing else. One link (a transparent ClickableCard). The outer element carries the cursor label and the hover zoom.
  */
-export function WorkTile({ s, ratio, headingLevel = 3, reveal = true, label }: { s: Study; ratio: number; headingLevel?: 2 | 3; reveal?: boolean; label?: string }) {
+export function WorkTile({ s, ratio, headingLevel = 3, reveal = true, label, result }: { s: Study; ratio: number; headingLevel?: 2 | 3; reveal?: boolean; label?: string; result?: string }) {
   return (
-    <div className={`np-tile${reveal ? ' np-reveal' : ''}`} data-cursor="(view case)">
+    <div className={`np-tile${reveal ? ' np-reveal' : ''}`} data-cursor={t('C00.shell.cursor')}>
       <ClickableCard href={caseHref(s)} label={label ?? s.title} padding={0} variant="transparent">
         <VStack gap={3}>
           <Cover image={s.cover} ratio={ratio} />
           <VStack gap={2}>
-            <Heading level={3} accessibilityLevel={headingLevel}>{s.title}</Heading>
+            <VStack gap={1}>
+              <Heading level={3} accessibilityLevel={headingLevel}>{s.title}</Heading>
+              {/* C01.home.tile.result: one result line, on the PresScribe tile of home only; the card's label leaves it out of the name. */}
+              {result && <Text type="supporting" color="secondary">{result}</Text>}
+            </VStack>
             <TagBadges tags={s.tags} />
           </VStack>
         </VStack>
@@ -31,7 +36,7 @@ export function WorkTile({ s, ratio, headingLevel = 3, reveal = true, label }: {
  */
 export function WorkRow({ s, overline, label }: { s: Study; overline?: string; label?: string }) {
   return (
-    <div className="np-tile" data-cursor="(view case)">
+    <div className="np-tile" data-cursor={t('C00.shell.cursor')}>
       <ClickableCard href={caseHref(s)} label={label ?? s.title} padding={0} variant="transparent">
         <div className="np-row">
           <Cover image={s.cover} ratio={ownRatio(s)} />

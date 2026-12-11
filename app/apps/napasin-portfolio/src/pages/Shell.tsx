@@ -11,6 +11,7 @@ import { TopNav, TopNavHeading, TopNavItem } from '@astryxdesign/core/TopNav'
 import { t } from '~/content/copy'
 import { person } from '~/content/site'
 import { BangkokTime, CursorLabel, ThemeDot, useReveal } from './play'
+import { goToTop, routeWith, useHash } from './nav'
 import { CONTACT_ID, ContactAnchor, CopyEmailButton, FieldBand, mobileMenu, useCopyEmail, useIsPhone, usePageTitle } from './shared'
 
 export type Screen = 'home' | 'work' | 'experiments' | 'case' | 'about' | 'resume' | 'services' | 'other'
@@ -34,7 +35,8 @@ export function Page({ children, gap = 10, paddingBlock = 8 }: { children: React
 }
 
 /** A full-width band in the field colour holding one page column (the experiments on home, the head of a case study). */
-export function FieldPage({ children, gap = 8, label, id }: { children: ReactNode; gap?: 6 | 8 | 10; label?: string; id?: string }) {
+/** `paddingBlock`: 10 by default; the head of a case study or project is a short band (8, f-06). */
+export function FieldPage({ children, gap = 8, label, id, paddingBlock = 10 }: { children: ReactNode; gap?: 6 | 8 | 10; label?: string; id?: string; paddingBlock?: 8 | 10 }) {
   return (
     <FieldBand as="section" label={label} id={id}>
       <Layout
@@ -42,7 +44,7 @@ export function FieldPage({ children, gap = 8, label, id }: { children: ReactNod
         contentWidth={PAGE_WIDTH}
         content={
           <LayoutContent padding={6} isScrollable={false}>
-            <VStack gap={gap} paddingBlock={10} className="np-page">{children}</VStack>
+            <VStack gap={gap} paddingBlock={paddingBlock} className="np-page">{children}</VStack>
           </LayoutContent>
         }
       />
@@ -63,13 +65,14 @@ const BrandLink = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorE
 /** `title`: the page's own title for the browser tab (C00.shell.page.title); none on home. `exactTitle` is used as it is (Not found). */
 export function Shell({ screen, children, title = null, exactTitle, contact }: { screen: Screen; children: ReactNode; title?: string | null; exactTitle?: string; contact?: ContactWords }) {
   const isPhone = useIsPhone()
+  const banner = useContext(ShellBannerContext)
   usePageTitle(title, exactTitle)
   useReveal(`${screen}-${typeof window !== 'undefined' ? window.location.hash : ''}`)
   return (
     <AppShell
       height="auto"
       mobileNav={mobileMenu}
-      banner={useContext(ShellBannerContext)}
+      banner={banner}
       variant="surface"
       topNav={
         <TopNav
@@ -97,7 +100,7 @@ export function Shell({ screen, children, title = null, exactTitle, contact }: {
       <VStack gap={0}>
         {children}
         <Contact words={contact} />
-        <CursorLabel />
+        <CursorLabel off={banner != null} />
       </VStack>
     </AppShell>
   )
@@ -109,12 +112,13 @@ export function Shell({ screen, children, title = null, exactTitle, contact }: {
  * selected and "Copy it by hand" shows beside it.
  */
 /** A page may put its own words in the band (C-05 at 390: "Start a conversation"): label, heading, one line, and the mail's subject. */
-export type ContactWords = { label: string; heading: string; line: string; subject?: string }
+export type ContactWords = { label: string; heading: string; line: string; subject?: string; body?: string }
 
 function Contact({ words }: { words?: ContactWords }) {
   const { state, copy } = useCopyEmail('np-email')
-  const mailto = `mailto:${person.email}${words?.subject ? `?subject=${encodeURIComponent(words.subject)}` : ''}`
-  const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const mailto = `mailto:${person.email}${words?.subject ? `?subject=${encodeURIComponent(words.subject)}${words.body ? `&body=${words.body}` : ''}` : ''}`
+  // "back to top" is a real link to this page without its section, so a new tab opens the same page at its top.
+  const hash = useHash()
   return (
     <FieldBand as="footer" id={CONTACT_ID}>
       <Layout
@@ -127,22 +131,22 @@ function Contact({ words }: { words?: ContactWords }) {
                 <Text type="note" color="secondary">{words?.label ?? t('C00.contact.label')}</Text>
                 {words ? (
                   <VStack gap={3}>
-                    <Heading level={2} type="display-3">{words.heading}</Heading>
+                    <Heading level={2} type="display-3" color="accent">{words.heading}</Heading>
                     <Text color="secondary">{words.line}</Text>
                   </VStack>
                 ) : (
-                  <Heading level={2} type="display-3">{t('C00.contact.heading')}</Heading>
+                  <Heading level={2} type="display-3" color="accent">{t('C00.contact.heading')}</Heading>
                 )}
                 <VStack gap={3} hAlign="start">
                   <HStack gap={3} wrap="wrap" vAlign="center">
-                    <Link href={mailto} type="large" color="primary" hasUnderline label={t('C00.contact.email.aria', { email: person.email })}>
+                    <Link href={mailto} type="large" color="primary" hasUnderline className="np-hit" label={t('C00.contact.email.aria', { email: person.email })}>
                       <span id="np-email">{person.email}</span>
                     </Link>
                     {state === 'failed' && <Text type="note" color="secondary" role="status">{t('C00.contact.copyFailed')}</Text>}
                   </HStack>
                   <HStack gap={4} wrap="wrap" vAlign="center">
-                    <Link href={person.linkedin} isExternalLink>{t('C00.contact.linkedin')}</Link>
-                    <Link href={person.github} isExternalLink>{t('C00.contact.github')}</Link>
+                    <Link href={person.linkedin} isExternalLink color="primary" hasUnderline className="np-hit">{t('C00.contact.linkedin')}</Link>
+                    <Link href={person.github} isExternalLink color="primary" hasUnderline className="np-hit">{t('C00.contact.github')}</Link>
                     <CopyEmailButton variant="ghost" size="sm" state={state} onCopy={copy} />
                   </HStack>
                 </VStack>
@@ -151,15 +155,15 @@ function Contact({ words }: { words?: ContactWords }) {
                 <HStack gap={4} hAlign="between" vAlign="end" wrap="wrap">
                   <Text type="note" color="secondary">{person.title} · {person.place}</Text>
                   <Link
-                    href="#top"
+                    href={routeWith('section', null, hash)}
                     type="supporting"
                     color="secondary"
+                    className="np-hit"
                     label={t('C00.contact.top.aria')}
                     onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                       e.preventDefault()
-                      window.scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' })
-                      document.querySelector<HTMLElement>('main h1')?.setAttribute('tabindex', '-1')
-                      document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
+                      goToTop()
                     }}
                   >
                     {t('C00.contact.top')}

@@ -1,24 +1,26 @@
-import { useRef } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Selector } from '@astryxdesign/core/Selector'
-import { VStack } from '@astryxdesign/core/Stack'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Tab, TabList } from '@astryxdesign/core/TabList'
 import { Text } from '@astryxdesign/core/Text'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import { t } from '~/content/copy'
 import { filterTags, publicStudies, tagById } from '~/content/site'
 import { tileLabel } from './Home'
-import { useMasonry } from './play'
 import { parseHash, scrollToContact, useHash, useIsPhone, usePageDescription } from './shared'
 import { Page, Shell } from './Shell'
 import { ownRatio, WorkTile } from './parts'
 
 const href = (tag: string | null) => (tag ? `#/work?tag=${tag}` : '#/work')
 const nn = (n: number) => String(n).padStart(2, '0')
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /**
+ * f-10: the gallery is a grid of rows (`np-index`), no longer a masonry: every cover has one shape, so the masonry only left the list
+ * ragged (audit W1). With Vibe coding set the title is "experiments", the nav's own name (W3).
+ *
  * Work index, from Astryx's mixed-gallery template (owner 2026-12-10): a header (VStack gap 2) over the gallery (VStack gap 6), the
  * gallery a masonry of three columns at a 12px gutter that drops to one column when its container is 720px or less, tiles in
  * AspectRatio frames at the picture's own ratio with the theme's element radius, each captioned (title and three tags). The first
@@ -36,19 +38,19 @@ export function Work({ tag }: { tag: string | null }) {
   const items = known ? all.filter((s) => s.tags.includes(known.id)) : all
   const unknownLabel = tag ? tagById(tag)?.label ?? tag : ''
   const go = (v: string | null) => { window.location.hash = href(v && v !== 'all' ? v : null).slice(1) }
-  const grid = useRef<HTMLDivElement>(null)
-  useMasonry(grid, [tag, isPhone, all.length])
+  const vibeSet = known?.id === 'vibe-coding'
+  // W1: the works that open the list larger (rows of two), so every row below is full (rows of three) and the list ends level.
+  const lead = items.length % 3 === 2 ? 2 : items.length % 3 === 1 ? (items.length >= 4 ? 4 : 1) : 0
   usePageDescription(t('C01.work.page.description'))
 
   return (
-    <Shell screen={tag === 'vibe-coding' ? 'experiments' : 'work'} title={known ? known.label : t('C01.work.page.title')}>
+    <Shell screen={tag === 'vibe-coding' ? 'experiments' : 'work'} title={vibeSet ? cap(t('C01.work.title.vibe')) : known ? known.label : t('C01.work.page.title')}>
       <Page gap={6}>
-        <VStack gap={2}>
-          <div className="np-grid np-trio">
-            <Text type="note" color="secondary">{t('C01.work.label')}</Text>
-            {all.length > 0 && (
-              <Text type="large" color="secondary">{t(known?.id === 'vibe-coding' ? 'C01.work.line.vibe' : 'C01.work.line')}</Text>
-            )}
+        {/* W2: the label, then the title with its count beside it, then the one line under the title on its column. */}
+        <VStack gap={3}>
+          <Text type="note" color="secondary">{t('C01.work.label')}</Text>
+          <HStack gap={4} vAlign="end" wrap="wrap">
+            <Heading level={1} type="display-1">{vibeSet ? t('C01.work.title.vibe') : known ? known.label.toLowerCase() : t('C01.work.title')}</Heading>
             {all.length > 0 && (
               <Text type="note" color="secondary" hasTabularNumbers>
                 {known
@@ -56,8 +58,12 @@ export function Work({ tag }: { tag: string | null }) {
                   : t('C01.work.count', { nn: nn(tag ? 0 : items.length) })}
               </Text>
             )}
-          </div>
-          <Heading level={1} type="display-1">{known ? known.label.toLowerCase() : t('C01.work.title')}</Heading>
+          </HStack>
+          {all.length > 0 && (
+            <VStack maxWidth={640}>
+              <Text type="large" color="secondary">{t(vibeSet ? 'C01.work.line.vibe' : 'C01.work.line')}</Text>
+            </VStack>
+          )}
         </VStack>
         <VisuallyHidden role="status" aria-live="polite">
           {all.length > 0 && (!tag || known) ? t('C01.work.status', { n: items.length, total: all.length }) : ''}
@@ -99,10 +105,12 @@ export function Work({ tag }: { tag: string | null }) {
           />
         ) : (
           <div className="np-gallery">
-            <div className={items.length === 4 || items.length === 2 ? 'np-masonry np-masonry--pairs' : 'np-masonry'} ref={grid}>
+            {/* f-09: the tiles' titles are h3 (their look); a heading of the list between the page's h1 and them keeps the levels whole. */}
+            <VisuallyHidden as="h2">{t('C01.work.list.heading')}</VisuallyHidden>
+            <div className="np-index">
               {items.map((s, i) => (
-                <div key={s.slug} className={i === 0 && (items.length === 3 || items.length > 4) ? 'np-masonry-lead' : undefined}>
-                  <WorkTile s={s} ratio={ownRatio(s)} headingLevel={2} label={tileLabel(s, 'C01.work.tile.aria')} />
+                <div key={s.slug} className={i < lead ? 'np-index-lead' : undefined}>
+                  <WorkTile s={s} ratio={ownRatio(s)} label={tileLabel(s, 'C01.work.tile.aria')} />
                 </div>
               ))}
             </div>

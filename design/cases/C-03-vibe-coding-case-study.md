@@ -25,7 +25,7 @@ Fails: the recording does not load → its frame shows the caption and a link to
 
 | Screen | Route | State | Shows |
 |---|---|---|---|
-| Vibe case | `#/case/<slug>` | populated | C-02 head and cover; What was built: one-line, live link, the recording's poster (the cover's still) with its length and what to watch for; one plain sentence on what an agent is here; what the agents did / what I did by hand (side by side at 1440, stacked at 390); the setup; then the body |
+| Vibe case | `#/case/<slug>` | populated | C-02 head and cover; What was built: one-line, live link, the recording's poster (its own poster frame, f-08; the cover stays on the head) with its length, captions on, what to watch for and, when the interface is Thai, C03.rec.thai; on Studio 44, VA and NRV the four key screens of the recording as figures in the body, two side by side, opening large in the viewer; one plain sentence on what an agent is here; what the agents did / what I did by hand (side by side at 1440, stacked at 390); the setup; then the body |
 | | `#/case/<slug>` | recording loading | poster kept, the play control marked as loading |
 | | `#/case/<slug>` | recording playing | the video playing in place, controls, captions on |
 | | `#/case/<slug>` | recording only | no live link; one line saying why it is not open (made for an employer, or a desktop app) |
@@ -34,7 +34,7 @@ Fails: the recording does not load → its frame shows the caption and a link to
 
 ## Rules
 
-- R1 A Vibe coding case study shows a live link, a recording, or the slot "recording to come" until its recording exists (owner 2026-12-10); a missing recording never holds it back (C-06 lists it under to come).
+- R1 A Vibe coding case study shows a live link, a recording, or the slot "image to come" until its recording exists (all four have their recording since f-10) (owner 2026-12-10); a missing recording never holds it back (C-06 lists it under to come).
 - R2 "What the agents did" and "What I did by hand" are both required and both name concrete things (a screen, a check, a decision), never a share in percent.
 - R3 A live link opens in a new tab and shows dummy data only. A prototype made for a client or employer is shown by recording unless the owner marks it cleared. The Virtual Agent prototype and Studio 44 are recording only (decisions 2026-12-09); Studio 44's recording and screens show no name, face or clip of the friend, who has agreed.
 - R4 The recording never autoplays and never loads before the reader asks (C-00 R7); it has captions and a stated length.
@@ -46,15 +46,16 @@ Fails: the recording does not load → its frame shows the caption and a link to
 
 | Key | Text | Where |
 |---|---|---|
-| C03.built.agent | Here, an agent is an AI assistant given one job. | block "What was built", one plain sentence under the one-line, above the two lists; same on every Vibe case |
+| C03.built.agent | Here, an agent is an AI assistant given one job. | block "What was built"; f-10: set as the first sentence of the section's text, or as a caption under the recording, never alone between sections (audit C3); same on every Vibe case |
 | C03.rec.label | Recording | accessible name of the recording's frame (group) |
 | C03.rec.play | Watch the recording | play control on the poster, visible text and name; nothing loads or plays before it is pressed (R4); the smoke clicks this text |
 | C03.rec.length | {length} | beside the play control, as m:ss, for example "1:45"; always shown (R4) |
-| C03.rec.captions | captions on | after the length, a small label, shown when the file has captions |
-| C03.rec.watch.atelier | Watch for: a brief turning into a plan, then a built case and its review. | line under the poster on Atelier; one line of what to look for |
-| C03.rec.watch.studio-44 | Watch for: a clip going from raw file to the review of kept and dropped sentences. | line under the poster on Studio 44 |
-| C03.rec.watch.va-prototype | Watch for: a flow drawn, a test call, a campaign sent for approval. | line under the poster on the Virtual Agent prototype |
-| C03.rec.watch.nrv-knowledge | Watch for: a question, its answer with sources, then the dashboard. | line under the poster on NRV Knowledge |
+| C03.rec.captions | no sound · captions on | f-10, changed from "captions on": after the length, a small label, for example "0:39 · no sound · captions on" |
+| C03.rec.silent | no sound | f-10, new: the same label for a file with no captions |
+| C03.rec.watch.atelier | Watch for: the board, one case file, the built page, then the view I decide from. | f-10, changed (the recording of 33 seconds exists): line under the poster on Atelier; one line of what to look for |
+| C03.rec.watch.studio-44 | Watch for: a clip going from the AI’s draft to the review of kept and dropped sentences, then the render. | line under the poster on Studio 44 |
+| C03.rec.watch.va-prototype | Watch for: a greeting edited on the canvas, then a test call that explains each decision. | line under the poster on the Virtual Agent prototype |
+| C03.rec.watch.nrv-knowledge | Watch for: a question, its answer with sources, then the dashboard and the case behind it. | line under the poster on NRV Knowledge |
 | C03.rec.poster.alt | Still from the recording. Press play to watch. | alt text of the poster; the recording's own description is the figure's alt in the content source, not repeated |
 | C03.rec.video.aria | Recording: {title} | accessible name of the video element once it plays |
 | C03.rec.loading | Loading the recording | name of the play control while the file loads (poster kept, spinner on the control); read aloud once |
@@ -65,7 +66,7 @@ Fails: the recording does not load → its frame shows the caption and a link to
 | C03.rec.failed.line | Check your connection and try again, or open the file. | under that title |
 | C03.rec.failed.retry | Try again | button in the failed frame; loads once more |
 | C03.rec.failed.file | Open the recording file | link in the failed frame to the MP4, in a new tab |
-| C03.rec.tocome | recording to come | slot label while no file exists: reuses C00.slot.image with what = "recording", read as C00.slot.aria; no play control and no length shown |
+| C03.rec.tocome | image to come | f-10, changed from "recording to come": slot label while no file exists: reuses C00.slot.image, read as C00.slot.aria; no caption, no play control, no length. No case has this slot once Atelier's recording is wired |
 | C03.only.employer | Shown as a recording only: the platform is an employer’s product. | one line in the block, Virtual Agent prototype (recording only); replaces the live link |
 | C03.only.client | Shown as a recording only: it was made for a restaurant chain. | one line in the block, NRV Knowledge |
 | C03.only.desktop | Shown as a recording only: it is a desktop app. | one line in the block, Studio 44 |
@@ -76,10 +77,46 @@ Fails: the recording does not load → its frame shows the caption and a link to
 | C03.split.label | Who did what | accessible name of the group that holds the two lists; the two headings are the content's "What the agents did" and "What I did by hand" |
 | C03.rec.seek | Position in the recording | accessible name of the position slider while the recording plays |
 | C03.rec.fullscreen | Full screen | icon button beside the position while the recording plays |
+| C03.rec.captions.toggle | Captions | f-09: name of the captions toggle while the recording plays |
 | C03.state.label | (state) recording player | label of the state page `#/state/recording`, test clip only |
 | C03.state.title | Recording player, test clip | heading and tab title of the state page |
 | C03.state.caption | A six-second test clip to show the player. It is not from any case study. | caption of the test clip on the state page |
 | C03.state.watch | Watch for: the lime mark going round the desk. | watch line of the test clip on the state page |
+| C03.rec.thai | The interface is in Thai; captions describe each step. | one line under the caption of each recording whose interface is Thai (Studio 44, VA, NRV), shown once a file exists |
+| C03.still.va-prototype.1.alt | The flow canvas of a voice-bot playbook, in Thai: steps joined by their exits, an add-a-step panel on the left and the agent settings on the right. Dummy data. | f-10, tightened: alt text of still 1 of the va-prototype recording, a figure in its body (`public/recordings/va-prototype/still-1.jpg`) |
+| C03.still.va-prototype.1.caption | The canvas: each step is a card, its exits drawn as lines. Dummy data. | f-10: caption of still 1 |
+| C03.still.va-prototype.2.alt | A Say step selected on the canvas, its settings open on the right while the greeting is edited. The card shows the new words. | f-10, tightened: alt text of still 2 (`still-2.jpg`) |
+| C03.still.va-prototype.2.caption | Edit a step in the side panel and its card changes as you type. | f-10, tightened: caption of still 2 |
+| C03.still.va-prototype.3.alt | A test call in the browser: the canvas marks the steps passed, and the side panel lists what the AI said and what the system decided. | f-10, tightened: alt text of still 3 (`still-3.jpg`) |
+| C03.still.va-prototype.3.caption | A test call: what the AI says and what the system decides are listed apart. | f-10, tightened: caption of still 3 |
+| C03.still.va-prototype.4.alt | The end of a test: the whole flow zoomed out, and the side panel showing where the call ended and the data collected. | f-10, tightened: alt text of still 4 (`still-4.jpg`) |
+| C03.still.va-prototype.4.caption | The test ends with where the call finished and the data it collected. | f-10: caption of still 4 |
+| C03.still.studio-44.1.alt | The clip list, in Thai: the clip to continue, the clips due first, and every clip with its step, draft length against target and due time. Mock data. | f-10, tightened: alt text of still 1 of the studio-44 recording, a figure in its body (`public/recordings/studio-44/still-1.jpg`) |
+| C03.still.studio-44.1.caption | The clip list: where each clip stands and what is due first. Mock data. | f-10: caption of still 1 |
+| C03.still.studio-44.2.alt | Step three, the review: each sentence of the clip with its time, kept or dropped with a reason, and a preview on the right. The draft runs 34.7 seconds against a 30-second target. | f-10, tightened: alt text of still 2 (`still-2.jpg`) |
+| C03.still.studio-44.2.caption | The review: each sentence kept or dropped, with the AI’s reason. The draft is 4.7 seconds over. | f-10: caption of still 2 |
+| C03.still.studio-44.3.alt | The same review after the suggested cut was accepted: one more sentence marked as cut by the creator, the draft at 31.1 seconds, and a note with an undo. | f-10, tightened: alt text of still 3 (`still-3.jpg`) |
+| C03.still.studio-44.3.caption | After one suggested cut: 1.1 seconds over, and the cut can be undone. | f-10, tightened: caption of still 3 |
+| C03.still.studio-44.4.alt | The render step finished: the vertical video on the left, what is still open before posting in the middle, the file and its actions on the right. | f-10, tightened: alt text of still 4 (`still-4.jpg`) |
+| C03.still.studio-44.4.caption | Rendered: the file, and what is left to do before posting. | f-10, tightened: caption of still 4 |
+| C03.still.nrv-knowledge.1.alt | A chat on a phone, in Thai: a staff member asks what to check when the freezer is not cold. The assistant answers in four steps and lists two sources, a procedure and a past case that only managers can open. Dummy data. | f-10, tightened: alt text of still 1 of the nrv-knowledge recording, a figure in its body (`public/recordings/nrv-knowledge/still-1.jpg`) |
+| C03.still.nrv-knowledge.1.caption | An answer in the chat, with its two sources under it. Dummy data. | f-10: caption of still 1 |
+| C03.still.nrv-knowledge.2.alt | The procedure opened on the phone at page 3 of 8, with the five lines used in the answer highlighted. | f-10: alt text of still 2 (`still-2.jpg`) |
+| C03.still.nrv-knowledge.2.caption | The source, opened at the cited page with the lines used highlighted. | f-10: caption of still 2 |
+| C03.still.nrv-knowledge.3.alt | The executive dashboard, in Thai: open cases, problems seen in several branches, the week’s counts, overdue cases by branch and the most common problems. Dummy data. | f-10, tightened: alt text of still 3 (`still-3.jpg`) |
+| C03.still.nrv-knowledge.3.caption | The dashboard: a problem that repeats across branches shows early. Dummy data. | f-10: caption of still 3 |
+| C03.still.nrv-knowledge.4.alt | A closed case: its fix, a new door seal, the branch and dates, closed by the AI, and the three branch-group messages it came from. Dummy data. | f-10, tightened: alt text of still 4 (`still-4.jpg`) |
+| C03.still.nrv-knowledge.4.caption | A case closed from the branch group’s own messages. Its fix now answers the next question. | f-10, tightened: caption of still 4 |
+| C03.still.atelier.board.alt | The Atelier board: seven cases in a table, each with its size and its status, and the order they are built in. | f-10, new: alt of `app/recordings/atelier/figure-board.jpg`, a figure in the body of Atelier; written from the owner's description, the image was not opened |
+| C03.still.atelier.board.caption | The board: seven cases, each sized and marked with where it stands, and the order they are built in. | f-10, new: caption of the board figure |
+| C03.still.atelier.case.alt | One case file open: its flow, the states of its screens and its test steps, all in one document. | f-10, new: alt of `figure-case.jpg` |
+| C03.still.atelier.case.caption | One case, one file: the flow, the states and the test steps that run to its end. | f-10, new: caption of the case figure |
+| C03.still.atelier.review.alt | A built page beside the critic’s findings, each marked must or should. | f-10, new: alt of `figure-review.jpg` |
+| C03.still.atelier.review.caption | A built page next to the critic’s findings. A finding marked must is fixed before the case merges. | f-10, new: caption of the review figure |
+| C03.still.atelier.directions.alt | The three key screens of the chosen look, side by side. | f-10, new: alt of `figure-directions.jpg` |
+| C03.still.atelier.directions.caption | The three key screens of the chosen look. Every later screen is judged against them. | f-10, new: caption of the directions figure |
+| C03.rec.atelier.alt | Recording of 33 seconds from one Atelier run: the board, a case file, the built page and the view I work from. | f-10, changed: alt of the Atelier recording (was "a brief, the plan, the build of a case and its review") |
+| C03.rec.atelier.caption | Four views from one run, 33 seconds. | f-10, changed from "One run, from brief to review." (it was more than the file shows) |
 
 ## Smoke
 
@@ -88,8 +125,28 @@ Fails: the recording does not load → its frame shows the caption and a link to
   { "goto": "#/case/atelier" },
   { "see": "What the agents did" },
   { "see": "What I did by hand" },
-  { "see": "recording to come" },
   { "see": "My part" },
+  { "see": "0:33 · no sound · captions on" },
+  { "see": "The board: seven cases, each sized and marked with where it stands, and the order they are built in." },
+  { "gone": "image to come" },
+  { "click": "Watch the recording" },
+  { "see": "Pause" },
+  { "goto": "#/case/va-prototype" },
+  { "see": "The interface is in Thai; captions describe each step." },
+  { "see": "0:39 · no sound · captions on" },
+  { "see": "The canvas: each step is a card, its exits drawn as lines. Dummy data." },
+  { "click": "Watch the recording" },
+  { "see": "Pause" },
+  { "goto": "#/case/studio-44" },
+  { "see": "The interface is in Thai; captions describe each step." },
+  { "see": "The review: each sentence kept or dropped, with the AI’s reason. The draft is 4.7 seconds over." },
+  { "click": "Watch the recording" },
+  { "see": "Pause" },
+  { "goto": "#/case/nrv-knowledge" },
+  { "see": "The interface is in Thai; captions describe each step." },
+  { "see": "An answer in the chat, with its two sources under it. Dummy data." },
+  { "click": "Watch the recording" },
+  { "see": "Pause" },
   { "goto": "#/state/recording" },
   { "click": "Watch the recording" },
   { "see": "Pause" },
@@ -122,8 +179,12 @@ Fails: the recording does not load → its frame shows the caption and a link to
 - uid: on Studio 44, VA and NRV the body's "shown as a recording" sentence is not shown; the C03.only line under the recording says it once. The "watch for" line shows only once a file exists (it is about what plays).
 - uid: "live only" (C03.live.*) is built and shown only on the state page (`?show=live`, dummy address), since no case has a live link.
 - f-01: the play control is a secondary Button like Pause, no lime fill (written into direction.md); the pair's agent definition is left out when the body already says what an agent is (Atelier).
+- f-08: the recordings of Studio 44, VA and NRV are in (`public/recordings/<slug>.mp4`, `.vtt`, `-poster.jpg`, made by COMMAND, checked for names, paths and the client's brand); their poster is the recording's own frame, captions on by default; Atelier stays "recording to come". The slot frame takes the recording's 16:10 so nothing is cropped.
+- f-08: each recording's four key screens are figures in the body where the text talks about them, in pairs so the page is not a wall of screenshots (VA: canvas and a step opened, then the test and its end, between the two halves of the canvas paragraph; Studio 44: the clip list and the render under the four steps, the review before and after one cut in The review; NRV: dashboard and a closed case under the brief in Problem (the poster is the dashboard, so not right under it), the two phone screens at the reading measure in Trust). The page loads a 1920-wide copy, the viewer the 2880 original. The empty slots "flow canvas", "review screen" and "answer and its source" are filled by them.
+- f-08: the recording alt, caption and watch line of VA said "a campaign sent for approval", which the recording does not show; they now say what plays (edit a step, test the flow). Studio 44 and NRV alts follow the recording the same way. [draft]
 - f-02 (owner 2026-12-10): the VA prototype case study no longer mentions the logo or logomark; "Made the brand" became "Gave the interface its voice" (the voice only), so the two by-hand lists stay five and five. [draft]
-
+- f-10 (uid): Atelier has its recording (0:33, no sound, captions on; poster, captions.vtt) after the first paragraph, and four stills (board, case file, review, directions) as two pairs in "the run" where the text speaks of each. No experiment shows "to come" now; the smoke checks the player and that no slot remains.
+- f-10 (uid): the caption of a recording is one paragraph (caption, Watch for, note); the length line says "no sound · captions on".
 
 ## Review notes
 

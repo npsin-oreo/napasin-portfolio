@@ -12,7 +12,7 @@ This is the one page template for every case study in `board.md` → Content inv
 
 ## Flow
 
-1. Reader arrives from a tile, a project page, a next link or a shared address → the cobalt head: all work, three tags, title, author line, what it is, the result, the credit (my part, project, worked with, skills); below it on the ground the cover · Case study / populated
+1. Reader arrives from a tile, a project page, a next link or a shared address → the short cobalt head: all work, three tags, title, author line; right under it on the ground what it is, the result, the credit (my part, project, worked with, skills); then the cover · Case study / populated
 2. Reader scrolls, or picks a section in the rail → the body: the owner's sections (overview, problem, solution or design approach, flow or final design or prototype, result, what I learned; a case may skip or rename one), figures with captions, points and the result's stations on a cobalt panel · Case study / populated
 3. Reader picks a figure (a blueprint, a screen flow) → it opens larger over the page; it can be zoomed and panned at 390; close, Esc or the phone's back gesture return to the same scroll point · Figure enlarged
 4. Reader reaches the end → "More from <project>" with the project's other public case studies, then the next case study, then a one-line link to Services, then the contact band (C-00) · Case study / populated
@@ -27,9 +27,9 @@ Fails: a figure that fails to load uses Figure / failed (C-00); a link to a case
 
 | Screen | Route | State | Shows |
 |---|---|---|---|
-| Case study | `#/case/<slug>` | populated | cobalt head: ← all work, three tags (discipline and domain link to `#/work?tag=`), title, author line, what it is, "Result." and the result, credit row; cover; at 1440 the Outline rail (3 columns, sticky) and the body (9 columns, text at 640, figures, points and stations at the full nine); end: more from the project, next (title and cover), Services line, contact band |
-| | `#/case/<slug>` at 390 | populated | one column, no rail; the head stacks; figures at full width, tap to enlarge |
-| | `#/case/<slug>` | images to come | every figure not made yet, and the cover if not made yet, kept in place as Image slot / to come (C-00 R5) with its caption |
+| Case study | `#/case/<slug>` | populated | short cobalt head (f-06): ← all work, three tags (discipline and domain link to `#/work?tag=`), title, author line; on the ground under it what it is, "Result." and the result (six columns) beside the credit row (five); cover; at 1440 the Outline rail (3 columns, sticky) and the body (9 columns, text at 640, figures, points and stations at the full nine); end: more from the project, next (title and cover), Services line, contact band |
+| | `#/case/<slug>` at 390 | populated | one column, no rail; the head stacks (cobalt about 35 % of the first screen), what it is, the result and the credit stack under it on the ground; figures at full width, tap to enlarge |
+| | `#/case/<slug>` | images to come | every figure not made yet kept in place as the short Image slot / to come band, no caption (C-00 R5, f-10); today: the exam-room photo (clinic) and delivery contexts (PresScribe) |
 | | `#/case/<slug>` | reduced motion | the cover shows its still (C-00 R12); sections appear in place |
 | | `#/case/<slug>` | fact left out | a credit or head field whose fact is to settle (a year, a number) is left out with its label; the row closes up (C-00 R2) |
 | | `#/case/<slug>` | no project known | no project field, no "More from", no project link (today: Symptom Checker, F-34); next, Services and contact still end the page |
@@ -44,7 +44,7 @@ Fails: a figure that fails to load uses Figure / failed (C-00); a link to a case
 
 - R1 No reading time in minutes is shown anywhere on the site (owner 2026-12-10). The owner view counts the words of each body.
 - R2 Length: 500 to 1,400 words of body (owner 2026-12-09); outside it the case study cannot be published (C-06 shows why). A case study may read in 3 to 5 minutes; nothing blocks on it (owner 2026-12-10).
-- R3 The head always holds what it is, my part, the result and the tags (AC-04). "My part" comes before "Worked with". When the result's number is a fact to settle, the result is stated in words with no number; it is never left empty. Today that is 1 and 6. Once the owner settles the fact, the number may join the words.
+- R3 The head and the lines right under it (f-06) always hold what it is, my part, the result and the tags (AC-04). "My part" comes before "Worked with". When the result's number is a fact to settle, the result is stated in words with no number; it is never left empty. Today that is 1 and 6. Once the owner settles the fact, the number may join the words.
 - R4 Dates, numbers, roles and team lines come from `board.md` → Facts (C-00 R2); the body refers to a fact by id, it does not retype it.
 - R5 A project page exists only for a project with two or more public case studies (today: PresScribe). Otherwise the project name is plain text, there is no "More from", its years and team show in the head, and `#/project/<slug>` answers Not found.
 - R6 Next: the next public case study in the owner's order; after the last, the first; never the one being read. It sits on the ground, not on cobalt, so it does not run into the contact band.
@@ -54,7 +54,7 @@ Fails: a figure that fails to load uses Figure / failed (C-00); a link to a case
 - R10 Every case study ends with the same one-line link to Services before the contact band (AC-11).
 - R11 The credit row (role, scope, worked with, skills) of 1 to 5 is fact F-33; the project-wide role and team (F-20 to F-23) show on the project page. 5 uses only its own row: no KindMore role or team line (owner: not a KindMore project).
 - R12 A figure that redraws a real document (the nurses' handover sheet in 4) shows dummy data only and is captioned as a redraw.
-- R13 The cover follows C-00 R12: it sits just below the head, so on the first screen at 1440 its still loads with the page and the GIF starts after the text.
+- R13 The cover follows C-00 R12: it sits just below the head, so on the first screen at 1440 its still loads with the page and the video starts after the text.
 
 ## Copy
 
@@ -66,16 +66,24 @@ Fails: a figure that fails to load uses Figure / failed (C-00); a link to a case
 | C02.case.author | By Napasin Intarayotha, Product & Service Designer | head, under the title (F-13) |
 | C02.case.what | {what it is, one or two sentences} | head, first line under the author; each case study carries its own in the content source (`what`) |
 | C02.case.result.label | Result. | head, before the result line; the line is the content's `resultLong`, or a settled fact |
-| C02.case.credit.part | My part | credit row label; the value is the role only (R3, F-33) |
+| C02.case.credit.part | My part | credit row label; f-10: the value is one or two sentences of what I did when the study has them (`part`, rows C02.part.*), else the role title (R3, F-33) |
+| C02.part.clinic-from-zero | I was the only designer on the team. I led the service blueprint, then designed the clinic system, the staff tools and the LINE account patients use after the visit. | f-10, new: My part of Designing a Clinic from Zero (F-20, settled; "the team" = F-21). No year: F-02 is unsettled |
+| C02.part.presscribe-clinical-notes | I was the only designer on PresScribe. I owned its UX and UI, the design system, the note formats and the integration with hospital systems. | f-10, new: My part of Turn Voices into Clinical Notes (F-22) |
+| C02.role.rule | Titles in Title Case; no "and" lists in lower case | f-10, new rule for the role title where no sentence exists: Service Designer, Product Designer, Product and Brand Designer, Designer and Team Lead, Designer and Product Owner, Designer |
+| C02.role.atelier | Designer and Team Lead | f-10, changed from "Designer and lead of the team": My part of Designing How Design Works |
+| C02.role.va-prototype | Product and Brand Designer | f-10, changed from "Product and brand designer" (F-25) |
+| C02.role.studio-44 | Designer and Product Owner | f-10, changed from "Designer and product owner" |
 | C02.case.credit.project | Project | credit row label; the value is the project name, a link only when R5 allows; the label and the field are left out when no project is known |
 | C02.case.credit.with | Worked with | credit row label; the value is the list, in the owner's order |
 | C02.case.credit.skills | Skills | credit row label |
-| C02.case.credit.years | Years | credit row label, only when a project has no page of its own and its years are settled (R5) |
+| C02.case.credit.years | Years | credit row label, only when a project has no page of its own and its years are settled (R5); f-11: no longer shown, replaced by C02.case.credit.when |
+| C02.case.credit.when | When | f-11, new: credit row label for the project's dates, same condition (R5); the value is the settled fact, KindMore F-02 "Late 2024" (owner 2026-12-11) on Designing a Clinic from Zero. Not on Clinic's Operating Interface (unwritten) |
 | C02.case.credit.team | Team | credit row label, same condition (the team line of the facts list) |
 | C02.case.rail.label | On this page | name and visible label of the outline rail at 1440 |
-| C02.case.section.label | ({nn}) {section} | mono label above each section heading, section name lower-case, for example "(01) overview", "(03) design approach"; the name is the section's `label` in the content source |
+| C02.case.onpage | on this page | f-09: the sticky Button at 390 that opens the outline in a sheet |
+| C02.case.section.label | ({nn}) {section} | mono label above each section heading, section name lower-case except the word "I", which keeps its capital: "(01) overview", "(03) design approach", "(06) what I learned", "(03) what I did by hand" (f-10) |
 | C02.case.section.learned | What I learned | heading and rail entry of the last section; capital I |
-| C02.case.figure.hint | Tap to enlarge | caption hint under a figure at 390 only; the figure's name stays "Open larger: {alt}" (C00.figure.open) |
+| C02.case.figure.hint | Tap to enlarge | caption hint at 390 only, in secondary ink (lime only while pressed), under the first figure of a page only; the figure's name stays "Enlarge: {alt}" (C00.figure.open). Same word as the cursor pill (f-10) |
 | C02.case.figure.dummy | Dummy data. | last words of every caption of a screen, a redrawn document or a prototype (R7, R12); the captions themselves are in the content source |
 | C02.case.more.label | (more from {project}) | mono label above the project's other case studies |
 | C02.case.more.heading | More from {project} | heading of that list; shown only when the project has another public case study |
@@ -103,6 +111,20 @@ Fails: a figure that fails to load uses Figure / failed (C-00); a link to a case
 | C02.project.presscribe.desc | PresScribe, an AI medical scribe: two case studies, one for doctors and one for nurses. | page description for search and link previews |
 | C02.project.outcome.line | {the outcome facts of the project, read from the facts list} | project page; for PresScribe "30,000+ cases documented · 40+ hospitals · App Store and Google Play" (F-24) |
 | C02.page.description | {the case study's `what`} | page description of each case study, in place of C00.shell.page.description |
+| C02.clinic.we.1 | The research asked what people expect from a clinic: when they seek care, where they go, why they choose it, and what their journey looks like. It took the question into the local community, into public and private hospitals, and across different healthcare coverage systems. | f-10, replaces the first paragraph of section "problem" in `clinic` (was "We asked … We took the question …"); says what was done without claiming who |
+| C02.clinic.we.2 | KindMore wasn’t trying to compete with hospitals on breadth of care. Its position is a different trade-off: accessible pricing, predictable speed, and personal care for everyday health needs. | f-10, replaces the last paragraph of "problem" (was "We positioned it around …") |
+| C02.clinic.we.3 | I led the service blueprint. Using it and the patient journey, the team and I identified unnecessary steps in the existing flow, and I redesigned the backstage process into a leaner, more efficient registration system. | f-10, replaces the paragraph of section "solution" (was "Using the service blueprint … we identified … and redesigned …"; F-20: led the blueprint, owned the clinic system) |
+| C02.clinic.we.4 | Research led to a shorter registration flow, with Thai ID card readers and separate paths for Thai and international patients, so staff no longer waste time searching through irrelevant fields. | f-10, replaces the first point text of "flow" (was "Research led us to shorten …") |
+| C02.clinic.we.5 | So the team and I timed the visit at every station, and I worked on the stages around the consultation, not the consultation itself. | f-10, replaces the second paragraph of "result" (was "So we timed … and worked on …"; F-20: measurement with the wider team) |
+| C02.presscribe.result.stores | Available on the App Store and Google Play. | f-10, new: one body line under the two figures of the result panel of Turn Voices into Clinical Notes. The third item "App Store and Google Play / where doctors can get it" is removed from `stations`; the panel shows only 30,000+ cases documented and 40+ hospitals (F-24) |
+| C02.atelier.result | A brief becomes a prototype people can click, with a check at every stop. | f-10, changed from "Shown as a recording of one run, from brief to review": the Study `result`, which home, the index and Services (the proof of offer 4) show |
+| C02.atelier.result.long | A brief becomes a prototype people can click, with every case checked before and after it is built. The recording shows four views from one run: the board, a case file, the built page and the view I work from. | f-10, changed: `resultLong` of Atelier; the recording now exists and is 33 seconds, so the sentence says what it shows and not "one run from brief to review" |
+| C02.figure.symptom-checker.1.alt | A diagram of the reframe: the first concept, which collected prescreen information for the clinic, beside the flow after research, which helps the patient understand symptoms and decide whether to seek care. | f-10: alt of `figma-exports/symptom-checker/figure-1.jpg` (section "reframe"); written from the study text, the image was not opened |
+| C02.figure.symptom-checker.1.caption | From a tool that saves the clinic work to one that helps the patient decide. | f-10: caption of figure 1 of symptom-checker |
+| C02.figure.symptom-checker.2.alt | Nine screens of the prototype in order, from the first symptom question to the summary and the next step. Dummy data. | f-10: alt of `figma-exports/symptom-checker/figure-2.jpg` (section "flow") |
+| C02.figure.symptom-checker.2.caption | The flow in nine screens, from the first symptom to a summary and a next step. Dummy data. | f-10: caption of figure 2 of symptom-checker |
+| C02.figure.nursing-handover.2.alt | The handover prototype: a shift’s information captured, structured into a summary, reviewed by the nurse and handed over. Dummy data. | f-10: alt of `figma-exports/nursing-handover/figure-2.jpg` (section "prototype") |
+| C02.figure.nursing-handover.2.caption | The prototype, from a whole shift to a summary the next nurse can act on. Dummy data. | f-10: caption of figure 2 of nursing-handover |
 
 Page titles reuse C00.shell.page.title with the case study's or the project's name. The bodies of the case studies (section headings, paragraphs, points, stations, alt texts and captions of every figure) are not rows here: they are written in the content source (`app/apps/napasin-portfolio/src/content/site.ts` for `clinic-from-zero`, `src/content/studies/` for the others) and are not repeated. Not repeated from C-00 either: not found, figure failed, image slot, contact band, cover alt text rules.
 
@@ -125,12 +147,26 @@ Page titles reuse C00.shell.page.title with the case study's or the project's na
   { "see": "My part" },
   { "gone": "More from" },
   { "goto": "#/project/kindmore" },
-  { "see": "This page is not here" }
+  { "see": "This page is not here" },
+  { "goto": "#/case/clinic-from-zero" },
+  { "click": "flow" },
+  { "at": "#/case/clinic-from-zero?section=flow" },
+  { "reload": true },
+  { "at": "#/case/clinic-from-zero?section=flow" },
+  { "inview": "Where the time went, and what we changed" },
+  { "click": "result" },
+  { "back": true },
+  { "at": "#/project/kindmore" },
+  { "goto": "#/case/presscribe-clinical-notes" },
+  { "see": "image to come" },
+  { "see": "Available on the App Store and Google Play." },
+  { "see": "A Smarter Symptom Checker" }
 ]
 ```
 
 ## Assumptions
 
+- f-11: the credit item for a project's dates is labelled "When", not "Years", because the owner's value is a time ("Late 2024"), not a span; the project page label C02.project.years stays until a project with a page has settled dates.
 - A project with two or more public case studies gets its own page, because a project is where the dates, team and outcome live once.
 - Reading pace 200 words a minute and 15 seconds a figure, so 500 to 1,400 words with 6 to 10 figures lands at 5 to 10 minutes.
 - The page follows the owner's anatomy from Figma (back, three tags, title, anchors, credit row, sections, what I learned); the Outline rail serves as the anchors. One voice, one move per case study is `uwd`'s job.
@@ -143,7 +179,7 @@ Page titles reuse C00.shell.page.title with the case study's or the project's na
 - The clinic's measure figure moves from required to optional and owed: the old file is a stock photo, and the Result's stations panel carries the point in words. Owner says yes, or the clinic case goes Draft until a real measure picture exists.
 - The LINE phone screen with a user name that may be a real patient's is not used; the LINE flow diagram is.
 - KindMore has one public case study (2 is Draft, 5 is not KindMore), so it has no project page and the clinic case shows no "More from"; PresScribe (3 and 4) is the one project page in the prototype.
-- The exam-room photo has a private person's face, so its place is an Image slot / to come ("photo to come: the exam room in use, with no faces").
+- The exam-room photo has a private person's face, so its place is an Image slot / to come band ("image to come"), no caption (f-10).
 - The project page shows its case studies as the same tiles as the index (cover, title, three tags), following the owner's "a tile is cover, title, three tags" and less text.
 - The first screen's tags link to the filtered index (discipline and domain); focus is a label (C-00 R3).
 - On the phone, the back gesture while a figure is enlarged closes the viewer and keeps the place, rather than leaving the case study.
@@ -161,7 +197,7 @@ Page titles reuse C00.shell.page.title with the case study's or the project's na
 - Build: the viewer is Astryx's Lightbox with its own zoom (pinch, double-tap, +/-, 0 to fit); it has no zoom buttons, zoom level or hint slot, so C02.viewer.zoomIn, zoomOut, reset, zoom.level and hint are not bound rather than drawn over Astryx's dialog. Its dialog name is set to C02.viewer.label and its Close to C02.viewer.close.
 - Build: opening a figure adds one history entry at the same address, so Back or the phone's back gesture closes the viewer and keeps the place; `#/case/<slug>?figure=<n>` opens the n-th picture of the body (a link to one figure; used for the review shot).
 - Build: "Tap to enlarge" shows at 390 only, after the caption, in the accent colour.
-- Build: a project with no page shows its team in the head from the facts list (KindMore: F-21); years are left out while F-01, F-02 are to settle. Virtual Agent's team (F-26) is not shown on va-prototype, because that team built the product, not the prototype.
+- Build: a project with no page shows its team in the head from the facts list (KindMore: F-21); years are left out while F-01 is to settle; f-11: F-02 is settled (late 2024, owner 2026-12-11), so Designing a Clinic from Zero shows "When: Late 2024". Virtual Agent's team (F-26) is not shown on va-prototype, because that team built the product, not the prototype.
 - Build: next and "More from" use the index's tile (cover, title, three tags) two across at 1440, so a 16:10 cover stays whole; the next tile's link is named "Next case study: {title}".
 - Build: a station whose title is a number (PresScribe's "30,000+", "40+") shows the title large in place of the station's index.
 - Build: the PresScribe screens figure uses the old cover (`presscribe-cover.png`, laptop and two phones), which is the "✓ screens (the old cover, now a body figure)" of the board; its alt was corrected to what the picture shows (sign-in, the record button, a draft note) [confirm]. `presscribe-screens.png` of the old site is a Figma canvas in Thai, not what the body describes, so it was not copied.
@@ -173,7 +209,14 @@ Page titles reuse C00.shell.page.title with the case study's or the project's na
 - Fix round 1: short slot names were added to the bodies as a `slot` field beside uwd's words: delivery contexts, handover document, prototype, reframe diagram, flow screens, recording, review screen, flow canvas, answer and its source [draft].
 - Fix round 1: at 390 the head drops Team and Skills (they stay at 1440), so the cover comes up a screen.
 - Fix round 1: the project page takes the cobalt head like a case study, and its list opens with "(case studies) 02" as its heading.
+- f-06 (owner 2026-12-10): the cobalt head holds only all work, the tags, the title and the author line, with tight padding (about 28 % of the first screen at 1440, 35 % at 390); what it is, "Result." and the credit move to the ground right under it and above the cover, in the same order. The project page's head is cut the same way: back, label, name on cobalt; its line and facts on the ground.
 - Fix round 1: the exam-room screen's photographed face is kept as exported; whether it is stock or generated is for the owner [confirm].
+
+- f-07 (2026-12-10): the cover plays as video (`clinic-from-zero.mp4` over `clinic-from-zero-still.jpg`), muted and looped while in view, paused off screen, still only under reduced motion; the old GIF and PNG still are removed. The figure viewer shows stills only.
+- f-10 (uid): head rule for all eight: short band, "all work" in the rail, tags/title/author on the body column (one left edge); lead, Result and an even three-column credits list under it; the cover at the 640 measure after the credits. A recording stands in the body where the text speaks of it, not at the head.
+- f-10 (uid): symptom checker reframe and flow and the nursing prototype are real Figma exports now; the nursing handover-document slot is removed (the only source shows real patient data) and listed as owed in the owner view.
+- f-10 (uid): PresScribe: "Available on the App Store and Google Play." is a line under the stations, not a big figure; the next study skips any study shown in "More from" above it, so PresScribe's next is A Smarter Symptom Checker.
+- f-10 (uid): rows of points vary by content (list with run-in title, numbered row, split, pair) so no page repeats the same three-up block more than twice; clinic body speaks in "I" (clinic.we.1-5).
 
 ## Review notes
 

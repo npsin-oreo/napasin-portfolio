@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.201
+A saved voice-bot flow opens on the canvas.
+
+2
+00:00:03.201 --> 00:00:10.017
+The greeting step is opened and a sentence is added to its message.
+
+3
+00:00:10.017 --> 00:00:14.870
+A test is started from the first step, with sample values for the variables.
+
+4
+00:00:14.870 --> 00:00:25.962
+The bot speaks the edited greeting, and the canvas follows the call step by step.
+
+5
+00:00:25.962 --> 00:00:36.666
+Each decision is explained beside the step that made it.
+
+6
+00:00:36.666 --> 00:00:38.668
+The test ends and lists the data it collected.

@@ -41,6 +41,8 @@ export type Evidence = {
 
 const APP = 'app/apps/napasin-portfolio'
 const IMG = `${APP}/public/images`
+// f-08: the recordings of studio-44, va-prototype and nrv-knowledge and their stills are supplied and checked (no workspace name, folder
+// path, client brand or real person: see app/recordings/<slug>/); atelier's recording is still to come.
 const studyFile = (slug: string) => `${APP}/src/content/studies/${slug}.ts`
 
 /** The publish mark: `status` of the case study in this file ('published' = marked). The owner sets only this (R2). */
@@ -82,15 +84,16 @@ export const evidence: Record<string, Evidence> = {
   'nursing-handover': {
     ord: 4, body: studyFile('nursing-handover'),
     needs: [
-      { slot: 'handover document', name: 'Handover document', source: 'figma', required: true, file: `${IMG}/figma/nursing-handover-document.png` },
-      { slot: 'prototype', name: 'Prototype', source: 'figma', required: true, file: `${IMG}/figma/nursing-prototype.png` },
+      // f-10: off the page. The only Figma frame of the document shows real patient data, so the redraw is owed by the owner.
+      { name: 'Handover document', caption: 'The current handover document, redrawn with dummy data.', source: 'owner', required: false, shows: 'The handover document nurses use today, redrawn with dummy data. The only source frame holds real patient data and cannot be used.', dummy: true, file: `${IMG}/figma/nursing-handover-document.png` },
+      { slot: 'prototype', name: 'Prototype', source: 'figma', required: true, file: `${IMG}/figma/nursing-prototype.jpg` },
     ],
   },
   'symptom-checker': {
     ord: 5, body: studyFile('symptom-checker'),
     needs: [
-      { slot: 'flow screens', name: 'Flow screens', source: 'figma', required: true, file: `${IMG}/figma/symptom-flow.png` },
-      { slot: 'reframe diagram', name: 'Reframe diagram', source: 'figma', required: false, file: `${IMG}/figma/symptom-reframe.png` },
+      { slot: 'flow screens', name: 'Flow screens', source: 'figma', required: true, file: `${IMG}/figma/symptom-flow.jpg` },
+      { slot: 'reframe diagram', name: 'Reframe diagram', source: 'figma', required: false, file: `${IMG}/figma/symptom-reframe.jpg` },
     ],
   },
   'voice-ai-call-centers': {
@@ -104,31 +107,31 @@ export const evidence: Record<string, Evidence> = {
   atelier: {
     ord: 7, body: studyFile('atelier'),
     needs: [
-      { slot: 'recording', name: 'Recording of a run', source: 'repo', required: true, file: `${APP}/public/recordings/atelier.mp4` },
-      { name: 'The board', source: 'repo', required: true, file: `${IMG}/atelier-board.png` },
-      { name: 'A case file', source: 'repo', required: true, file: `${IMG}/atelier-case-file.png` },
-      { name: 'A review note with its shot', source: 'repo', required: true, file: `${IMG}/atelier-review-note.png` },
+      { slot: 'recording', name: 'Recording of a run', source: 'repo', required: true, file: `${APP}/public/recordings/atelier.mp4`, checked: true },
+      { slot: 'board', name: 'The board', source: 'repo', required: true, file: `${APP}/public/recordings/atelier/board.jpg`, checked: true },
+      { slot: 'case', name: 'A case file', source: 'repo', required: true, file: `${APP}/public/recordings/atelier/case.jpg`, checked: true },
+      { slot: 'review', name: 'A review note with its shot', source: 'repo', required: true, file: `${APP}/public/recordings/atelier/review.jpg`, checked: true },
     ],
   },
   'studio-44': {
     ord: 9, body: studyFile('studio-44'),
     needs: [
-      { slot: 'recording', name: 'Recording', source: 'repo', required: true, file: `${APP}/public/recordings/studio-44.mp4` },
-      { slot: 'review screen', name: 'Review screen', source: 'repo', required: true, file: `${IMG}/studio-44-review.png` },
+      { slot: 'recording', name: 'Recording', source: 'repo', required: true, file: `${APP}/public/recordings/studio-44.mp4`, checked: true },
+      { slot: 'review screen', name: 'Review screen', source: 'repo', required: true, file: `${APP}/public/recordings/studio-44/still-2.jpg`, checked: true },
     ],
   },
   'va-prototype': {
     ord: 10, body: studyFile('va-prototype'),
     needs: [
-      { slot: 'recording', name: 'Recording', source: 'repo', required: true, file: `${APP}/public/recordings/va-prototype.mp4` },
-      { slot: 'flow canvas', name: 'Flow canvas', source: 'repo', required: true, file: `${IMG}/va-prototype-canvas.png` },
+      { slot: 'recording', name: 'Recording', source: 'repo', required: true, file: `${APP}/public/recordings/va-prototype.mp4`, checked: true },
+      { slot: 'flow canvas', name: 'Flow canvas', source: 'repo', required: true, file: `${APP}/public/recordings/va-prototype/still-1.jpg`, checked: true },
     ],
   },
   'nrv-knowledge': {
     ord: 11, body: studyFile('nrv-knowledge'),
     needs: [
-      { slot: 'recording', name: 'Recording', source: 'repo', required: true, file: `${APP}/public/recordings/nrv-knowledge.mp4` },
-      { slot: 'answer and its source', name: 'Answer and its source', source: 'repo', required: true, file: `${IMG}/nrv-answer-source.png` },
+      { slot: 'recording', name: 'Recording', source: 'repo', required: true, file: `${APP}/public/recordings/nrv-knowledge.mp4`, checked: true },
+      { slot: 'answer and its source', name: 'Answer and its source', source: 'repo', required: true, file: `${APP}/public/recordings/nrv-knowledge/still-1.jpg`, checked: true },
     ],
   },
   'this-portfolio': {

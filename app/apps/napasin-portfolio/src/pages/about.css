@@ -4,7 +4,7 @@
 
 /* ---------- Head: the line on eight columns, the portrait on three ---------- */
 
-.np-about-portrait { margin: 0; max-width: 16rem; }
+.np-about-portrait { margin: 0; }
 @container page (min-width: 54rem) {
   .np-about-head > .np-about-copy { grid-column: 1 / span 8; }
   .np-about-head > .np-about-portrait { grid-column: 10 / span 3; max-width: none; }

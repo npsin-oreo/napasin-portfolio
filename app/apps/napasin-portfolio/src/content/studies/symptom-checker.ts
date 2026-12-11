@@ -1,9 +1,11 @@
 // Body of the case study "symptom-checker". Same shape as `clinic` in ../site.ts (first-screen lines, then sections of blocks).
 // Written by uwd; uid wires it into the page. A fact is used only if it is Settled in design/board.md.
+import { copy } from '../copy'
 import type { CaseBody } from '../site'
 
 // No project is named (F-34) and no KindMore role, team or fact is used. Figures are Figma frames still to export (image slots until then).
-const owed = (ratio: number, alt: string, caption: string) => ({ src: '', ratio, alt, caption })
+/** A Figma export (f-10): a 1920-wide JPEG for the page, the original beside it (`-full`) for the viewer. */
+const fig = (name: string, ratio: number, alt: string, caption: string) => ({ src: `${import.meta.env.BASE_URL}images/figma/${name}.jpg`, full: `${import.meta.env.BASE_URL}images/figma/${name}-full.jpg`, ratio, alt, caption })
 
 export const symptomChecker: CaseBody = {
   slug: 'symptom-checker',
@@ -48,7 +50,7 @@ export const symptomChecker: CaseBody = {
       id: 'reframe', label: 'Product reframe', heading: 'From clinic efficiency to patient confidence',
       blocks: [
         { kind: 'p', text: 'The first concept collected prescreen information to reduce staff workload. After research, the flow became: understand symptoms, verify the concern, decide whether to seek care. Research had changed the product from a clinic intake tool into a patient decision-support tool.' },
-        { kind: 'figure', image: { ...owed(16 / 9, 'Two flows side by side. The first concept: collect prescreen information, reduce staff workload. After research: understand symptoms, verify the concern, decide whether to seek care.', 'The reframe: from reducing the clinic’s workload to helping the patient decide.'), slot: 'reframe diagram' } },
+        { kind: 'figure', image: { ...fig('symptom-reframe', 2730 / 750, copy['C02.figure.symptom-checker.1.alt'], copy['C02.figure.symptom-checker.1.caption']), slot: 'reframe diagram' } },
       ],
     },
     {
@@ -61,7 +63,7 @@ export const symptomChecker: CaseBody = {
           { title: 'Review before moving forward', text: 'A summary lets patients check what the system understood and correct anything that feels wrong.' },
           { title: 'Support the decision', text: 'The result gives a clearer picture of the symptoms without presenting itself as a replacement for a clinician.' },
         ] },
-        { kind: 'figure', image: { ...owed(16 / 9, 'The prototype’s screens in order: start, body area, pain scale, summary, and next step. Dummy data.', 'The flow from the first symptom to a summary and a next step. Dummy data.'), slot: 'flow screens' } },
+        { kind: 'figure', image: { ...fig('symptom-flow', 2880 / 790, copy['C02.figure.symptom-checker.2.alt'], copy['C02.figure.symptom-checker.2.caption']), slot: 'flow screens' } },
         { kind: 'p', text: 'The hardest trade-off was between more questions and more drop-off. More context improves the quality of the assessment, but long flows tire people and they leave. Fewer questions feel faster, but may not collect enough to be useful. Our rule: ask only when the answer can meaningfully change the next step.' },
       ],
     },

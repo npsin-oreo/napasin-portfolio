@@ -1,5 +1,6 @@
 // Body of the case study "presscribe-clinical-notes". Same shape as `clinic` in ../site.ts (first-screen lines, then sections of blocks).
 // Written by uwd; uid wires it into the page. A fact is used only if it is Settled in design/board.md.
+import { copy } from '../copy'
 import type { CaseBody } from '../site'
 
 // Figures with src '' are image slots until the file exists. `presscribe-screens.png` is in the old site's public/images and is to be copied;
@@ -10,6 +11,7 @@ export const presscribeClinicalNotes: CaseBody = {
   slug: 'presscribe-clinical-notes',
   scope: 'End-to-end AI product experience.',
   role: 'Product Designer',
+  part: copy['C02.part.presscribe-clinical-notes'],
   workedWith: ['Doctors', 'Product', 'ML/AI', 'Engineering'],
   skills: ['UX Research', 'AI Interaction Design', 'Workflow Design', 'Prototyping', 'Usability Testing'],
   what: 'PresScribe is an AI medical scribe that turns the doctor–patient conversation into a structured clinical note. I designed the experience so the doctor’s attention stays on the patient.',
@@ -48,7 +50,7 @@ export const presscribeClinicalNotes: CaseBody = {
       blocks: [
         { kind: 'p', text: 'In the room, the interaction is almost nothing: press start, talk, press stop. Every element I considered adding had to pass one test: does this pull the doctor’s eyes back to a screen? If it did, it lost. An early idea, a live transcript scrolling on screen, came out before anything was built, once doctors explained that patients would be uneasy watching their own words appear.' },
         { kind: 'p', text: 'After the visit the job flips. The draft appears, editable in place, in the format that doctor writes in, and nothing reaches the medical record until the doctor reviews and confirms it. AI drafts. The doctor decides.' },
-        { kind: 'figure', image: { src: `${import.meta.env.BASE_URL}images/presscribe-cover.png`, ratio: 1600 / 872, alt: 'The PresScribe app on a laptop and two phones: sign-in, the record button, and a draft note to review. Dummy data.', caption: 'The core experience in the app: record, draft, review. Dummy data.' } },
+        { kind: 'figure', image: { src: `${import.meta.env.BASE_URL}images/presscribe-cover.webp`, ratio: 1600 / 872, alt: 'The PresScribe app on a laptop and two phones: sign-in, the record button, and a draft note to review. Dummy data.', caption: 'The core experience in the app: record, draft, review. Dummy data.' } },
         { kind: 'p', text: 'One AI capability reaches doctors in four delivery contexts.' },
         { kind: 'points', items: [
           { title: 'PresScribe application', text: 'The full experience, designed as a standalone product.' },
@@ -56,7 +58,8 @@ export const presscribeClinicalNotes: CaseBody = {
           { title: 'HIS integration', text: 'The AI embedded directly in the hospital’s existing clinical workflow.' },
           { title: 'Chrome extension', text: 'Not every hospital can change its system. So sometimes the product has to change instead.' },
         ] },
-        { kind: 'figure', image: { ...owed(16 / 9, 'The four ways PresScribe reaches a doctor, side by side: the app, the web, the hospital system, and a Chrome extension. Dummy data.', 'One capability, four delivery contexts. Dummy data.'), slot: 'delivery contexts' } },
+        // f-10: a slot still to come has no caption (C00.slot.caption.none); its caption returns with the picture.
+        { kind: 'figure', image: { ...owed(16 / 9, 'The four ways PresScribe reaches a doctor, side by side: the app, the web, the hospital system, and a Chrome extension. Dummy data.', ''), slot: 'delivery contexts' } },
         { kind: 'p', text: 'Trading adoption for integration: the experience feels seamless, but it needs more technical effort and depends on each hospital’s systems. We accepted that cost because a product that cannot enter the hospital’s workflow is never used.' },
       ],
     },
@@ -67,8 +70,7 @@ export const presscribeClinicalNotes: CaseBody = {
         { kind: 'stations', items: [
           { title: '30,000+', text: 'cases documented' },
           { title: '40+', text: 'hospitals' },
-          { title: 'App Store and Google Play', text: 'where doctors can get it' },
-        ] },
+        ], note: copy['C02.presscribe.result.stores'] },
       ],
     },
     {

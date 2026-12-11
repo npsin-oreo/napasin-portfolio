@@ -3,6 +3,9 @@
 // with no page error. Usage, from the folder holding apps/:  npm run smoke -- --app apps/<name> --case ../design/cases/C-07-x.md | --all
 // Text is matched only on visible elements: a closed Selector or menu keeps its options in the DOM, and a hidden one must not win.
 // Steps: {"goto":"#/route"} {"click":"text"} {"fill":["label","value"]} {"press":"Enter"} {"see":"text"} {"gone":"text"}
+//        f-09 (napasin-portfolio): {"reload":true} {"back":true} {"forward":true} the browser's own; {"scroll":900} scrolls the window to y;
+//        {"at":"#/route?x"} the address contains it; {"scrollY":900} the window is at y (within 4px); {"inview":"text"} a visible element with
+//        the text has its top inside the window (a link landed on it).
 //        {"drag":"<name or selector>","to":"<name or selector>"}: a real pointer drag (f-45): the mouse goes down on the centre of the first, moves
 //        to the centre of the second in 16 steps (past any drag threshold, so a press-or-drag control sees a drag) and is released there. A value
 //        that starts with "." "#" or "[" (or "css=") is a CSS selector; anything else is found by its name or text as "click" finds it.
@@ -161,6 +164,23 @@ for (const c of cases) {
         await settle(page)
       }
       else if (s.press !== undefined) { await page.keyboard.press(s.press); await settle(page) }
+      else if (s.reload !== undefined) { await page.reload(); await page.waitForLoadState("networkidle"); await page.waitForTimeout(600) }
+      else if (s.back !== undefined) { await page.goBack(); await page.waitForTimeout(900) }
+      else if (s.forward !== undefined) { await page.goForward(); await page.waitForTimeout(900) }
+      else if (s.scroll !== undefined) { await page.mouse.wheel(0, Number(s.scroll) - (await page.evaluate(() => scrollY))); await page.waitForTimeout(500) }
+      else if (s.at !== undefined) { const h = decodeURIComponent(await page.evaluate(() => location.hash)); if (!h.includes(s.at)) throw new Error(`at: address is ${h}`) }
+      else if (s.scrollY !== undefined) {
+        let y = -1
+        for (const t0 = Date.now(); Date.now() - t0 < wait; await page.waitForTimeout(100)) { y = await page.evaluate(() => scrollY); if (Math.abs(y - Number(s.scrollY)) <= 4) break }
+        if (Math.abs(y - Number(s.scrollY)) > 4) throw new Error(`scrollY: window at ${y}`)
+      }
+      else if (s.inview !== undefined) {
+        const el = page.getByText(loose(s.inview, false)).filter({ visible: true }).first()
+        await el.waitFor({ state: "visible", timeout: wait })
+        let top = -1, h = 0
+        for (const t0 = Date.now(); Date.now() - t0 < wait; await page.waitForTimeout(100)) { top = (await el.boundingBox())?.y ?? -1; h = await page.evaluate(() => innerHeight); if (top >= 0 && top < h - 20) break }
+        if (!(top >= 0 && top < h - 20)) throw new Error(`inview: top at ${Math.round(top)} of ${h}`)
+      }
       else if (s.see !== undefined) await page.getByText(loose(s.see, false)).filter({ visible: true }).first().waitFor({ state: "visible", timeout: wait })
       else if (s.gone !== undefined) await page.getByText(loose(s.gone, false)).filter({ visible: true }).first().waitFor({ state: "hidden", timeout: wait })
       else throw new Error(`unknown step ${JSON.stringify(s)}`)

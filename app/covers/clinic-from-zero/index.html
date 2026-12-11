@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=1600, height=1000" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
-      /* The site's own three colours (design/direction.md): ground, cobalt field, lime. */
+      /* Sample: the clinic-from-zero cover, same shapes and timing, rendered as objects on a dark table.
+         One light, from the upper left. Ground, cobalt, lime, ink stay the family. */
       :root {
         --ground: #191917;
         --ink: #edebe5;
@@ -31,45 +32,79 @@
         height: 100%;
         background: var(--ground);
       }
-      #stage {
+      #table,
+      #stage,
+      #grain {
         position: absolute;
         inset: 0;
       }
-      #stage svg {
+      /* the table: lit from the upper left, falling off to the lower right */
+      #table {
+        background:
+          radial-gradient(1500px 1100px at 22% 12%, rgba(237, 235, 229, 0.075), rgba(237, 235, 229, 0) 70%),
+          radial-gradient(1400px 900px at 100% 100%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 70%),
+          var(--ground);
+      }
+      #stage svg,
+      #grain svg {
         display: block;
         width: 1600px;
         height: 1000px;
       }
-      .room {
-        fill: var(--field);
+      #grain {
+        mix-blend-mode: overlay;
+        opacity: 0.34;
+        pointer-events: none;
       }
-      .back-line {
+      .side {
+        fill: #141f9c;
+      }
+      .top {
+        fill: url(#face);
+      }
+      .rim {
         fill: none;
+        stroke: url(#rim);
+        stroke-width: 1.5;
+      }
+      .lit {
+        fill: #5a68ff;
+        opacity: 0;
+      }
+      .slot {
+        fill: #121210;
         stroke: var(--ink);
         stroke-width: 3;
-        opacity: 0.4;
+        stroke-opacity: 0.3;
       }
-      .back-fill {
-        fill: var(--field);
+      .slot-lip {
+        fill: none;
+        stroke: #000;
+        stroke-width: 6;
+        stroke-opacity: 0.45;
       }
       .link {
         stroke: var(--lime);
         stroke-width: 5;
         stroke-linecap: butt;
         stroke-dasharray: 150;
+        fill: none;
+      }
+      .link-glow {
+        stroke-width: 16;
+        stroke-opacity: 0.5;
       }
       #sight {
         stroke: var(--ink);
         stroke-width: 3;
         stroke-dasharray: 4 14;
-        opacity: 0.55;
+        opacity: 0.5;
       }
-      #tail {
-        stroke: var(--lime);
-        stroke-width: 5;
-      }
-      #dot {
-        fill: var(--lime);
+      #sight-shade {
+        stroke: #000;
+        stroke-width: 3;
+        stroke-dasharray: 4 14;
+        opacity: 0.6;
       }
     </style>
   </head>
@@ -82,40 +117,162 @@
       data-width="1600"
       data-height="1000"
     >
+      <div id="table" class="clip" data-start="0" data-duration="6" data-track-index="0"></div>
+
       <!-- One visit, door to door. Front stage: four rooms as wide as the time each takes.
            Below the line of visibility, the backstage gets ready before the patient arrives. -->
-      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1">
         <svg viewBox="0 0 1600 1000" aria-hidden="true">
-          <!-- front stage -->
-          <rect id="room-1" class="room" x="144" y="180" width="187" height="350" rx="6" />
-          <rect id="room-2" class="room" x="347" y="180" width="312" height="350" rx="6" />
-          <rect id="room-3" class="room" x="675" y="180" width="469" height="350" rx="6" />
-          <rect id="room-4" class="room" x="1160" y="180" width="296" height="350" rx="6" />
+          <defs>
+            <!-- one light for the whole row: the gradient spans all blocks, not each one -->
+            <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="144" y1="120" x2="1456" y2="820">
+              <stop offset="0" stop-color="#3646ee" />
+              <stop offset="0.5" stop-color="#2635e0" />
+              <stop offset="1" stop-color="#1b29c4" />
+            </linearGradient>
+            <linearGradient id="rim" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0.25" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.34" />
+              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.05" />
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="ball" cx="0.36" cy="0.3" r="0.8">
+              <stop offset="0" stop-color="#f6ffc9" />
+              <stop offset="0.28" stop-color="#deff5c" />
+              <stop offset="0.7" stop-color="#d4ff3a" />
+              <stop offset="1" stop-color="#93b81a" />
+            </radialGradient>
+            <radialGradient id="spill">
+              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0.24" />
+              <stop offset="0.35" stop-color="#d4ff3a" stop-opacity="0.11" />
+              <stop offset="1" stop-color="#d4ff3a" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="trail" gradientUnits="userSpaceOnUse" x1="-240" y1="0" x2="0" y2="0">
+              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0" />
+              <stop offset="1" stop-color="#d4ff3a" stop-opacity="1" />
+            </linearGradient>
+            <filter id="soft" filterUnits="userSpaceOnUse" x="60" y="120" width="1500" height="760">
+              <feGaussianBlur stdDeviation="20" />
+            </filter>
+            <filter id="tight" filterUnits="userSpaceOnUse" x="60" y="120" width="1500" height="760">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+            <filter id="glow" filterUnits="userSpaceOnUse" x="100" y="480" width="1400" height="260">
+              <feGaussianBlur stdDeviation="9" />
+            </filter>
+            <filter id="dotshade" x="-1" y="-1" width="3" height="3">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+          </defs>
 
-          <!-- line of visibility -->
+          <!-- shadows of the rooms on the table: a wide soft one and a tight contact one -->
+          <g filter="url(#soft)" opacity="0.6" transform="translate(16 34)">
+            <rect x="144" y="180" width="187" height="350" rx="6" />
+            <rect x="347" y="180" width="312" height="350" rx="6" />
+            <rect x="675" y="180" width="469" height="350" rx="6" />
+            <rect x="1160" y="180" width="296" height="350" rx="6" />
+          </g>
+          <g filter="url(#tight)" opacity="0.75" transform="translate(4 16)">
+            <rect x="144" y="180" width="187" height="350" rx="6" />
+            <rect x="347" y="180" width="312" height="350" rx="6" />
+            <rect x="675" y="180" width="469" height="350" rx="6" />
+            <rect x="1160" y="180" width="296" height="350" rx="6" />
+          </g>
+
+          <!-- front stage: a side face, a top face, a lit rim, and the shade a room steps up to in use -->
+          <g>
+            <rect class="side" x="144" y="192" width="187" height="350" rx="6" />
+            <rect class="top" x="144" y="180" width="187" height="350" rx="6" />
+            <rect id="room-1" class="lit" x="144" y="180" width="187" height="350" rx="6" />
+            <rect class="rim" x="144.75" y="180.75" width="185.5" height="348.5" rx="5.25" />
+          </g>
+          <g>
+            <rect class="side" x="347" y="192" width="312" height="350" rx="6" />
+            <rect class="top" x="347" y="180" width="312" height="350" rx="6" />
+            <rect id="room-2" class="lit" x="347" y="180" width="312" height="350" rx="6" />
+            <rect class="rim" x="347.75" y="180.75" width="310.5" height="348.5" rx="5.25" />
+          </g>
+          <g>
+            <rect class="side" x="675" y="192" width="469" height="350" rx="6" />
+            <rect class="top" x="675" y="180" width="469" height="350" rx="6" />
+            <rect id="room-3" class="lit" x="675" y="180" width="469" height="350" rx="6" />
+            <rect class="rim" x="675.75" y="180.75" width="467.5" height="348.5" rx="5.25" />
+          </g>
+          <g>
+            <rect class="side" x="1160" y="192" width="296" height="350" rx="6" />
+            <rect class="top" x="1160" y="180" width="296" height="350" rx="6" />
+            <rect id="room-4" class="lit" x="1160" y="180" width="296" height="350" rx="6" />
+            <rect class="rim" x="1160.75" y="180.75" width="294.5" height="348.5" rx="5.25" />
+          </g>
+
+          <!-- line of visibility: scored into the table -->
+          <line id="sight-shade" x1="144" y1="608" x2="1456" y2="608" />
           <line id="sight" x1="144" y1="606" x2="1456" y2="606" />
 
-          <!-- backstage -->
-          <rect id="back-fill-1" class="back-fill" x="144" y="682" width="187" height="88" rx="6" />
-          <rect id="back-fill-2" class="back-fill" x="347" y="682" width="312" height="88" rx="6" />
-          <rect id="back-fill-3" class="back-fill" x="675" y="682" width="469" height="88" rx="6" />
-          <rect id="back-fill-4" class="back-fill" x="1160" y="682" width="296" height="88" rx="6" />
-          <rect id="back-line-1" class="back-line" x="145.5" y="683.5" width="184" height="85" rx="5" />
-          <rect id="back-line-2" class="back-line" x="348.5" y="683.5" width="309" height="85" rx="5" />
-          <rect id="back-line-3" class="back-line" x="676.5" y="683.5" width="466" height="85" rx="5" />
-          <rect id="back-line-4" class="back-line" x="1161.5" y="683.5" width="293" height="85" rx="5" />
+          <!-- backstage: four shallow trays; a block drops into one when it gets ready -->
+          <rect class="slot" x="145.5" y="683.5" width="184" height="85" rx="5" />
+          <rect class="slot" x="348.5" y="683.5" width="309" height="85" rx="5" />
+          <rect class="slot" x="676.5" y="683.5" width="466" height="85" rx="5" />
+          <rect class="slot" x="1161.5" y="683.5" width="293" height="85" rx="5" />
 
-          <!-- backstage reaches up to its room -->
+          <g id="back-fill-1" class="back-fill">
+            <rect filter="url(#tight)" opacity="0.7" x="148" y="694" width="187" height="88" rx="6" />
+            <rect class="side" x="144" y="689" width="187" height="88" rx="6" />
+            <rect class="top" x="144" y="682" width="187" height="88" rx="6" />
+            <rect class="rim" x="144.75" y="682.75" width="185.5" height="86.5" rx="5.25" />
+          </g>
+          <g id="back-fill-2" class="back-fill">
+            <rect filter="url(#tight)" opacity="0.7" x="351" y="694" width="312" height="88" rx="6" />
+            <rect class="side" x="347" y="689" width="312" height="88" rx="6" />
+            <rect class="top" x="347" y="682" width="312" height="88" rx="6" />
+            <rect class="rim" x="347.75" y="682.75" width="310.5" height="86.5" rx="5.25" />
+          </g>
+          <g id="back-fill-3" class="back-fill">
+            <rect filter="url(#tight)" opacity="0.7" x="679" y="694" width="469" height="88" rx="6" />
+            <rect class="side" x="675" y="689" width="469" height="88" rx="6" />
+            <rect class="top" x="675" y="682" width="469" height="88" rx="6" />
+            <rect class="rim" x="675.75" y="682.75" width="467.5" height="86.5" rx="5.25" />
+          </g>
+          <g id="back-fill-4" class="back-fill">
+            <rect filter="url(#tight)" opacity="0.7" x="1164" y="694" width="296" height="88" rx="6" />
+            <rect class="side" x="1160" y="689" width="296" height="88" rx="6" />
+            <rect class="top" x="1160" y="682" width="296" height="88" rx="6" />
+            <rect class="rim" x="1160.75" y="682.75" width="294.5" height="86.5" rx="5.25" />
+          </g>
+
+          <!-- backstage reaches up to its room: a lit filament, its light on the table under it -->
+          <g filter="url(#glow)">
+            <line id="link-glow-1" class="link link-glow" x1="237.5" y1="682" x2="237.5" y2="532" />
+            <line id="link-glow-2" class="link link-glow" x1="503" y1="682" x2="503" y2="532" />
+            <line id="link-glow-3" class="link link-glow" x1="909.5" y1="682" x2="909.5" y2="532" />
+            <line id="link-glow-4" class="link link-glow" x1="1308" y1="682" x2="1308" y2="532" />
+          </g>
           <line id="link-1" class="link" x1="237.5" y1="682" x2="237.5" y2="532" />
           <line id="link-2" class="link" x1="503" y1="682" x2="503" y2="532" />
           <line id="link-3" class="link" x1="909.5" y1="682" x2="909.5" y2="532" />
           <line id="link-4" class="link" x1="1308" y1="682" x2="1308" y2="532" />
 
-          <!-- the patient -->
+          <!-- the patient: a small glossy bead, its light on the surface it passes, its shadow away from the light -->
           <g id="patient">
-            <line id="tail" x1="-240" y1="0" x2="0" y2="0" />
-            <circle id="dot" cx="0" cy="0" r="24" />
+            <circle cx="0" cy="6" r="170" fill="url(#spill)" />
+            <ellipse cx="9" cy="17" rx="23" ry="21" fill="#000" opacity="0.5" filter="url(#dotshade)" />
+            <rect id="tail" x="-240" y="-2.5" width="240" height="5" fill="url(#trail)" />
+            <circle id="dot" cx="0" cy="0" r="24" fill="url(#ball)" />
+            <ellipse cx="-8" cy="-10" rx="7" ry="4.5" fill="#ffffff" opacity="0.5" transform="rotate(-35 -8 -10)" />
           </g>
+        </svg>
+      </div>
+
+      <!-- film grain: one fixed-seed noise field, never animated -->
+      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <filter id="noise" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" />
+            <feColorMatrix
+              type="matrix"
+              values="0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0 0 0 0 1"
+            />
+          </filter>
+          <rect width="1600" height="1000" filter="url(#noise)" />
         </svg>
       </div>
     </div>
@@ -137,19 +294,20 @@
 
       stops.forEach(([x, go, land, leave], i) => {
         const n = i + 1;
+        const links = [`#link-${n}`, `#link-glow-${n}`];
         // backstage first: the block fills and reaches up before the patient moves
         const ready = Math.max(0.02, go - 0.3);
         tl.to(`#back-fill-${n}`, { opacity: 1, duration: 0.2, ease: "power2.out" }, ready);
-        tl.to(`#link-${n}`, { strokeDashoffset: 0, duration: 0.3, ease: "power3.out" }, ready + 0.05);
+        tl.to(links, { strokeDashoffset: 0, duration: 0.3, ease: "power3.out" }, ready + 0.05);
         // the room in use steps up a shade while the patient is in it
-        tl.to(`#room-${n}`, { fill: "#3442e8", duration: 0.25, ease: "power2.out" }, go + (land - go) * 0.5);
-        tl.to(`#room-${n}`, { fill: "#2433e0", duration: 0.3, ease: "power2.inOut" }, leave + 0.15);
+        tl.to(`#room-${n}`, { opacity: 0.3, duration: 0.25, ease: "power2.out" }, go + (land - go) * 0.5);
+        tl.to(`#room-${n}`, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, leave + 0.15);
         // the walk
         tl.to("#patient", { x, duration: land - go, ease: "power3.inOut" }, go);
         tl.to("#tail", { scaleX: 1, duration: (land - go) * 0.45, ease: "power2.in" }, go);
         tl.to("#tail", { scaleX: 0, duration: (land - go) * 0.55, ease: "power2.out" }, go + (land - go) * 0.45);
         // the room is done: backstage lets go as the patient leaves
-        tl.to(`#link-${n}`, { strokeDashoffset: -150, duration: 0.25, ease: "power2.in" }, leave);
+        tl.to(links, { strokeDashoffset: -150, duration: 0.25, ease: "power2.in" }, leave);
         tl.to(`#back-fill-${n}`, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, leave + 0.1);
       });
 

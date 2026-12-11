@@ -3,9 +3,11 @@
 
 export const copy04 = {
   'C04.about.page.title': 'About',
+  'C04.resume.page.title': 'Résumé',
   'C04.about.page.description': 'Who I am, how I work, and my résumé. Product and service designer in Bangkok.',
   'C04.about.id': 'Napasin Intarayotha · Product & Service Designer · Bangkok, Thailand',
-  'C04.about.headline': 'I’m a designer, learner and explorer who starts from craft and moves toward systems.',
+  // f-10: shortened from the line the owner confirmed (2026-12-10), so it runs to three lines; kept by the owner, 2026-12-11.
+  'C04.about.headline': 'I’m a designer who starts from craft and moves toward systems.',
   'C04.about.intro': 'Hello, I’m Napasin, a designer based in Bangkok. One thread runs through my work: understand the real problem first, then design for it.',
   'C04.about.portrait.alt': 'Portrait of Napasin Intarayotha.',
   'C04.about.portrait.caption': 'Napasin, in Bangkok',

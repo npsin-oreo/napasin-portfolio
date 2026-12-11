@@ -14,15 +14,17 @@ const POINTS = [
  * The section label, the heading, then the three points three-up (the case study's rule: three-up only for three), one column on a
  * phone. Each point: its number as a label, its title, its text in secondary ink. Separated by space only.
  */
-export function HowIWork({ id = 'np-how', layout = 'stacked' }: { id?: string; layout?: 'stacked' | 'aside' }) {
+export function HowIWork({ id = 'np-how', layout = 'stacked', onField = false }: { id?: string; layout?: 'stacked' | 'aside'; onField?: boolean }) {
+  // On the cobalt field (About) the heading is display text, so it is lime (owner 2026-12-10, f-05); on the ground it stays ink.
+  const color = onField ? 'accent' : 'primary'
   // `aside` (About, C-04): on the page grid like the page's other sections, the label and heading on the left three columns, the three
   // points on nine. `stacked` (Services) is unchanged.
   if (layout === 'aside') {
     return (
       <section className="np-grid np-how-aside" aria-labelledby={id}>
         <VStack gap={2}>
-          <Text type="note" color="secondary">{ts('C05.how.label')}</Text>
-          <Heading level={2} type="display-3" id={id}>{ts('C05.how.title')}</Heading>
+          <Text type="note" color="secondary"><span className="np-as-written">{ts('C05.how.label')}</span></Text>
+          <Heading level={2} type="display-3" id={id} color={color}>{ts('C05.how.title')}</Heading>
         </VStack>
         <Points />
       </section>
@@ -31,8 +33,8 @@ export function HowIWork({ id = 'np-how', layout = 'stacked' }: { id?: string; l
   return (
     <VStack as="section" gap={6} aria-labelledby={id}>
       <VStack gap={2}>
-        <Text type="note" color="secondary">{ts('C05.how.label')}</Text>
-        <Heading level={2} type="display-3" id={id}>{ts('C05.how.title')}</Heading>
+        <Text type="note" color="secondary"><span className="np-as-written">{ts('C05.how.label')}</span></Text>
+        <Heading level={2} type="display-3" id={id} color={color}>{ts('C05.how.title')}</Heading>
       </VStack>
       <Points />
     </VStack>

@@ -4,9 +4,9 @@
 
 export type FactId =
   | 'F-13' | 'F-15' | 'F-16' | 'F-17' | 'F-18' | 'F-19' | 'F-20' | 'F-21' | 'F-22' | 'F-23' | 'F-24' | 'F-25' | 'F-26' | 'F-27'
-  | 'F-28' | 'F-30' | 'F-32'
+  | 'F-28' | 'F-30' | 'F-32' | 'F-02'
   // To settle (owner): ids only, no value.
-  | 'F-01' | 'F-02' | 'F-03' | 'F-04' | 'F-05' | 'F-06' | 'F-07' | 'F-08' | 'F-09' | 'F-10' | 'F-11' | 'F-12' | 'F-14'
+  | 'F-01' | 'F-03' | 'F-04' | 'F-05' | 'F-06' | 'F-07' | 'F-08' | 'F-09' | 'F-10' | 'F-11' | 'F-12' | 'F-14'
   | 'F-31' | 'F-34'
 
 export type Fact = { id: FactId; fact: string; value: string; source: string; asOf?: string }
@@ -30,12 +30,12 @@ export const settled: Fact[] = [
   { id: 'F-28', fact: 'idea-to-release', value: 'open source (MIT), a Claude Code plugin; 26 skills, 8 agents, 6 commands, 6 gates', source: 'old idea-to-release case, old résumé' },
   { id: 'F-30', fact: 'Current job title at Looloo', value: 'UXUI Designer', source: 'owner 2026-12-10' },
   { id: 'F-32', fact: 'KindMore: clinic staffing', value: '2 staff and 1 doctor run the clinic', source: 'Figma §1; old research' },
+  { id: 'F-02', fact: 'KindMore dates', value: 'Late 2024', source: 'owner, 2026-12-11 (the old site said 2023 →, 2025-26 and Sep 2025 → Mar 2026)' },
 ]
 
 /** To settle (owner): left out of every public page until the owner picks a value; then the fact moves up with its date. */
 export const toSettle: { id: FactId; fact: string; leftOutOf: string }[] = [
   { id: 'F-01', fact: 'PresScribe dates', leftOutOf: '3, 4, project page, About' },
-  { id: 'F-02', fact: 'KindMore dates', leftOutOf: '1, 2, project page, About' },
   { id: 'F-03', fact: 'Virtual Agent operators', leftOutOf: '6' },
   { id: 'F-04', fact: 'Virtual Agent dates', leftOutOf: '6, 10, 12' },
   { id: 'F-05', fact: 'KindMore registration speed', leftOutOf: '1' },
@@ -46,7 +46,7 @@ export const toSettle: { id: FactId; fact: string; leftOutOf: string }[] = [
   { id: 'F-10', fact: 'KindMore numbers', leftOutOf: '1, About' },
   { id: 'F-11', fact: 'Virtual Agent pilot clients', leftOutOf: '6, About' },
   { id: 'F-12', fact: 'Atelier size and checks', leftOutOf: '7, 13, How I work §2' },
-  { id: 'F-14', fact: 'Years designing', leftOutOf: 'About, Services, résumé summary' },
+  { id: 'F-14', fact: 'Years designing (first job 2019 is settled, owner 2026-12-11)', leftOutOf: 'About, Services, résumé summary' },
   { id: 'F-31', fact: 'Nurse Note: how far it went', leftOutOf: '4' },
   { id: 'F-34', fact: 'Symptom Checker: its project', leftOutOf: '5, résumé selected projects' },
 ]
@@ -65,7 +65,6 @@ export const factPart = (id: FactId, i: number) => fact(id)?.split(' · ')[i] ??
 export type Found = { value: string; source: string }
 export const found: Partial<Record<FactId, Found[]>> = {
   'F-01': [{ value: '2022 →', source: 'old site: work index and About; your Figma file: About' }, { value: 'Mid 2024 → early 2025 release', source: 'old site: the PresScribe case' }],
-  'F-02': [{ value: '2023 →', source: 'old site: About' }, { value: '2025-26', source: 'old site: work index' }, { value: 'Sep 2025 → Mar 2026 opening', source: 'old site: the KindMore case' }],
   'F-03': [{ value: 'six kinds of operator; six product areas', source: 'old site: the Virtual Agent case, its titles' }, { value: 'five roles', source: 'old site: the Virtual Agent case, the table under those titles' }],
   'F-04': [{ value: '2023 →', source: 'old site: work index' }],
   'F-05': [{ value: '~30% faster than the clinics we surveyed (no method given)', source: 'old site: the KindMore case' }],

@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=1600, height=1000" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
-      /* The site's own three colours (design/direction.md): ground, cobalt field, lime. */
+      /* Same shapes and timing as the flat cover, rendered as objects on a dark table (the kit of
+         clinic-from-zero). One light, from the upper left. Ground, cobalt, lime, ink stay the family. */
       :root {
         --ground: #191917;
         --ink: #edebe5;
@@ -31,26 +32,68 @@
         height: 100%;
         background: var(--ground);
       }
-      #stage {
+      #table,
+      #stage,
+      #grain {
         position: absolute;
         inset: 0;
       }
-      #stage svg {
+      /* the table: lit from the upper left, falling off to the lower right */
+      #table {
+        background:
+          radial-gradient(1500px 1100px at 22% 12%, rgba(237, 235, 229, 0.075), rgba(237, 235, 229, 0) 70%),
+          radial-gradient(1400px 900px at 100% 100%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 70%),
+          var(--ground);
+      }
+      #stage svg,
+      #grain svg {
         display: block;
         width: 1600px;
         height: 1000px;
       }
-      .node {
-        fill: var(--field);
+      #grain {
+        mix-blend-mode: overlay;
+        opacity: 0.34;
+        pointer-events: none;
       }
-      .way {
+      .side {
+        fill: #141f9c;
+      }
+      .top {
+        fill: url(#face);
+      }
+      .rim {
         fill: none;
+        stroke: url(#rim);
+        stroke-width: 1.5;
+      }
+      .lit {
+        fill: #5a68ff;
+        opacity: 0;
+      }
+      .slot {
+        fill: #121210;
         stroke: var(--ink);
         stroke-width: 3;
+        stroke-opacity: 0.3;
+      }
+      /* the side not taken falls back towards the table */
+      .dim {
+        fill: #171715;
+        opacity: 0;
+      }
+      /* forks: scored into the table, ink over its own shade */
+      .way {
+        fill: none;
         opacity: 0.45;
       }
-      #dot {
-        fill: var(--lime);
+      .way .shade {
+        stroke: #000;
+        stroke-width: 3;
+      }
+      .way .ink {
+        stroke: var(--ink);
+        stroke-width: 3;
       }
     </style>
   </head>
@@ -63,38 +106,145 @@
       data-width="1600"
       data-height="1000"
     >
+      <div id="table" class="clip" data-start="0" data-duration="6" data-track-index="0"></div>
+
       <!-- Everything a patient could mean, narrowed question by question to one thing to do.
-           Each column splits the one before it; the dot stops at a fork, then takes one side. -->
-      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+           Each column splits the one before it; the bead stops at a fork, then takes one side. -->
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1">
         <svg viewBox="0 0 1600 1000" aria-hidden="true">
-          <!-- intake -->
-          <rect id="start" class="node" x="144" y="180" width="400" height="640" rx="6" />
+          <defs>
+            <!-- one light for the whole picture: the gradient spans all blocks, not each one -->
+            <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="144" y1="120" x2="1456" y2="820">
+              <stop offset="0" stop-color="#3646ee" />
+              <stop offset="0.5" stop-color="#2635e0" />
+              <stop offset="1" stop-color="#1b29c4" />
+            </linearGradient>
+            <linearGradient id="rim" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0.25" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.34" />
+              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.05" />
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="ball" cx="0.36" cy="0.3" r="0.8">
+              <stop offset="0" stop-color="#f6ffc9" />
+              <stop offset="0.28" stop-color="#deff5c" />
+              <stop offset="0.7" stop-color="#d4ff3a" />
+              <stop offset="1" stop-color="#93b81a" />
+            </radialGradient>
+            <radialGradient id="spill">
+              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0.24" />
+              <stop offset="0.35" stop-color="#d4ff3a" stop-opacity="0.11" />
+              <stop offset="1" stop-color="#d4ff3a" stop-opacity="0" />
+            </radialGradient>
+            <filter id="soft" x="-0.25" y="-0.2" width="1.5" height="1.4">
+              <feGaussianBlur stdDeviation="20" />
+            </filter>
+            <filter id="tight" x="-0.2" y="-0.5" width="1.4" height="2">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+            <filter id="dotshade" x="-1" y="-1" width="3" height="3">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
 
-          <!-- first question -->
-          <rect id="up" class="node off-1" x="616" y="180" width="280" height="224" rx="6" />
-          <rect id="low" class="node" x="616" y="420" width="280" height="400" rx="6" />
-
-          <!-- what to do -->
-          <rect id="up-1" class="node off-1" x="968" y="180" width="488" height="136" rx="6" />
-          <rect id="up-2" class="node off-1" x="968" y="332" width="488" height="72" rx="6" />
-          <rect id="low-1" class="node" x="968" y="420" width="488" height="120" rx="6" />
-          <rect id="low-2" class="node off-2" x="968" y="556" width="488" height="184" rx="6" />
-          <rect id="low-3" class="node off-2" x="968" y="756" width="488" height="64" rx="6" />
+          </defs>
+          <!-- shadows of the blocks on the table: a wide soft one and a tight contact one -->
+          <rect filter="url(#soft)" opacity="0.6" x="160" y="214" width="400" height="640" rx="6" />
+          <rect filter="url(#soft)" opacity="0.6" x="632" y="214" width="280" height="224" rx="6" />
+          <rect filter="url(#soft)" opacity="0.6" x="632" y="454" width="280" height="400" rx="6" />
+          <rect filter="url(#soft)" opacity="0.6" x="984" y="214" width="488" height="136" rx="6" />
+          <rect filter="url(#soft)" opacity="0.6" x="984" y="366" width="488" height="72" rx="6" />
+          <rect filter="url(#soft)" opacity="0.6" x="984" y="454" width="488" height="120" rx="6" />
+          <rect filter="url(#soft)" opacity="0.6" x="984" y="590" width="488" height="184" rx="6" />
+          <rect filter="url(#soft)" opacity="0.6" x="984" y="790" width="488" height="64" rx="6" />
+          <rect filter="url(#tight)" opacity="0.75" x="148" y="196" width="400" height="640" rx="6" />
+          <rect filter="url(#tight)" opacity="0.75" x="620" y="196" width="280" height="224" rx="6" />
+          <rect filter="url(#tight)" opacity="0.75" x="620" y="436" width="280" height="400" rx="6" />
+          <rect filter="url(#tight)" opacity="0.75" x="972" y="196" width="488" height="136" rx="6" />
+          <rect filter="url(#tight)" opacity="0.75" x="972" y="348" width="488" height="72" rx="6" />
+          <rect filter="url(#tight)" opacity="0.75" x="972" y="436" width="488" height="120" rx="6" />
+          <rect filter="url(#tight)" opacity="0.75" x="972" y="572" width="488" height="184" rx="6" />
+          <rect filter="url(#tight)" opacity="0.75" x="972" y="772" width="488" height="64" rx="6" />
 
           <!-- forks -->
-          <path class="way" d="M544 500 H580" />
-          <path class="way way-off-1" d="M580 500 V292 H616" />
-          <path class="way" d="M580 500 V620 H616" />
-          <path class="way way-off-1" d="M896 292 H932" />
-          <path class="way way-off-1" d="M932 292 V248 H968" />
-          <path class="way way-off-1" d="M932 292 V368 H968" />
-          <path class="way" d="M896 620 H932" />
-          <path class="way" d="M932 620 V480 H968" />
-          <path class="way way-off-2" d="M932 620 V788 H968" />
-          <path class="way way-off-2" d="M932 648 H968" />
+          <g class="way"><path class="shade" d="M544 500 H580" transform="translate(1 2.5)" /><path class="ink" d="M544 500 H580" /></g>
+          <g class="way way-off-1"><path class="shade" d="M580 500 V292 H616" transform="translate(1 2.5)" /><path class="ink" d="M580 500 V292 H616" /></g>
+          <g class="way"><path class="shade" d="M580 500 V620 H616" transform="translate(1 2.5)" /><path class="ink" d="M580 500 V620 H616" /></g>
+          <g class="way way-off-1"><path class="shade" d="M896 292 H932" transform="translate(1 2.5)" /><path class="ink" d="M896 292 H932" /></g>
+          <g class="way way-off-1"><path class="shade" d="M932 292 V248 H968" transform="translate(1 2.5)" /><path class="ink" d="M932 292 V248 H968" /></g>
+          <g class="way way-off-1"><path class="shade" d="M932 292 V368 H968" transform="translate(1 2.5)" /><path class="ink" d="M932 292 V368 H968" /></g>
+          <g class="way"><path class="shade" d="M896 620 H932" transform="translate(1 2.5)" /><path class="ink" d="M896 620 H932" /></g>
+          <g class="way"><path class="shade" d="M932 620 V480 H968" transform="translate(1 2.5)" /><path class="ink" d="M932 620 V480 H968" /></g>
+          <g class="way way-off-2"><path class="shade" d="M932 620 V788 H968" transform="translate(1 2.5)" /><path class="ink" d="M932 620 V788 H968" /></g>
+          <g class="way way-off-2"><path class="shade" d="M932 648 H968" transform="translate(1 2.5)" /><path class="ink" d="M932 648 H968" /></g>
 
-          <!-- the patient -->
-          <circle id="dot" cx="0" cy="0" r="24" />
+          <!-- intake, the first question, what to do: a side face, a top face, a lit rim -->
+          <g>
+            <rect class="side" x="144" y="192" width="400" height="640" rx="6" />
+            <rect class="top" x="144" y="180" width="400" height="640" rx="6" />
+            <rect class="rim" x="144.75" y="180.75" width="398.5" height="638.5" rx="5.25" />
+          </g>
+          <g>
+            <rect class="side" x="616" y="192" width="280" height="224" rx="6" />
+            <rect class="top" x="616" y="180" width="280" height="224" rx="6" />
+            <rect class="rim" x="616.75" y="180.75" width="278.5" height="222.5" rx="5.25" />
+            <rect class="dim off-1" x="615" y="179" width="282" height="238" rx="7" />
+          </g>
+          <g>
+            <rect class="side" x="616" y="432" width="280" height="400" rx="6" />
+            <rect class="top" x="616" y="420" width="280" height="400" rx="6" />
+            <rect class="rim" x="616.75" y="420.75" width="278.5" height="398.5" rx="5.25" />
+          </g>
+          <g>
+            <rect class="side" x="968" y="192" width="488" height="136" rx="6" />
+            <rect class="top" x="968" y="180" width="488" height="136" rx="6" />
+            <rect class="rim" x="968.75" y="180.75" width="486.5" height="134.5" rx="5.25" />
+            <rect class="dim off-1" x="967" y="179" width="490" height="150" rx="7" />
+          </g>
+          <g>
+            <rect class="side" x="968" y="344" width="488" height="72" rx="6" />
+            <rect class="top" x="968" y="332" width="488" height="72" rx="6" />
+            <rect class="rim" x="968.75" y="332.75" width="486.5" height="70.5" rx="5.25" />
+            <rect class="dim off-1" x="967" y="331" width="490" height="86" rx="7" />
+          </g>
+          <g>
+            <rect class="side" x="968" y="432" width="488" height="120" rx="6" />
+            <rect class="top" x="968" y="420" width="488" height="120" rx="6" />
+            <rect id="low-1" class="lit" x="968" y="420" width="488" height="120" rx="6" />
+            <rect class="rim" x="968.75" y="420.75" width="486.5" height="118.5" rx="5.25" />
+          </g>
+          <g>
+            <rect class="side" x="968" y="568" width="488" height="184" rx="6" />
+            <rect class="top" x="968" y="556" width="488" height="184" rx="6" />
+            <rect class="rim" x="968.75" y="556.75" width="486.5" height="182.5" rx="5.25" />
+            <rect class="dim off-2" x="967" y="555" width="490" height="198" rx="7" />
+          </g>
+          <g>
+            <rect class="side" x="968" y="768" width="488" height="64" rx="6" />
+            <rect class="top" x="968" y="756" width="488" height="64" rx="6" />
+            <rect class="rim" x="968.75" y="756.75" width="486.5" height="62.5" rx="5.25" />
+            <rect class="dim off-2" x="967" y="755" width="490" height="78" rx="7" />
+          </g>
+
+          <!-- the patient: a small glossy bead, its light on the surface it passes, its shadow away from the light -->
+          <g id="dot">
+            <circle cx="0" cy="6" r="170" fill="url(#spill)" />
+            <ellipse cx="9" cy="17" rx="23" ry="21" fill="#000" opacity="0.5" filter="url(#dotshade)" />
+            <circle cx="0" cy="0" r="24" fill="url(#ball)" />
+            <ellipse cx="-8" cy="-10" rx="7" ry="4.5" fill="#ffffff" opacity="0.5" transform="rotate(-35 -8 -10)" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- film grain: one fixed-seed noise field, never animated -->
+      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <filter id="noise" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" />
+            <feColorMatrix
+              type="matrix"
+              values="0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0 0 0 0 1"
+            />
+          </filter>
+          <rect width="1600" height="1000" filter="url(#noise)" />
         </svg>
       </div>
     </div>
@@ -116,20 +266,20 @@
         tl.to("#dot", { x, y, duration: land - go, ease }, go);
       });
 
-      // at a fork the dot rests; the side not taken dims before it moves on
+      // at a fork the bead rests; the side not taken dims before it moves on
       tl.to(".off-1", { opacity: 0.5, duration: 0.3, ease: "power2.out" }, 1.1);
       tl.to(".way-off-1", { opacity: 0.2, duration: 0.3, ease: "power2.out" }, 1.1);
       tl.to(".off-2", { opacity: 0.5, duration: 0.3, ease: "power2.out" }, 3.25);
       tl.to(".way-off-2", { opacity: 0.2, duration: 0.3, ease: "power2.out" }, 3.25);
 
       // the end reached steps up a shade
-      tl.to("#low-1", { fill: "#3442e8", duration: 0.25, ease: "power2.out" }, 4.2);
+      tl.to("#low-1", { opacity: 0.3, duration: 0.25, ease: "power2.out" }, 4.2);
 
       // the patient goes and does it
       tl.to("#dot", { x: 1700, duration: 0.5, ease: "power3.in" }, 4.9);
       // every way is open again for the next patient: the last frame equals the first
-      tl.to("#low-1", { fill: "#2433e0", duration: 0.3, ease: "power2.inOut" }, 5.1);
-      tl.to(".off-1, .off-2", { opacity: 1, duration: 0.35, ease: "power2.inOut" }, 5.1);
+      tl.to("#low-1", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 5.1);
+      tl.to(".off-1, .off-2", { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 5.1);
       tl.to(".way-off-1, .way-off-2", { opacity: 0.45, duration: 0.35, ease: "power2.inOut" }, 5.1);
       tl.set("#dot", { x: -80, y: 500 }, 5.42);
       tl.to("#dot", { x: 344, duration: 0.5, ease: "expo.out" }, 5.44);

@@ -1,6 +1,6 @@
 // Content for the /direction key screens. Copy is the owner's own (design/inputs/02-figma-rewrite.md) with plain mistakes fixed;
 // lines marked [draft] in the case files were written here and wait for uwd. Facts come from design/board.md -> Facts:
-// a fact still to settle (F-02 KindMore years, F-09 visit time, F-10 KindMore numbers, F-12 Atelier size) is not shown.
+// a fact still to settle (F-09 visit time, F-10 KindMore numbers, F-12 Atelier size) is not shown.
 
 import { copy } from './copy'
 import { fact, factPart, type FactId } from './facts'
@@ -56,17 +56,23 @@ export const tags: Tag[] = [
 export const tagById = (id: string) => tags.find((t) => t.id === id)
 
 /**
- * A picture. A cover may also carry `gif`, its animated version (R12): the still (`src`) loads first and always; the GIF replaces it
- * only after the text has rendered, while the cover is in view, and never under reduced motion. Both carry the same alt text.
+ * A picture. A cover may also carry `video`, its moving version (R12, owner 2026-12-10: covers play as short silent video): the still
+ * (`src`) shows first and always, as the video's poster; the video is fetched only near the viewport, plays muted and looped while in
+ * view, and never under reduced motion. `gif` is the older moving version, kept only for a cover whose video has not arrived yet.
  */
 export type Image = {
   src: string
   alt: string
   caption: string
   ratio: number
+  /** The cover's video (H.264 mp4, a seamless loop); `src` is its poster still. */
+  video?: string
+  /** Transitional: a cover still on its GIF until its video arrives (see `VIDEO_COVERS`). */
   gif?: string
   /** A slot still to come: the short name of what is owed ("recording" -> "recording to come"); never the alt sentence. */
   slot?: string
+  /** A larger file of the same picture, loaded only by the viewer (a screen still shot at twice the size). */
+  full?: string
   /** A transparent picture whose lines are dark: shown on the light mat so it reads on the dark ground. */
   ground?: 'light'
 }
@@ -95,17 +101,23 @@ const owed = (ratio: number, label: string, caption: string): Image => ({ src: '
 const img = (src: string, ratio: number, alt: string, caption: string): Image => ({ src: `${import.meta.env.BASE_URL}images/${src}`, ratio, alt, caption })
 
 /**
- * The animated covers (owner 2026-12-10): one per case study, 1600 x 1000 (16:10), a still PNG that is the GIF's first frame and the GIF
- * itself. The still loads first; the GIF follows (C-00 R12). The alt says what the picture shows; the caption is never shown for a cover.
+ * The animated covers (owner 2026-12-10): one per case study, 1600 x 1000 (16:10). Since the depth-and-surface renders (owner 2026-12-10)
+ * a cover is a short silent video, `covers/<slug>.mp4`, with its still `covers/<slug>-still.jpg` as the poster (C-00 R12). A cover whose
+ * video has not arrived yet keeps its flat GIF, `covers/<slug>.gif` with `covers/<slug>-still.png`, until then.
+ * When a cover's .mp4 and -still.jpg arrive: add its slug to `VIDEO_COVERS`. When all ten are in: set `ALL_COVERS_VIDEO = true`.
+ * The alt says what the picture shows; the caption is never shown for a cover.
  */
 export const COVER_RATIO = 16 / 10
-const cover = (slug: string, alt: string): Image => ({
-  src: `${import.meta.env.BASE_URL}images/covers/${slug}-still.png`,
-  gif: `${import.meta.env.BASE_URL}images/covers/${slug}.gif`,
-  ratio: COVER_RATIO,
-  alt,
-  caption: '',
-})
+export const ALL_COVERS_VIDEO = true
+export const VIDEO_COVERS: readonly string[] = [
+  'clinic-from-zero',
+]
+/** The files of a cover by its slug: video and its JPEG still, or (until its video arrives) the GIF and its PNG still. */
+export const coverFiles = (slug: string): Pick<Image, 'src' | 'video' | 'gif'> => {
+  const base = `${import.meta.env.BASE_URL}images/covers/${slug}`
+  return ALL_COVERS_VIDEO || VIDEO_COVERS.includes(slug) ? { src: `${base}-still.jpg`, video: `${base}.mp4` } : { src: `${base}-still.png`, gif: `${base}.gif` }
+}
+const cover = (slug: string, alt: string): Image => ({ ...coverFiles(slug), ratio: COVER_RATIO, alt, caption: '' })
 export const covers: Record<string, Image> = {
   'clinic-from-zero': cover('clinic-from-zero', 'Four blue blocks for the steps of a clinic visit above a dotted line, each tied to the staff work below it; a lime dot moves from step to step.'),
   'presscribe-clinical-notes': cover('presscribe-clinical-notes', 'Lime lines of a voice run into one blue button, which writes a line into a note beside it.'),
@@ -142,7 +154,7 @@ export const studies: Study[] = [
   {
     slug: 'atelier', title: 'Designing How Design Works', project: 'Atelier', tags: ['vibe-coding', 'design-practice', 'operations'],
     line: 'Atelier, a team of AI agents that plans, writes, builds and reviews design work, with me deciding at every check.',
-    result: 'Shown as a recording of one run, from brief to review', turn: 'Don’t trust. Verify.', group: 'experiments', status: 'published',
+    result: copy['C02.atelier.result'], turn: 'Don’t trust. Verify.', group: 'experiments', status: 'published',
   },
   {
     slug: 'studio-44', title: 'Designing With an AI Partner', project: 'Studio 44', tags: ['vibe-coding', 'personal', 'creative-tools'],
@@ -177,8 +189,8 @@ export type Block =
   | { kind: 'p'; text: string }
   | { kind: 'points'; items: Point[] }
   | { kind: 'figure'; image: Image; size?: 'small' }
-  | { kind: 'pair'; images: [Image, Image] }
-  | { kind: 'stations'; items: Point[] }
+  | { kind: 'pair'; images: [Image, Image]; size?: 'small' }
+  | { kind: 'stations'; items: Point[]; note?: string }
 export type CaseSection = { id: string; label: string; heading: string; blocks: Block[] }
 
 /** The body of a case study: the first screen's lines beyond the Study row, then its sections. One per public case study, by slug. */
@@ -187,6 +199,8 @@ export type CaseBody = {
   /** The long scope sentence: kept in the content, off the first screen (Assumption in C-02). */
   scope: string
   role: string
+  /** f-10: what I did, one or two sentences (C02.part.*); the credit shows it in place of the role title when it exists. */
+  part?: string
   workedWith: string[]
   skills: string[]
   what: string
@@ -198,6 +212,7 @@ export const clinic: CaseBody = {
   slug: 'clinic-from-zero',
   scope: 'Service model, patient journey, clinic operation, staff tools, and patient-facing experience.',
   role: 'Service Designer',
+  part: copy['C02.part.clinic-from-zero'],
   workedWith: ['Doctors', 'Product', 'Engineering'],
   skills: ['Research', 'Product Strategy', 'Service Design'],
   what: 'KindMore is a neighbourhood clinic I designed end to end: the service, the patient’s way through it, and the tools that let 2 staff and 1 doctor run it.',
@@ -216,20 +231,20 @@ export const clinic: CaseBody = {
     {
       id: 'problem', label: 'Problem', heading: '“Going to the hospital”: a phrase many Thais are already tired of hearing',
       blocks: [
-        { kind: 'p', text: 'We asked what people expect from a clinic: when they seek care, where they go, why they choose it, and what their journey looks like. We took the question into the local community, into public and private hospitals, and across different healthcare coverage systems.' },
+        { kind: 'p', text: copy['C02.clinic.we.1'] },
         { kind: 'p', text: 'People often trust hospitals more than clinics, but that trust has a cost: more time, more waiting, and often higher expenses.' },
         { kind: 'points', items: [
           { title: 'More convenience, higher cost', text: 'Private hospitals offer faster service and a smoother experience, but at a price that can be difficult to afford.' },
           { title: 'Lower cost, more waiting', text: 'Public hospitals make care more accessible, but patients often trade the money saved for longer waits and more steps.' },
         ] },
         { kind: 'figure', image: img('figma/clinic-problem.png', 542 / 362, 'A triangle of cheap, fast and worth: public hospitals sit at cheap, private hospitals at worth, health centres at fast, and KindMore Clinic in the middle.', 'Where care sits for a patient: cheap, fast or worth it. KindMore aims at the middle.'), size: 'small' },
-        { kind: 'p', text: 'KindMore wasn’t trying to compete with hospitals on breadth of care. We positioned it around a different trade-off: accessible pricing, predictable speed, and personal care for everyday health needs.' },
+        { kind: 'p', text: copy['C02.clinic.we.2'] },
       ],
     },
     {
       id: 'solution', label: 'Solution', heading: 'Design the backstage first',
       blocks: [
-        { kind: 'p', text: 'Using the service blueprint and the patient journey, we identified unnecessary steps in the existing flow and redesigned the backstage process into a leaner, more efficient registration system.' },
+        { kind: 'p', text: copy['C02.clinic.we.3'] },
         { kind: 'figure', image: img('kindmore-blueprint.png', 1600 / 361, 'Service blueprint of a clinic visit in swim lanes, from scanning a QR code to leaving with medicine, with staff actions and systems below the line of visibility.', 'The service blueprint: what the patient does above the line of visibility, what staff and systems do behind it.') },
         { kind: 'points', items: [
           { title: 'Arrive: make every visit effortless', text: 'Faster registration, shorter queues, and less work for staff.' },
@@ -242,14 +257,14 @@ export const clinic: CaseBody = {
       id: 'flow', label: 'Flow', heading: 'Where the time went, and what we changed',
       blocks: [
         { kind: 'points', items: [
-          { title: 'Shorten registration and prescreen', text: 'Research led us to shorten the registration flow with Thai ID card readers and separate paths for Thai and international patients, so staff no longer waste time searching through irrelevant fields.' },
+          { title: 'Shorten registration and prescreen', text: copy['C02.clinic.we.4'] },
           { title: 'Designed around the doctor', text: 'The AI doesn’t just transcribe conversations; it turns them into structured clinical notes in the format doctors actually use. The doctor’s screen stays focused, showing only what they need and supporting the way they actually work.' },
         ] },
         { kind: 'pair', images: [
           img('figma/clinic-flow-1.png', 444 / 249, 'A journey map of the nurse’s work in a visit, stage by stage: setup, scanning the ID card, assisting the patient, vital signs, calling the patient in, the video call, printing documents.', 'The nurse’s journey through one visit, from setup to printing the papers.'),
-          img('figma/clinic-flow-3.png', 444 / 317, 'The dispensing screen: the medicines of one visit, each checked against its shelf code, and the medical certificate ready to print. Dummy data.', 'Dispensing: each medicine is checked against its shelf code. Dummy data.'),
+          img('figma/clinic-dispensing.png', 316 / 170, 'The dispensing dialog: the medicines of one visit, each checked against its shelf code, and the medical certificate ready to print. Dummy data.', 'Dispensing: each medicine is checked against its shelf code. Dummy data.'),
         ] },
-        { kind: 'figure', image: img('kindmore-exam-note.png', 2000 / 1524, 'The exam room screen of the clinic system, in Thai: vital signs, the clinical note with an ICD-10 diagnosis, and an AI summary panel. Dummy patient data.', 'The exam room screen: vital signs and the clinical note, with the AI summary beside them. Dummy patient data.') },
+        { kind: 'figure', size: 'small', image: img('kindmore-exam-note.jpg', 2000 / 1524, 'The exam room screen of the clinic system, in Thai: vital signs, the clinical note with an ICD-10 diagnosis, and an AI summary panel. Dummy patient data.', 'The exam room screen: vital signs and the clinical note, with the AI summary beside them. Dummy patient data.') },
         { kind: 'points', items: [
           { title: 'Hierarchy follows frequency', text: 'The front desk puts first what staff do most: manage today’s queue, dispense medication, and collect payment. Anything outside their role is removed, keeping the screen focused and fast.' },
           { title: 'Safety under speed', text: 'Medication shelves are coded to match the system, helping staff find the right medicine faster and reducing dispensing errors.' },
@@ -262,7 +277,7 @@ export const clinic: CaseBody = {
       id: 'result', label: 'Result', heading: 'The consultation was never the problem',
       blocks: [
         { kind: 'p', text: 'Everything around it was. The challenge wasn’t to make doctors faster. It was to remove the friction around them.' },
-        { kind: 'p', text: 'So we timed the visit at every station and worked on the stages around the consultation, not the consultation itself.' },
+        { kind: 'p', text: copy['C02.clinic.we.5'] },
         { kind: 'stations', items: [
           { title: 'Registration', text: 'An ID card reader and two paths, Thai and international.' },
           { title: 'Wait for the doctor', text: 'One queue of the day’s patients, which the front desk works from.' },
@@ -270,7 +285,7 @@ export const clinic: CaseBody = {
           { title: 'Payment and pharmacy', text: 'Coded shelves, and a payment step kept simple.' },
         ] },
         { kind: 'p', text: 'The result is a visit where every step moves forward: patients feel less waiting, not less care, and the doctor’s time goes to the patient.' },
-        { kind: 'figure', image: owed(4 / 3, 'exam-room photo to come', 'The exam room in use: the screen and the conversation share one desk.'), size: 'small' },
+        { kind: 'figure', image: owed(4 / 3, 'exam-room photo to come', ''), size: 'small' },
       ],
     },
     {
@@ -321,8 +336,13 @@ export const publicStudies = studies.filter((s) => s.status === 'published' && b
 /** C-00 R4: a case study page is reachable only when it is public; any other slug answers Not found. */
 export const publicStudy = (slug: string) => publicStudies.find((s) => s.slug === slug)
 /** R6: the next public case study in the owner's order; after the last, the first; never the one being read. */
-export const nextAfter = (slug: string) => {
+export const nextAfter = (slug: string, skip: string[] = []) => {
   const i = publicStudies.findIndex((s) => s.slug === slug)
+  // f-10 (P1): a case study already shown just above (more from the project) is skipped, so the foot never shows one twice.
+  for (let k = 1; k < publicStudies.length; k++) {
+    const s = publicStudies[(i + k) % publicStudies.length]
+    if (!skip.includes(s.slug)) return s
+  }
   return publicStudies[(i + 1) % publicStudies.length]
 }
 export const moreFromProject = (slug: string) => {
@@ -334,8 +354,8 @@ export const moreFromProject = (slug: string) => {
 // ---------- Projects (C-02 R5, R11) ----------
 
 /**
- * A project's facts are read from the facts list by id (R4). Years are to settle for both (F-01, F-02), so they are left out with their
- * label until the owner settles them. A project has a page only when two or more of its case studies are public (R5).
+ * A project's facts are read from the facts list by id (R4). PresScribe's years (F-01) are to settle, so they are left out with their
+ * label; KindMore's (F-02) are settled: late 2024 (owner 2026-12-11). A project has a page only when two or more of its case studies are public (R5).
  */
 export type Project = { slug: string; name: string; line?: string; description?: string; years: FactId; role?: FactId; team?: FactId; outcome?: FactId }
 export const projects: Project[] = [

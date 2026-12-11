@@ -12,7 +12,7 @@
 
 1. Client picks services (header, the home link, or the line at the end of every case study) → the status ("open to a few projects", the same value as home), what I do (four offers, each with one line and one or two public case studies as proof), how I work, ways to work together (project, embedded, advisory), and a "Start a conversation" section · Services / populated
 2. Client picks a proof case study → it opens (C-02); Back returns to Services at the same place · Case study / populated
-3. Client picks "Email me" → their mail app opens with the address and a subject line filled in · Services / populated
+3. Client picks the address in "Start a conversation" → their mail app opens with the address, a subject line and a short body filled in · Services / populated
 4. No mail app, or they prefer it → "Copy email" copies the address (C-00 email copied); LinkedIn is the second way · Services / email copied
 
 Ends: the client has an email started or the address copied.
@@ -22,7 +22,7 @@ Fails: the mail link does nothing → Copy email and LinkedIn are next to it (C-
 
 | Screen | Route | State | Shows |
 |---|---|---|---|
-| Services | `#/services` | populated | one-line pitch to a client; status; four offers with proof links; how I work; ways to work together; start a conversation: what to send (the problem, timing, team), Email me, Copy email, LinkedIn |
+| Services | `#/services` | populated | one-line pitch to a client; status; four offers with proof links; how I work; ways to work together; start a conversation: what to send (the problem, timing, team), the address as a mail link, Copy email, LinkedIn |
 | | `#/services` | offer without proof | an offer whose case studies are not public shows without a proof link; the offer stays |
 
 ## Rules
@@ -62,11 +62,11 @@ Reused from C-00, not repeated here: `C00.shell.status` (the status line), `C00.
 | C05.how.label | (how I work) | section label, also on About |
 | C05.how.title | How I work | section heading, also on About |
 | C05.how.1.title | AI augments. It doesn't replace. | point 1 heading |
-| C05.how.1.text | Every AI product I design starts from one question: what should the human own? AI drafts the clinical note, the doctor signs it. AI answers the routine call, the human takes the one that matters. | point 1 text (owner's words) |
+| C05.how.1.text | Every AI product I design starts from one question: what should the human own? AI drafts the clinical note, the doctor signs it. AI answers the routine call, a person takes the one that matters. | f-10, changed ("the human takes" to "a person takes"): the same text as C04.how.1.text |
 | C05.how.2.title | Don't trust. Verify. | point 2 heading |
 | C05.how.2.text | "Looks right" isn't a quality bar. I measure: clinic visits timed at every station, design output audited by checks that recalculate everything themselves. If it can't be checked, it isn't done. | point 2 text; the owner's number of gates is left out until F-12 is settled (text confirmed by the owner, 2026-12-10) |
 | C05.how.3.title | Design the backstage first. | point 3 heading |
-| C05.how.3.text | The 20-minute clinic visit wasn't won in the exam room; it was won in the workflows around it. The best experience improvements are usually invisible to the person receiving them. | point 3 text (owner's words); "20-minute" waits on F-09 [confirm] |
+| C05.how.3.text | A clinic visit isn’t won in the exam room. It’s won in the workflows around it. The best improvements are usually invisible to the person receiving them. | f-10, changed: the same text as C04.how.3.text; the unsettled "20-minute" (F-09) is gone |
 | C05.together.label | (working together) | section label |
 | C05.together.title | Ways to work together | section heading |
 | C05.together.project.title | Project | way 1 heading |
@@ -78,15 +78,17 @@ Reused from C-00, not repeated here: `C00.shell.status` (the status line), `C00.
 | C05.start.label | (start) | section label |
 | C05.start.title | Start a conversation | section heading; smoke step |
 | C05.start.line | Send the problem, the timing and who is on the team. I write back by email. | one line under the heading |
-| C05.start.email | Email me | underlined link, mailto |
+| C05.start.email | (removed) | f-10: "Email me" is dropped; the address is the link (audit C3, R2: one route to write, one to copy) |
 | C05.start.email.subject | Project enquiry | subject line filled in the mail |
-| C05.start.email.aria | Email me at {email} | accessible name of the Email me link |
-| C05.start.address | {email} | the address shown as text, next to the links |
+| C05.start.email.body | The problem:%0A%0AThe timing:%0A%0AWho is on the team:%0A | f-10, new: body filled in the mail, three lines to complete (audit C5); `%0A` is a line break |
+| C05.start.email.aria | Email me at {email} | accessible name of the address link |
+| C05.start.address | {email} | f-10: the address, now the mailto link, in a borderless card; Copy email stays beside it |
 | C05.start.copy.aria | Copy the email address | accessible name of Copy email (visible text is `C00.contact.copy`) |
 | C05.start.copy.done.aria | Email address copied | live message when the address is copied (visible text is `C00.contact.copied`) |
 | C05.start.linkedin.aria | LinkedIn, opens in a new tab | accessible name of the LinkedIn link |
 | C05.state.noproof | | offer without public proof: no text, no label, no link; the offer stays |
-| C05.hero.start | start a conversation ↓ | link beside the status at 390, jumps to the band [draft] |
+| C05.hero.start | start a conversation ↓ | link beside the status at 390, jumps to the band |
+| C05.offers.4.proof | (the proof line is the Atelier `result`: C02.atelier.result) | f-10: the proof of offer 4 no longer says "shown as a recording of one run"; it reads "A brief becomes a prototype people can click, with a check at every stop." Offer 3's proof (nursing-handover) now has a prototype figure |
 | C05.state.copyfailed | Copy it by hand | same as `C00.contact.copyFailed`; shown if copying fails, address stays selectable |
 
 ## Smoke
@@ -124,6 +126,8 @@ Reused from C-00, not repeated here: `C00.shell.status` (the status line), `C00.
 - uid: the smoke step clicks "services" (the header item is lower-case, C00.shell.nav.services).
 - uid: Back from a proof returns to the same place on Services only (the place is kept on the history entry); the shared rule for every page stays with C-00.
 - uid: C05 copy lives in its own file (`content/copyServices.ts`) so the shared copy table is untouched; About imports `pages/HowIWork.tsx`.
+- f-10 (uid): "How I work" on Services is the same block and grid as on About (the cobalt band, label and title on three columns, three points on nine); the Start card has no border and carries only the address and Copy email, LinkedIn and GitHub stay in the foot band.
+- f-10 (uid): the head is one column (headline, status, line), the offers beside a sticky Start card; ways to work together are rows split title : text.
 
 ## Review notes
 

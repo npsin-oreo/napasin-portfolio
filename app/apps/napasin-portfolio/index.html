@@ -4,11 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Napasin Intarayotha · Product & Service Designer</title>
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <meta name="description" content="Case studies in healthcare products, clinic services and design built with AI agents." />
+    <meta name="theme-color" content="#0E0E0D" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Napasin Intarayotha · Product & Service Designer" />
+    <meta property="og:description" content="Case studies in healthcare products, clinic services and design built with AI agents." />
+    <meta property="og:image" content="images/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- f-09: the page is never blank while the script arrives. The ground of the chosen scheme and the name, in the nav's place; the
+         app replaces it. The same frame shows while a page's own chunk arrives (main.tsx, Boot). -->
+    <script>
+      try { if (localStorage.getItem('np-mode') === 'light') document.documentElement.dataset.npMode = 'light' } catch (e) {}
+    </script>
+    <style>
+      html { background: #0E0E0D; color: #EDEBE5; }
+      html[data-np-mode='light'] { background: #F3F2EE; color: #151513; }
+      .np-boot { box-sizing: border-box; max-width: 1360px; min-height: 100vh; margin: 0 auto; padding: 12px 24px; }
+      .np-boot-name { margin: 0; font: 600 1.125rem/1.5 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="np-boot" aria-busy="true"><p class="np-boot-name">napasin intarayotha</p></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

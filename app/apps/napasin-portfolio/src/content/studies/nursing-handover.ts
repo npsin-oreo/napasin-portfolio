@@ -1,11 +1,13 @@
 // Body of the case study "nursing-handover". Same shape as `clinic` in ../site.ts (first-screen lines, then sections of blocks).
 // Written by uwd; uid wires it into the page. A fact is used only if it is Settled in design/board.md.
+import { copy } from '../copy'
 import type { CaseBody } from '../site'
 
 // Both figures are Figma frames still to export (image slots until then). The handover document is a redraw with dummy data (C-02 R12).
 // F-31 (how far the Nurse Note went) is not stated: the result is in words that hold either way. The "Trading Completeness for Relevance"
 // sentence is completed here because the owner's file lost its first half (confirmed by the owner, 2026-12-10).
-const owed = (ratio: number, alt: string, caption: string) => ({ src: '', ratio, alt, caption })
+/** A Figma export (f-10): a 1920-wide JPEG for the page, the original beside it (`-full`) for the viewer. */
+const fig = (name: string, ratio: number, alt: string, caption: string) => ({ src: `${import.meta.env.BASE_URL}images/figma/${name}.jpg`, full: `${import.meta.env.BASE_URL}images/figma/${name}-full.jpg`, ratio, alt, caption })
 
 export const nursingHandover: CaseBody = {
   slug: 'nursing-handover',
@@ -40,7 +42,7 @@ export const nursingHandover: CaseBody = {
       id: 'approach', label: 'Design approach', heading: 'Don’t automate the notes. Understand the handover',
       blocks: [
         { kind: 'p', text: 'PresScribe already knew how to turn clinical conversations into structured information. But a nursing handover is a different job from a doctor’s consultation, so we started with the handover document nurses use today: what they need to say, what changes during a shift, and what has to survive into the next one.' },
-        { kind: 'figure', image: { ...owed(4 / 3, 'The handover document nurses use today, redrawn: the patient’s details and the notes to pass to the next shift. Dummy data.', 'The current handover document, redrawn with dummy data.'), slot: 'handover document' } },
+        // f-10: the handover document's slot is off the page: its only source shows real patient data. Owed in the owner view (evidence.ts).
         { kind: 'points', items: [
           { title: 'Capture what happened', text: 'Reduce the need to rebuild the whole shift from memory and scattered notes.' },
           { title: 'Structure what matters', text: 'Turn loose information into a clear summary of the patient’s current state and what needs attention next.' },
@@ -63,7 +65,7 @@ export const nursingHandover: CaseBody = {
           { title: 'Review', text: 'The AI prepares a draft. Nurses stay responsible: they review and correct it before it is shared.' },
           { title: 'Handover', text: 'The incoming nurse gets a structured summary built around what to understand and act on next, not another block of notes.' },
         ] },
-        { kind: 'figure', image: { ...owed(16 / 9, 'The prototype in four steps: capture, structure, review, handover. Dummy data.', 'The prototype from a whole shift to a handover-ready summary. Dummy data.'), slot: 'prototype' } },
+        { kind: 'figure', image: { ...fig('nursing-prototype', 2880 / 1108, copy['C02.figure.nursing-handover.2.alt'], copy['C02.figure.nursing-handover.2.caption']), slot: 'prototype' } },
         { kind: 'p', text: 'Trading completeness for relevance: a handover that says everything is hard to act on. We kept what the next nurse needs to continue care and left the rest to the patient’s record.' },
       ],
     },

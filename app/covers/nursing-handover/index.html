@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=1600, height=1000" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
-      /* The site's own three colours (design/direction.md): ground, cobalt field, lime. */
+      /* Same shapes and timing as the flat cover, rendered as objects on a dark table (the kit of
+         clinic-from-zero). One light, from the upper left. Ground, cobalt, lime, ink stay the family. */
       :root {
         --ground: #191917;
         --ink: #edebe5;
@@ -31,19 +32,58 @@
         height: 100%;
         background: var(--ground);
       }
-      #stage {
+      #table,
+      #stage,
+      #grain {
         position: absolute;
         inset: 0;
       }
-      #stage svg {
+      /* the table: lit from the upper left, falling off to the lower right */
+      #table {
+        background:
+          radial-gradient(1500px 1100px at 22% 12%, rgba(237, 235, 229, 0.075), rgba(237, 235, 229, 0) 70%),
+          radial-gradient(1400px 900px at 100% 100%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 70%),
+          var(--ground);
+      }
+      #stage svg,
+      #grain svg {
         display: block;
         width: 1600px;
         height: 1000px;
       }
-      .shift {
-        fill: var(--field);
+      #grain {
+        mix-blend-mode: overlay;
+        opacity: 0.34;
+        pointer-events: none;
       }
-      .note {
+      .side {
+        fill: #141f9c;
+      }
+      .top {
+        fill: url(#face);
+      }
+      .rim {
+        fill: none;
+        stroke: url(#rim);
+        stroke-width: 1.5;
+      }
+      .lit {
+        fill: #5a68ff;
+        opacity: 0;
+      }
+      .slot {
+        fill: #121210;
+        stroke: var(--ink);
+        stroke-width: 3;
+        stroke-opacity: 0.3;
+      }
+      /* notes: ink pressed into the shift, over its own shade */
+      .note .shade {
+        stroke: #000;
+        stroke-width: 3;
+        opacity: 0.3;
+      }
+      .note .ink {
         stroke: var(--ink);
         stroke-width: 3;
         opacity: 0.55;
@@ -52,8 +92,20 @@
         stroke: var(--lime);
         stroke-width: 5;
       }
-      #hand {
-        fill: var(--lime);
+      #thread-glow {
+        stroke: var(--lime);
+        stroke-width: 14;
+        opacity: 0.4;
+      }
+      #thread-cast {
+        stroke: #000;
+        stroke-width: 5;
+        opacity: 0.5;
+      }
+      #thread-light {
+        stroke: #f3ffb8;
+        stroke-width: 1.2;
+        opacity: 0.7;
       }
     </style>
   </head>
@@ -66,88 +118,205 @@
       data-width="1600"
       data-height="1000"
     >
+      <div id="table" class="clip" data-start="0" data-duration="6" data-track-index="0"></div>
+
       <!-- Shifts in a row, cut by the frame because the ward never stops. Notes are written
            inside a shift; what crosses the gap between two shifts is the one unbroken thread. -->
-      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="1">
         <svg viewBox="0 0 1600 1000" aria-hidden="true">
           <defs>
+            <!-- the row moves under the light, so every shift carries the same fall of it -->
+            <linearGradient id="face" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3444ec" />
+              <stop offset="0.5" stop-color="#2635e0" />
+              <stop offset="1" stop-color="#1e2ccc" />
+            </linearGradient>
+            <linearGradient id="rim" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0.25" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.34" />
+              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.05" />
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="ball" cx="0.36" cy="0.3" r="0.8">
+              <stop offset="0" stop-color="#f6ffc9" />
+              <stop offset="0.28" stop-color="#deff5c" />
+              <stop offset="0.7" stop-color="#d4ff3a" />
+              <stop offset="1" stop-color="#93b81a" />
+            </radialGradient>
+            <radialGradient id="spill">
+              <stop offset="0" stop-color="#d4ff3a" stop-opacity="0.24" />
+              <stop offset="0.35" stop-color="#d4ff3a" stop-opacity="0.11" />
+              <stop offset="1" stop-color="#d4ff3a" stop-opacity="0" />
+            </radialGradient>
+            <filter id="soft" x="-0.25" y="-0.2" width="1.5" height="1.4">
+              <feGaussianBlur stdDeviation="20" />
+            </filter>
+            <filter id="tight" x="-0.2" y="-0.5" width="1.4" height="2">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+            <filter id="dotshade" x="-1" y="-1" width="3" height="3">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+            <filter id="glow" filterUnits="userSpaceOnUse" x="-3050" y="-45" width="3100" height="90">
+              <feGaussianBlur stdDeviation="8" />
+            </filter>
+            <filter id="cast" filterUnits="userSpaceOnUse" x="-3050" y="-20" width="3100" height="60">
+              <feGaussianBlur stdDeviation="3" />
+            </filter>
             <clipPath id="frame">
               <rect x="144" y="0" width="1312" height="1000" />
             </clipPath>
+            <!-- the shifts are cut by the frame; their shadows thin out towards it instead of ending in an edge -->
+            <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="144" y1="0" x2="1456" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0" />
+              <stop offset="0.035" stop-color="#fff" stop-opacity="1" />
+              <stop offset="0.965" stop-color="#fff" stop-opacity="1" />
+              <stop offset="1" stop-color="#fff" stop-opacity="0" />
+            </linearGradient>
+            <mask id="frame-soft" maskUnits="userSpaceOnUse" x="144" y="0" width="1312" height="1000">
+              <rect x="144" y="0" width="1312" height="1000" fill="url(#edge)" />
+            </mask>
           </defs>
+          <!-- shadows of the shifts on the table: a wide soft one and a tight contact one -->
+          <g mask="url(#frame-soft)">
+            <g id="row-shade" class="row">
+              <rect filter="url(#soft)" opacity="0.6" x="-168" y="214" width="488" height="640" rx="6" />
+              <rect filter="url(#soft)" opacity="0.6" x="352" y="214" width="488" height="640" rx="6" />
+              <rect filter="url(#soft)" opacity="0.6" x="872" y="214" width="488" height="640" rx="6" />
+              <rect filter="url(#soft)" opacity="0.6" x="1392" y="214" width="488" height="640" rx="6" />
+              <rect filter="url(#soft)" opacity="0.6" x="1912" y="214" width="488" height="640" rx="6" />
+              <rect filter="url(#soft)" opacity="0.6" x="2432" y="214" width="488" height="640" rx="6" />
+              <rect filter="url(#tight)" opacity="0.75" x="-180" y="196" width="488" height="640" rx="6" />
+              <rect filter="url(#tight)" opacity="0.75" x="340" y="196" width="488" height="640" rx="6" />
+              <rect filter="url(#tight)" opacity="0.75" x="860" y="196" width="488" height="640" rx="6" />
+              <rect filter="url(#tight)" opacity="0.75" x="1380" y="196" width="488" height="640" rx="6" />
+              <rect filter="url(#tight)" opacity="0.75" x="1900" y="196" width="488" height="640" rx="6" />
+              <rect filter="url(#tight)" opacity="0.75" x="2420" y="196" width="488" height="640" rx="6" />
+            </g>
+          </g>
+
           <g clip-path="url(#frame)">
-            <g id="row">
-              <!-- shifts -->
-              <rect id="shift-0" class="shift" x="-184" y="180" width="488" height="640" rx="6" />
-              <rect id="shift-1" class="shift" x="336" y="180" width="488" height="640" rx="6" />
-              <rect id="shift-2" class="shift" x="856" y="180" width="488" height="640" rx="6" />
-              <rect id="shift-3" class="shift" x="1376" y="180" width="488" height="640" rx="6" />
-              <rect id="shift-4" class="shift" x="1896" y="180" width="488" height="640" rx="6" />
-              <rect id="shift-5" class="shift" x="2416" y="180" width="488" height="640" rx="6" />
+            <g id="row" class="row">
+              <!-- shifts: a side face, a top face, a lit rim, and the shade the one in charge steps up to -->
+              <g>
+                <rect class="side" x="-184" y="192" width="488" height="640" rx="6" />
+                <rect class="top" x="-184" y="180" width="488" height="640" rx="6" />
+                <rect id="shift-0" class="lit" x="-184" y="180" width="488" height="640" rx="6" />
+                <rect class="rim" x="-183.25" y="180.75" width="486.5" height="638.5" rx="5.25" />
+              </g>
+              <g>
+                <rect class="side" x="336" y="192" width="488" height="640" rx="6" />
+                <rect class="top" x="336" y="180" width="488" height="640" rx="6" />
+                <rect id="shift-1" class="lit" x="336" y="180" width="488" height="640" rx="6" />
+                <rect class="rim" x="336.75" y="180.75" width="486.5" height="638.5" rx="5.25" />
+              </g>
+              <g>
+                <rect class="side" x="856" y="192" width="488" height="640" rx="6" />
+                <rect class="top" x="856" y="180" width="488" height="640" rx="6" />
+                <rect id="shift-2" class="lit" x="856" y="180" width="488" height="640" rx="6" />
+                <rect class="rim" x="856.75" y="180.75" width="486.5" height="638.5" rx="5.25" />
+              </g>
+              <g>
+                <rect class="side" x="1376" y="192" width="488" height="640" rx="6" />
+                <rect class="top" x="1376" y="180" width="488" height="640" rx="6" />
+                <rect id="shift-3" class="lit" x="1376" y="180" width="488" height="640" rx="6" />
+                <rect class="rim" x="1376.75" y="180.75" width="486.5" height="638.5" rx="5.25" />
+              </g>
+              <g>
+                <rect class="side" x="1896" y="192" width="488" height="640" rx="6" />
+                <rect class="top" x="1896" y="180" width="488" height="640" rx="6" />
+                <rect id="shift-4" class="lit" x="1896" y="180" width="488" height="640" rx="6" />
+                <rect class="rim" x="1896.75" y="180.75" width="486.5" height="638.5" rx="5.25" />
+              </g>
+              <g>
+                <rect class="side" x="2416" y="192" width="488" height="640" rx="6" />
+                <rect class="top" x="2416" y="180" width="488" height="640" rx="6" />
+                <rect id="shift-5" class="lit" x="2416" y="180" width="488" height="640" rx="6" />
+                <rect class="rim" x="2416.75" y="180.75" width="486.5" height="638.5" rx="5.25" />
+              </g>
 
               <!-- notes of each shift: no two neighbours write alike -->
-              <line class="note" data-at="-144" data-row="0" x1="-144" y1="233.5" x2="-40" y2="233.5" />
-              <line class="note" data-at="-144" data-row="1" x1="-144" y1="257.5" x2="-80" y2="257.5" />
-              <line class="note" data-at="-144" data-row="2" x1="-144" y1="281.5" x2="-56" y2="281.5" />
-              <line class="note" data-at="-8" data-row="0" x1="-8" y1="233.5" x2="104" y2="233.5" />
-              <line class="note" data-at="-8" data-row="1" x1="-8" y1="257.5" x2="61" y2="257.5" />
-              <line class="note" data-at="-8" data-row="2" x1="-8" y1="281.5" x2="87" y2="281.5" />
-              <line class="note" data-at="-8" data-row="3" x1="-8" y1="305.5" x2="42" y2="305.5" />
-              <line class="note" data-at="146" data-row="0" x1="146" y1="233.5" x2="242" y2="233.5" />
-              <line class="note" data-at="146" data-row="1" x1="146" y1="257.5" x2="206" y2="257.5" />
-              <line class="note" data-at="376" data-row="0" x1="376" y1="233.5" x2="508" y2="233.5" />
-              <line class="note" data-at="376" data-row="1" x1="376" y1="257.5" x2="458" y2="257.5" />
-              <line class="note" data-at="550" data-row="0" x1="550" y1="233.5" x2="634" y2="233.5" />
-              <line class="note" data-at="550" data-row="1" x1="550" y1="257.5" x2="602" y2="257.5" />
-              <line class="note" data-at="550" data-row="2" x1="550" y1="281.5" x2="621" y2="281.5" />
-              <line class="note" data-at="688" data-row="0" x1="688" y1="233.5" x2="788" y2="233.5" />
-              <line class="note" data-at="688" data-row="1" x1="688" y1="257.5" x2="750" y2="257.5" />
-              <line class="note" data-at="688" data-row="2" x1="688" y1="281.5" x2="773" y2="281.5" />
-              <line class="note" data-at="688" data-row="3" x1="688" y1="305.5" x2="733" y2="305.5" />
-              <line class="note" data-at="896" data-row="0" x1="896" y1="233.5" x2="1000" y2="233.5" />
-              <line class="note" data-at="896" data-row="1" x1="896" y1="257.5" x2="960" y2="257.5" />
-              <line class="note" data-at="896" data-row="2" x1="896" y1="281.5" x2="984" y2="281.5" />
-              <line class="note" data-at="1032" data-row="0" x1="1032" y1="233.5" x2="1144" y2="233.5" />
-              <line class="note" data-at="1032" data-row="1" x1="1032" y1="257.5" x2="1101" y2="257.5" />
-              <line class="note" data-at="1032" data-row="2" x1="1032" y1="281.5" x2="1127" y2="281.5" />
-              <line class="note" data-at="1032" data-row="3" x1="1032" y1="305.5" x2="1082" y2="305.5" />
-              <line class="note" data-at="1186" data-row="0" x1="1186" y1="233.5" x2="1282" y2="233.5" />
-              <line class="note" data-at="1186" data-row="1" x1="1186" y1="257.5" x2="1246" y2="257.5" />
-              <line class="note" data-at="1416" data-row="0" x1="1416" y1="233.5" x2="1548" y2="233.5" />
-              <line class="note" data-at="1416" data-row="1" x1="1416" y1="257.5" x2="1498" y2="257.5" />
-              <line class="note" data-at="1590" data-row="0" x1="1590" y1="233.5" x2="1674" y2="233.5" />
-              <line class="note" data-at="1590" data-row="1" x1="1590" y1="257.5" x2="1642" y2="257.5" />
-              <line class="note" data-at="1590" data-row="2" x1="1590" y1="281.5" x2="1661" y2="281.5" />
-              <line class="note" data-at="1728" data-row="0" x1="1728" y1="233.5" x2="1828" y2="233.5" />
-              <line class="note" data-at="1728" data-row="1" x1="1728" y1="257.5" x2="1790" y2="257.5" />
-              <line class="note" data-at="1728" data-row="2" x1="1728" y1="281.5" x2="1813" y2="281.5" />
-              <line class="note" data-at="1728" data-row="3" x1="1728" y1="305.5" x2="1773" y2="305.5" />
-              <line class="note" data-at="1936" data-row="0" x1="1936" y1="233.5" x2="2040" y2="233.5" />
-              <line class="note" data-at="1936" data-row="1" x1="1936" y1="257.5" x2="2000" y2="257.5" />
-              <line class="note" data-at="1936" data-row="2" x1="1936" y1="281.5" x2="2024" y2="281.5" />
-              <line class="note" data-at="2072" data-row="0" x1="2072" y1="233.5" x2="2184" y2="233.5" />
-              <line class="note" data-at="2072" data-row="1" x1="2072" y1="257.5" x2="2141" y2="257.5" />
-              <line class="note" data-at="2072" data-row="2" x1="2072" y1="281.5" x2="2167" y2="281.5" />
-              <line class="note" data-at="2072" data-row="3" x1="2072" y1="305.5" x2="2122" y2="305.5" />
-              <line class="note" data-at="2226" data-row="0" x1="2226" y1="233.5" x2="2322" y2="233.5" />
-              <line class="note" data-at="2226" data-row="1" x1="2226" y1="257.5" x2="2286" y2="257.5" />
-              <line class="note" data-at="2456" data-row="0" x1="2456" y1="233.5" x2="2588" y2="233.5" />
-              <line class="note" data-at="2456" data-row="1" x1="2456" y1="257.5" x2="2538" y2="257.5" />
-              <line class="note" data-at="2630" data-row="0" x1="2630" y1="233.5" x2="2714" y2="233.5" />
-              <line class="note" data-at="2630" data-row="1" x1="2630" y1="257.5" x2="2682" y2="257.5" />
-              <line class="note" data-at="2630" data-row="2" x1="2630" y1="281.5" x2="2701" y2="281.5" />
-              <line class="note" data-at="2768" data-row="0" x1="2768" y1="233.5" x2="2868" y2="233.5" />
-              <line class="note" data-at="2768" data-row="1" x1="2768" y1="257.5" x2="2830" y2="257.5" />
-              <line class="note" data-at="2768" data-row="2" x1="2768" y1="281.5" x2="2853" y2="281.5" />
-              <line class="note" data-at="2768" data-row="3" x1="2768" y1="305.5" x2="2813" y2="305.5" />
+              <g class="note" data-at="-144" data-row="0" data-y="233.5"><line class="shade" x1="-144" y1="235.5" x2="-40" y2="235.5" /><line class="ink" x1="-144" y1="233.5" x2="-40" y2="233.5" /></g>
+              <g class="note" data-at="-144" data-row="1" data-y="257.5"><line class="shade" x1="-144" y1="259.5" x2="-80" y2="259.5" /><line class="ink" x1="-144" y1="257.5" x2="-80" y2="257.5" /></g>
+              <g class="note" data-at="-144" data-row="2" data-y="281.5"><line class="shade" x1="-144" y1="283.5" x2="-56" y2="283.5" /><line class="ink" x1="-144" y1="281.5" x2="-56" y2="281.5" /></g>
+              <g class="note" data-at="-8" data-row="0" data-y="233.5"><line class="shade" x1="-8" y1="235.5" x2="104" y2="235.5" /><line class="ink" x1="-8" y1="233.5" x2="104" y2="233.5" /></g>
+              <g class="note" data-at="-8" data-row="1" data-y="257.5"><line class="shade" x1="-8" y1="259.5" x2="61" y2="259.5" /><line class="ink" x1="-8" y1="257.5" x2="61" y2="257.5" /></g>
+              <g class="note" data-at="-8" data-row="2" data-y="281.5"><line class="shade" x1="-8" y1="283.5" x2="87" y2="283.5" /><line class="ink" x1="-8" y1="281.5" x2="87" y2="281.5" /></g>
+              <g class="note" data-at="-8" data-row="3" data-y="305.5"><line class="shade" x1="-8" y1="307.5" x2="42" y2="307.5" /><line class="ink" x1="-8" y1="305.5" x2="42" y2="305.5" /></g>
+              <g class="note" data-at="146" data-row="0" data-y="233.5"><line class="shade" x1="146" y1="235.5" x2="242" y2="235.5" /><line class="ink" x1="146" y1="233.5" x2="242" y2="233.5" /></g>
+              <g class="note" data-at="146" data-row="1" data-y="257.5"><line class="shade" x1="146" y1="259.5" x2="206" y2="259.5" /><line class="ink" x1="146" y1="257.5" x2="206" y2="257.5" /></g>
+              <g class="note" data-at="376" data-row="0" data-y="233.5"><line class="shade" x1="376" y1="235.5" x2="508" y2="235.5" /><line class="ink" x1="376" y1="233.5" x2="508" y2="233.5" /></g>
+              <g class="note" data-at="376" data-row="1" data-y="257.5"><line class="shade" x1="376" y1="259.5" x2="458" y2="259.5" /><line class="ink" x1="376" y1="257.5" x2="458" y2="257.5" /></g>
+              <g class="note" data-at="550" data-row="0" data-y="233.5"><line class="shade" x1="550" y1="235.5" x2="634" y2="235.5" /><line class="ink" x1="550" y1="233.5" x2="634" y2="233.5" /></g>
+              <g class="note" data-at="550" data-row="1" data-y="257.5"><line class="shade" x1="550" y1="259.5" x2="602" y2="259.5" /><line class="ink" x1="550" y1="257.5" x2="602" y2="257.5" /></g>
+              <g class="note" data-at="550" data-row="2" data-y="281.5"><line class="shade" x1="550" y1="283.5" x2="621" y2="283.5" /><line class="ink" x1="550" y1="281.5" x2="621" y2="281.5" /></g>
+              <g class="note" data-at="688" data-row="0" data-y="233.5"><line class="shade" x1="688" y1="235.5" x2="788" y2="235.5" /><line class="ink" x1="688" y1="233.5" x2="788" y2="233.5" /></g>
+              <g class="note" data-at="688" data-row="1" data-y="257.5"><line class="shade" x1="688" y1="259.5" x2="750" y2="259.5" /><line class="ink" x1="688" y1="257.5" x2="750" y2="257.5" /></g>
+              <g class="note" data-at="688" data-row="2" data-y="281.5"><line class="shade" x1="688" y1="283.5" x2="773" y2="283.5" /><line class="ink" x1="688" y1="281.5" x2="773" y2="281.5" /></g>
+              <g class="note" data-at="688" data-row="3" data-y="305.5"><line class="shade" x1="688" y1="307.5" x2="733" y2="307.5" /><line class="ink" x1="688" y1="305.5" x2="733" y2="305.5" /></g>
+              <g class="note" data-at="896" data-row="0" data-y="233.5"><line class="shade" x1="896" y1="235.5" x2="1000" y2="235.5" /><line class="ink" x1="896" y1="233.5" x2="1000" y2="233.5" /></g>
+              <g class="note" data-at="896" data-row="1" data-y="257.5"><line class="shade" x1="896" y1="259.5" x2="960" y2="259.5" /><line class="ink" x1="896" y1="257.5" x2="960" y2="257.5" /></g>
+              <g class="note" data-at="896" data-row="2" data-y="281.5"><line class="shade" x1="896" y1="283.5" x2="984" y2="283.5" /><line class="ink" x1="896" y1="281.5" x2="984" y2="281.5" /></g>
+              <g class="note" data-at="1032" data-row="0" data-y="233.5"><line class="shade" x1="1032" y1="235.5" x2="1144" y2="235.5" /><line class="ink" x1="1032" y1="233.5" x2="1144" y2="233.5" /></g>
+              <g class="note" data-at="1032" data-row="1" data-y="257.5"><line class="shade" x1="1032" y1="259.5" x2="1101" y2="259.5" /><line class="ink" x1="1032" y1="257.5" x2="1101" y2="257.5" /></g>
+              <g class="note" data-at="1032" data-row="2" data-y="281.5"><line class="shade" x1="1032" y1="283.5" x2="1127" y2="283.5" /><line class="ink" x1="1032" y1="281.5" x2="1127" y2="281.5" /></g>
+              <g class="note" data-at="1032" data-row="3" data-y="305.5"><line class="shade" x1="1032" y1="307.5" x2="1082" y2="307.5" /><line class="ink" x1="1032" y1="305.5" x2="1082" y2="305.5" /></g>
+              <g class="note" data-at="1186" data-row="0" data-y="233.5"><line class="shade" x1="1186" y1="235.5" x2="1282" y2="235.5" /><line class="ink" x1="1186" y1="233.5" x2="1282" y2="233.5" /></g>
+              <g class="note" data-at="1186" data-row="1" data-y="257.5"><line class="shade" x1="1186" y1="259.5" x2="1246" y2="259.5" /><line class="ink" x1="1186" y1="257.5" x2="1246" y2="257.5" /></g>
+              <g class="note" data-at="1416" data-row="0" data-y="233.5"><line class="shade" x1="1416" y1="235.5" x2="1548" y2="235.5" /><line class="ink" x1="1416" y1="233.5" x2="1548" y2="233.5" /></g>
+              <g class="note" data-at="1416" data-row="1" data-y="257.5"><line class="shade" x1="1416" y1="259.5" x2="1498" y2="259.5" /><line class="ink" x1="1416" y1="257.5" x2="1498" y2="257.5" /></g>
+              <g class="note" data-at="1590" data-row="0" data-y="233.5"><line class="shade" x1="1590" y1="235.5" x2="1674" y2="235.5" /><line class="ink" x1="1590" y1="233.5" x2="1674" y2="233.5" /></g>
+              <g class="note" data-at="1590" data-row="1" data-y="257.5"><line class="shade" x1="1590" y1="259.5" x2="1642" y2="259.5" /><line class="ink" x1="1590" y1="257.5" x2="1642" y2="257.5" /></g>
+              <g class="note" data-at="1590" data-row="2" data-y="281.5"><line class="shade" x1="1590" y1="283.5" x2="1661" y2="283.5" /><line class="ink" x1="1590" y1="281.5" x2="1661" y2="281.5" /></g>
+              <g class="note" data-at="1728" data-row="0" data-y="233.5"><line class="shade" x1="1728" y1="235.5" x2="1828" y2="235.5" /><line class="ink" x1="1728" y1="233.5" x2="1828" y2="233.5" /></g>
+              <g class="note" data-at="1728" data-row="1" data-y="257.5"><line class="shade" x1="1728" y1="259.5" x2="1790" y2="259.5" /><line class="ink" x1="1728" y1="257.5" x2="1790" y2="257.5" /></g>
+              <g class="note" data-at="1728" data-row="2" data-y="281.5"><line class="shade" x1="1728" y1="283.5" x2="1813" y2="283.5" /><line class="ink" x1="1728" y1="281.5" x2="1813" y2="281.5" /></g>
+              <g class="note" data-at="1728" data-row="3" data-y="305.5"><line class="shade" x1="1728" y1="307.5" x2="1773" y2="307.5" /><line class="ink" x1="1728" y1="305.5" x2="1773" y2="305.5" /></g>
+              <g class="note" data-at="1936" data-row="0" data-y="233.5"><line class="shade" x1="1936" y1="235.5" x2="2040" y2="235.5" /><line class="ink" x1="1936" y1="233.5" x2="2040" y2="233.5" /></g>
+              <g class="note" data-at="1936" data-row="1" data-y="257.5"><line class="shade" x1="1936" y1="259.5" x2="2000" y2="259.5" /><line class="ink" x1="1936" y1="257.5" x2="2000" y2="257.5" /></g>
+              <g class="note" data-at="1936" data-row="2" data-y="281.5"><line class="shade" x1="1936" y1="283.5" x2="2024" y2="283.5" /><line class="ink" x1="1936" y1="281.5" x2="2024" y2="281.5" /></g>
+              <g class="note" data-at="2072" data-row="0" data-y="233.5"><line class="shade" x1="2072" y1="235.5" x2="2184" y2="235.5" /><line class="ink" x1="2072" y1="233.5" x2="2184" y2="233.5" /></g>
+              <g class="note" data-at="2072" data-row="1" data-y="257.5"><line class="shade" x1="2072" y1="259.5" x2="2141" y2="259.5" /><line class="ink" x1="2072" y1="257.5" x2="2141" y2="257.5" /></g>
+              <g class="note" data-at="2072" data-row="2" data-y="281.5"><line class="shade" x1="2072" y1="283.5" x2="2167" y2="283.5" /><line class="ink" x1="2072" y1="281.5" x2="2167" y2="281.5" /></g>
+              <g class="note" data-at="2072" data-row="3" data-y="305.5"><line class="shade" x1="2072" y1="307.5" x2="2122" y2="307.5" /><line class="ink" x1="2072" y1="305.5" x2="2122" y2="305.5" /></g>
+              <g class="note" data-at="2226" data-row="0" data-y="233.5"><line class="shade" x1="2226" y1="235.5" x2="2322" y2="235.5" /><line class="ink" x1="2226" y1="233.5" x2="2322" y2="233.5" /></g>
+              <g class="note" data-at="2226" data-row="1" data-y="257.5"><line class="shade" x1="2226" y1="259.5" x2="2286" y2="259.5" /><line class="ink" x1="2226" y1="257.5" x2="2286" y2="257.5" /></g>
+              <g class="note" data-at="2456" data-row="0" data-y="233.5"><line class="shade" x1="2456" y1="235.5" x2="2588" y2="235.5" /><line class="ink" x1="2456" y1="233.5" x2="2588" y2="233.5" /></g>
+              <g class="note" data-at="2456" data-row="1" data-y="257.5"><line class="shade" x1="2456" y1="259.5" x2="2538" y2="259.5" /><line class="ink" x1="2456" y1="257.5" x2="2538" y2="257.5" /></g>
+              <g class="note" data-at="2630" data-row="0" data-y="233.5"><line class="shade" x1="2630" y1="235.5" x2="2714" y2="235.5" /><line class="ink" x1="2630" y1="233.5" x2="2714" y2="233.5" /></g>
+              <g class="note" data-at="2630" data-row="1" data-y="257.5"><line class="shade" x1="2630" y1="259.5" x2="2682" y2="259.5" /><line class="ink" x1="2630" y1="257.5" x2="2682" y2="257.5" /></g>
+              <g class="note" data-at="2630" data-row="2" data-y="281.5"><line class="shade" x1="2630" y1="283.5" x2="2701" y2="283.5" /><line class="ink" x1="2630" y1="281.5" x2="2701" y2="281.5" /></g>
+              <g class="note" data-at="2768" data-row="0" data-y="233.5"><line class="shade" x1="2768" y1="235.5" x2="2868" y2="235.5" /><line class="ink" x1="2768" y1="233.5" x2="2868" y2="233.5" /></g>
+              <g class="note" data-at="2768" data-row="1" data-y="257.5"><line class="shade" x1="2768" y1="259.5" x2="2830" y2="259.5" /><line class="ink" x1="2768" y1="257.5" x2="2830" y2="257.5" /></g>
+              <g class="note" data-at="2768" data-row="2" data-y="281.5"><line class="shade" x1="2768" y1="283.5" x2="2853" y2="283.5" /><line class="ink" x1="2768" y1="281.5" x2="2853" y2="281.5" /></g>
+              <g class="note" data-at="2768" data-row="3" data-y="305.5"><line class="shade" x1="2768" y1="307.5" x2="2813" y2="307.5" /><line class="ink" x1="2768" y1="305.5" x2="2813" y2="305.5" /></g>
 
-              <!-- the thread and the hand that carries it -->
+              <!-- the thread and the bead that carries it: its light and its shadow go with it -->
               <g id="carry">
+                <circle cx="0" cy="5" r="141.67" fill="url(#spill)" />
+                <ellipse cx="7.5" cy="14.17" rx="19.17" ry="17.5" fill="#000" opacity="0.5" filter="url(#dotshade)" />
+                <g filter="url(#cast)"><line id="thread-cast" x1="-2997" y1="7" x2="3" y2="7" /></g>
+                <g filter="url(#glow)"><line id="thread-glow" x1="-3000" y1="0" x2="0" y2="0" /></g>
                 <line id="thread" x1="-3000" y1="0" x2="0" y2="0" />
-                <circle id="hand" cx="0" cy="0" r="20" />
+                <line id="thread-light" x1="-3000" y1="-1.6" x2="0" y2="-1.6" />
+                <circle cx="0" cy="0" r="20" fill="url(#ball)" />
+                <ellipse cx="-6.67" cy="-8.33" rx="5.83" ry="3.75" fill="#ffffff" opacity="0.5" transform="rotate(-35 -6.67 -8.33)" />
               </g>
             </g>
           </g>
+        </svg>
+      </div>
+
+      <!-- film grain: one fixed-seed noise field, never animated -->
+      <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="2">
+        <svg viewBox="0 0 1600 1000" aria-hidden="true">
+          <filter id="noise" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" />
+            <feColorMatrix
+              type="matrix"
+              values="0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0 0 0 0 1"
+            />
+          </filter>
+          <rect width="1600" height="1000" filter="url(#noise)" />
         </svg>
       </div>
     </div>
@@ -187,14 +356,14 @@
         return null;
       };
 
-      tl.set("#row", { x: 0 }, 0);
+      tl.set(".row", { x: 0 }, 0);
       tl.set("#carry", { x: START, y: Y }, 0);
-      tl.set("#shift-1", { fill: "#3442e8" }, 0);
+      tl.set("#shift-1", { opacity: 0.3 }, 0);
 
       // a note is written when the hand passes it; what lies behind the hand is already there
       gsap.utils.toArray(".note").forEach((note) => {
         const x = Number(note.dataset.at);
-        const origin = `${x} ${note.getAttribute("y1")}`;
+        const origin = `${x} ${note.dataset.y}`;
         if (x <= START) {
           tl.set(note, { scaleX: 1, svgOrigin: origin }, 0);
           return;
@@ -215,14 +384,15 @@
         [2, 1.3],
         [3, 3.9],
       ].forEach(([n, at], i) => {
-        tl.to(`#shift-${n}`, { fill: "#3442e8", duration: 0.25, ease: "power2.out" }, at);
-        tl.to(`#shift-${n - 1}`, { fill: "#2433e0", duration: 0.3, ease: "power2.inOut" }, at + 0.2);
-        tl.to("#row", { x: -STEP * (i + 1), duration: 0.7, ease: "power3.inOut" }, at + 0.25);
+        tl.to(`#shift-${n}`, { opacity: 0.3, duration: 0.25, ease: "power2.out" }, at);
+        tl.to(`#shift-${n - 1}`, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, at + 0.2);
+        tl.to(".row", { x: -STEP * (i + 1), duration: 0.7, ease: "power3.inOut" }, at + 0.25);
       });
       // two shifts on, the row is where it began: the last frame equals the first
 
       window.__timelines["main"] = tl;
       tl.seek(0);
+    
     </script>
   </body>
 </html>

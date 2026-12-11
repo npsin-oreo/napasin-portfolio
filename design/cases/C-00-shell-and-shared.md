@@ -31,9 +31,9 @@ Fails: an image that does not load shows its caption in a frame of the same size
 | | every route | light scheme | the same page on the light ground (`direction.md` colour table); cobalt and the placement of every part unchanged |
 | | every route | email copied | the button reads "Copied" for 3 seconds; clipboard blocked: the address is shown selected for copying by hand |
 | | every route | loading | the text is there at once; every picture holds its space until loaded, no layout jump; a cover shows its still first (R12) |
-| Image slot (shared part) | inside pages | to come | an image not made yet: the slot keeps its size and ratio, cobalt one step up, a small white mono label naming the image (for example "cover to come") (R5) |
+| Image slot (shared part) | inside pages | to come | an image not made yet: a short band (16:5 at the 640 measure) in the raised-again grey, the label "image to come" in secondary ink, no caption (R5, f-10); never the largest thing on a page |
 | Figure (shared part) | inside pages | failed | caption kept, a frame of the same size on the ground's step up, no broken-image icon |
-| Cover (shared part) | home strip, index tiles, case study, project page, next | populated · reduced motion · to come | the animated GIF; under reduced motion its still first frame, never the GIF; with no cover yet, the still in use today or the image slot "cover to come" |
+| Cover (shared part) | home strip, index tiles, case study, project page, next | populated · reduced motion · to come | the cover's video over its still (the poster); under reduced motion the still only, never the video; with no cover yet, the still in use today or the image slot "cover to come" |
 | Not found | `#/not-found` and any unknown route | populated | one line saying the page is not here, links to all work and home; the same answer for an unpublished case study, so drafts are not revealed |
 
 ## Shared errors
@@ -62,7 +62,7 @@ Fails: an image that does not load shows its caption in a frame of the same size
 - R9 The workspace's own name never appears anywhere on the site, including screenshots, alt text, file names, recordings and metadata. The agent team is called Atelier (owner 2026-12-09).
 - R10 Names: KindMore and PresScribe may be named (owner 2026-12-09); every other client is described, never named ("a restaurant chain" for NRV Knowledge).
 - R11 Widths are 390 and 1440 (owner 2026-12-09).
-- R12 Covers (owner 2026-12-10): every case study has one cover, an animated vector GIF made by COMMAND, with its first frame as a still image beside it; a cover may also be a still alone. The still loads first and always; the GIF replaces it only after the page's text has rendered and while the cover is in view, so a GIF never delays the first screen (R7). Budget: a GIF at most about 1 MB at the size it is shown, the still at most about 150 KB. Under reduced motion only the still shows. A cover is decoration plus one alt text naming the case study's subject; it carries no fact. A cover is never owed by the owner; until it exists the slot shows the still in use today or Image slot / to come ("cover to come").
+- R12 Covers (owner 2026-12-10): every case study has one cover, an animated cover made by COMMAND (depth and surface since owner 2026-12-10), played as a short silent video (`<slug>.mp4`, H.264, 1600x1000, 6 s seamless loop) with a JPEG still (`<slug>-still.jpg`) as its poster; a cover may also be a still alone. The still loads first and always; the video is fetched only after the page's text has rendered and the cover is near the viewport, plays muted, looped and inline only while in view and pauses when it leaves, so a video never delays the first screen (R7) and on home and the index only the covers on screen play. A video that fails leaves the still. Until a cover's video arrives it keeps its older GIF (`VIDEO_COVERS` in site.ts). Budget: a video about 400 KB, the still at most about 150 KB. Under reduced motion only the still shows. A cover is decoration plus one alt text naming the case study's subject; it carries no fact. A cover is never owed by the owner; until it exists the slot shows the still in use today or Image slot / to come ("cover to come").
 
 ## Copy
 
@@ -86,8 +86,9 @@ Fails: an image that does not load shows its caption in a frame of the same size
 | C00.shell.theme.toLight | Switch to the light theme | theme dot's name and tooltip while the page is dark |
 | C00.shell.theme.toDark | Switch to the dark theme | theme dot's name and tooltip while the page is light |
 | C00.shell.status | open to a few projects | home beside the portrait (C-01) and Services (C-05), one value in the content; a status of availability, set by hand (confirmed by the owner, 2026-12-10) |
-| C00.shell.cursor | (view case) | the label that follows the pointer over a work; decoration only, hidden from reading |
-| C00.shell.cursor.open | (open) | the same over a figure that opens larger; decoration only |
+| C00.shell.cursor | View case | the label in the lime cursor pill over anything that opens a case study (set upper case by the cursor); decoration only, hidden from reading |
+| C00.shell.cursor.open | Enlarge | f-10, changed from "Open": the same over a figure that opens larger; one word for the pill, the button name and the touch hint; decoration only |
+| C00.shell.cursor.watch | Watch | the same over a recording's play control; decoration only |
 | C00.shell.page.title | {page} · Napasin Intarayotha | browser tab title of every page except home; {page} is the page's own title |
 | C00.shell.page.home | Napasin Intarayotha · Product & Service Designer | browser tab title of home (F-13) |
 | C00.shell.page.description | Product and service designer in Bangkok. Case studies in healthcare, enterprise and AI. | page description for search and link previews, until a page gives its own |
@@ -112,12 +113,16 @@ Fails: an image that does not load shows its caption in a frame of the same size
 | C00.notfound.home | Home | not found button, to `#/` |
 | C00.notfound.contact | Write to me | not found link, to the contact band |
 | C00.notfound.page.title | Page not found · Napasin Intarayotha | browser tab title of not found |
-| C00.figure.open | Open larger | tooltip and accessible name prefix of a figure that opens; the name is "Open larger: {alt}" |
+| C00.figure.open | Enlarge | f-10, changed from "Open larger": tooltip and accessible name prefix of a figure that opens; the name is "Enlarge: {alt}" |
+| C00.figure.mark | Enlarge | f-10, new: accessible name of the small corner mark on a figure (the mark is an icon; no visible word) |
 | C00.figure.close | Close | close button of the enlarged figure |
+| C00.figure.zoom.hint | Double-click or press + to zoom. | f-09: end of the viewer's caption, fine pointer |
+| C00.figure.zoom.hint.touch | Double-tap to zoom. | f-09: end of the viewer's caption, touch |
 | C00.figure.failed | {caption} | a figure that did not load shows its caption alone in the same frame; no extra words and no broken icon |
-| C00.slot.cover | cover to come | Image slot / to come on a cover |
-| C00.slot.image | {what it shows} to come | Image slot / to come on any other image, for example "blueprint to come", "front-desk screen to come"; lower-case, three words at most |
-| C00.slot.aria | Image to come: {what it shows} | accessible name of a slot; the slot is not a link and not focusable |
+| C00.slot.cover | image to come | f-10, changed from "cover to come": Image slot / to come on a cover |
+| C00.slot.image | image to come | f-10, changed from "{what it shows} to come": the one label of every slot still to come; it names no picture, so it cannot describe one that is not there. The slot's `slot` name stays in the content for the owner view (C-06) and is not drawn |
+| C00.slot.caption.none | (none) | f-10, new: a slot still to come shows no caption and no alt sentence. Remove the captions of: clinic-from-zero "exam-room photo", presscribe-clinical-notes "delivery contexts", nursing-handover "handover document". The caption returns with the picture |
+| C00.slot.aria | Image to come | f-10, changed from "Image to come: {what it shows}": accessible name of a slot; the slot is not a link and not focusable |
 | C00.alt.cover | {the case study's subject, one sentence} | alt text of a cover: what the picture shows and which case it belongs to, no result and no number; the GIF and its still carry the same text |
 | C00.alt.figure | {what is on the screen or photo, one or two sentences} | alt text of a figure: describe what is seen, never start with "image of" or "picture of"; name dummy data where it applies; no workspace name |
 | C00.alt.decor | (empty) | a picture that adds nothing to the text, such as the large name or a background: empty alt |
@@ -133,12 +138,18 @@ Fails: an image that does not load shows its caption in a frame of the same size
   { "click": "Copy email" },
   { "see": "Copied" },
   { "goto": "#/case/does-not-exist" },
-  { "see": "All work" }
+  { "see": "All work" },
+  { "goto": "#/work" },
+  { "click": "contact" },
+  { "at": "#/work?section=contact" },
+  { "reload": true },
+  { "inview": "Have a role or a project in mind?" }
 ]
 ```
 
 ## Assumptions
 
+- The site's cursor (owner 2026-12-10, f-05): over any link or button that does not open a case study it is the lime 32px circle (COMMAND's assumption); over a text field ours hides and the native I-beam shows; over body text it stays the white dot. No card opens a project page, so "View project" has no row yet.
 - Contact is the cobalt band at the foot of every page, reached by the header's contact link; there is no separate contact page.
 - The contact email is the owner's own, `napasin.int@gmail.com` (owner 2026-12-10).
 - The owner's name, portrait, LinkedIn and GitHub are shown, as the subject of the site.
@@ -156,8 +167,8 @@ Fails: an image that does not load shows its caption in a frame of the same size
 - The time in Bangkok updates every 15 seconds while the page is open. The status "open to a few projects" is set by hand in the content, tied to no calendar.
 - Every page ends on the name set very large, hidden from screen readers. Faces are bundled with the app, not loaded from a font service.
 - Until their cases are built, About, Résumé, Services and the owner view answer Not found.
-- Covers: the GIF and its still are delivered side by side (`<slug>.gif`, `<slug>.png` or `.webp`); the page decides which one to show (R12). Since a GIF cannot be paused, reduced motion swaps it for the still rather than stopping it. Owner says yes, or covers stay stills until a lighter animated format is chosen.
-- A cover GIF heavier than about 1 MB goes back to COMMAND to be cut down; it is not shown in the meantime (the still is).
+- Covers: the video and its still are delivered side by side (`<slug>.mp4`, `<slug>-still.jpg`); the page decides which one to show (R12). Under reduced motion no video is placed at all. Settled 2026-12-10: covers play as video (f-07); a GIF stays only for a cover whose video has not arrived.
+- A cover video much heavier than about 400 KB goes back to COMMAND to be cut down; it is not shown in the meantime (the still is).
 - Copy (uwd): keys now carry the case id (`C00.`); `uid` renames the existing ones. Voice is the direction's: mono lower-case labels in parentheses, one short sentence, no marketing line. The old `contact.line` ("Write to me about a role…") is dropped as one more line of text the owner would cut; the heading and the address carry the band.
 - Copy (uwd): the nav, "Copy email" and "Copied" keep their wording from the build. "Open to work" in the build's status dot becomes "open to a few projects", the line already in this table; whether it is true on the day of delivery is the owner's word.
 - Copy (uwd): the not-found line ends "If you were sent this link, write to me" so a draft link handed out by hand is not a dead end (uax) and the title of a draft is never shown.
@@ -168,13 +179,16 @@ Fails: an image that does not load shows its caption in a frame of the same size
 - uid (build): a Published case study whose page is not built yet (all but clinic-from-zero) also answers Not found until its case lands.
 - uid (build): a link in the phone menu, and any route change after the first load, moves focus to the new page's h1; "back to top" moves it there too.
 - uid (build): the smoke step `see "LinkedIn"` reads `see "linkedin"`, the copy as written.
-- uid (build): an image slot's label follows C00.slot.image ("exam-room photo to come"); its name for reading is C00.slot.aria.
+- uid (build): an image slot's label follows C00.slot.image ("image to come", f-10); its name for reading is C00.slot.aria.
 - uid (build): a cover takes a still and an optional GIF (`Image.gif`); the sample GIF on `main` is not wired in, waiting for the owner.
+- uid (f-07): a cover now takes a still and its video (`Image.video`, `coverFiles(slug)` in site.ts); `Image.gif` is transitional until every cover's video has arrived.
 - Owner 2026-12-10: no face that looks like code. DM Mono is gone; labels are Bricolage at 13px, lower-case (text type `note`).
 - Owner 2026-12-10: tags are Astryx Badges in Badge colours, one colour per list: discipline purple, domain teal, focus neutral. They are labels, not links; on the case head the discipline and domain no longer link to the filter.
 - Owner 2026-12-10: surfaces are a ladder of warm dark shades (page, raised, raised again, overlay) with a matching light ladder; the phone menu sits on the overlay step.
 - uid (round 1): Not found keeps two actions (All work, Home), as Astryx EmptyState asks; the row C00.notfound.contact ("Write to me") is not shown, the line itself says "write to me" and the contact band sits right below.
 - uid (round 1): a failed figure's caption stays in `supporting` (sentence case) at both widths, not `note`, which is lower-case; the frame grows with the caption instead.
+- f-10 (uid): an image slot is a short band, never at its picture's full size: the audit (S1) found empty slots larger than the real pictures; the band keeps the place without pretending to be the picture. A place with no usable picture is removed instead (nursing handover document).
+- f-10 (uid): not found shows two underlined links (All work, Home) on the left edge instead of a centred empty state with buttons, so it reads as a page of the site.
 
 ## Review notes
 

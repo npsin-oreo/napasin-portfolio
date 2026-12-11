@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Card } from '@astryxdesign/core/Card'
 import { ClickableCard } from '@astryxdesign/core/ClickableCard'
 import { Heading } from '@astryxdesign/core/Heading'
@@ -10,7 +9,7 @@ import { t } from '~/content/copy'
 import { ts, type ServicesKey } from '~/content/copyServices'
 import { person, publicStudy, type Study } from '~/content/site'
 import { caseHref, CONTACT_ID, ContactAnchor, CopyEmailButton, Cover, useCopyEmail, useIsPhone, usePageDescription } from './shared'
-import { Page, Shell } from './Shell'
+import { FieldPage, Page, Shell } from './Shell'
 import { HowIWork } from './HowIWork'
 import { ownRatio } from './parts'
 
@@ -43,64 +42,35 @@ export function Services() {
   usePageDescription(ts('C05.page.description'))
   // At 390 the way in is the cobalt band at the foot, carrying the start words; the raised card is drawn at 1440 only (ui-critic round 1).
   const isPhone = useIsPhone()
-  // Flow 2: Back from a proof case study returns to the same place. The place is kept on this history entry when a proof is picked
-  // and restored after the route's own scroll to the top.
-  useEffect(() => {
-    const y = (window.history.state as { npServicesY?: number } | null)?.npServicesY
-    if (typeof y !== 'number') return
-    const id = window.requestAnimationFrame(() => window.scrollTo({ top: y }))
-    return () => window.cancelAnimationFrame(id)
-  }, [])
+  // Flow 2: Back from a proof case study returns to the same place: nav.ts keeps the place of every history entry (f-09).
   return (
     <Shell
       screen="services"
       exactTitle={ts('C05.page.title')}
-      contact={isPhone ? { label: ts('C05.start.label'), heading: ts('C05.start.title'), line: ts('C05.start.line'), subject: ts('C05.start.email.subject') } : undefined}
+      contact={isPhone ? { label: ts('C05.start.label'), heading: ts('C05.start.title'), line: ts('C05.start.line'), subject: ts('C05.start.email.subject'), body: ts('C05.start.email.body') } : undefined}
     >
       <Page>
-        <div className="np-grid np-svc-head">
-          <VStack gap={5} className="np-svc-title">
-            <Text type="note" color="secondary">{ts('C05.hero.label')}</Text>
-            <Heading level={1} type="display-1" textWrap="balance">{ts('C05.hero.title')}</Heading>
-          </VStack>
-          <VStack gap={3} className="np-svc-side">
+        {/* R3: the status and the one line sit under the headline, on its column, not floating beside it. */}
+        <VStack gap={5} maxWidth={992}>
+          <Text type="note" color="secondary">{ts('C05.hero.label')}</Text>
+          <Heading level={1} type="display-1" textWrap="balance">{ts('C05.hero.title')}</Heading>
+          <VStack gap={2}>
             <HStack gap={4} vAlign="center" wrap="wrap">
               <HStack gap={2} vAlign="center">
                 <StatusDot variant="accent" label={person.status} />
                 <Text type="note">{person.status}</Text>
               </HStack>
-              {isPhone && <Link as={ContactAnchor} href={`#${CONTACT_ID}`} type="supporting" color="primary" hasUnderline>{ts('C05.hero.start')}</Link>}
+              {isPhone && <Link as={ContactAnchor} href={`#${CONTACT_ID}`} type="supporting" color="primary" hasUnderline className="np-hit">{ts('C05.hero.start')}</Link>}
             </HStack>
-            <Text color="secondary">{ts('C05.hero.line')}</Text>
+            <Text type="large" color="secondary">{ts('C05.hero.line')}</Text>
           </VStack>
-        </div>
+        </VStack>
 
         <div className="np-grid np-svc">
-          <VStack gap={10} className="np-svc-main">
-            <VStack as="section" gap={8} aria-labelledby="np-offers">
-              <Text as="h2" id="np-offers" type="note" color="secondary">{ts('C05.offers.label')}</Text>
-              <VStack gap={10}>
-                {OFFERS.map((o) => <Offer key={o.n} n={o.n} proof={o.proof} />)}
-              </VStack>
-            </VStack>
-
-            <VStack paddingBlockStart={10}>
-              <HowIWork />
-            </VStack>
-
-            <VStack as="section" gap={6} paddingBlockStart={10} aria-labelledby="np-together">
-              <VStack gap={2}>
-                <Text type="note" color="secondary">{ts('C05.together.label')}</Text>
-                <Heading level={2} type="display-3" id="np-together">{ts('C05.together.title')}</Heading>
-              </VStack>
-              <VStack gap={5}>
-                {WAYS.map((w) => (
-                  <div key={w} className="np-split np-split--tight">
-                    <Heading level={3}>{ts(`C05.together.${w}.title` as ServicesKey)}</Heading>
-                    <Text type="large" color="secondary">{ts(`C05.together.${w}.text` as ServicesKey)}</Text>
-                  </div>
-                ))}
-              </VStack>
+          <VStack as="section" gap={8} aria-labelledby="np-offers" className="np-svc-main">
+            <Text as="h2" id="np-offers" type="note" color="secondary"><span className="np-as-written">{ts('C05.offers.label')}</span></Text>
+            <VStack gap={10}>
+              {OFFERS.map((o) => <Offer key={o.n} n={o.n} proof={o.proof} />)}
             </VStack>
           </VStack>
 
@@ -110,6 +80,29 @@ export function Services() {
             </VStack>
           )}
         </div>
+      </Page>
+
+      {/* R1: How I work in the same form and grid as on About: the cobalt band, label and heading on three columns, the points on nine. */}
+      <FieldPage label={ts('C05.how.title')}>
+        <HowIWork layout="aside" id="np-how" onField />
+      </FieldPage>
+
+      {/* Ways to work together on the same 3 + 9 split, so the page's lower half reads on one grid. */}
+      <Page paddingBlock={10}>
+        <section className="np-grid np-how-aside" aria-labelledby="np-together">
+          <VStack gap={2}>
+            <Text type="note" color="secondary">{ts('C05.together.label')}</Text>
+            <Heading level={2} type="display-3" id="np-together">{ts('C05.together.title')}</Heading>
+          </VStack>
+          <VStack gap={5}>
+            {WAYS.map((w) => (
+              <div key={w} className="np-point-split">
+                <Heading level={3}>{ts(`C05.together.${w}.title` as ServicesKey)}</Heading>
+                <Text type="large" color="secondary">{ts(`C05.together.${w}.text` as ServicesKey)}</Text>
+              </div>
+            ))}
+          </VStack>
+        </section>
       </Page>
     </Shell>
   )
@@ -145,13 +138,12 @@ function Offer({ n, proof }: { n: 1 | 2 | 3 | 4; proof: string[] }) {
  * a transparent ClickableCard like a work tile; the cover zooms and the title turns lime under the pointer.
  */
 function Proof({ s }: { s: Study }) {
-  const keepPlace = () => window.history.replaceState({ ...(window.history.state ?? {}), npServicesY: window.scrollY }, '')
   return (
     <div className="np-tile np-proof" data-cursor={t('C00.shell.cursor')}>
-      <ClickableCard href={caseHref(s)} label={ts('C05.offers.proof.aria', { title: s.title })} padding={0} variant="transparent" onClick={keepPlace}>
+      <ClickableCard href={caseHref(s)} label={ts('C05.offers.proof.aria', { title: s.title })} padding={0} variant="transparent">
         <HStack gap={3} vAlign="center">
           <VStack width={112} className="np-proof-cover">
-            <Cover image={s.cover} ratio={ownRatio(s)} />
+            <Cover image={s.cover} ratio={ownRatio(s)} still />
           </VStack>
           <VStack gap={1}>
             <Heading level={4}>{s.title}</Heading>
@@ -164,29 +156,29 @@ function Proof({ s }: { s: Study }) {
 }
 
 /**
- * Start a conversation (Flow 3, 4): what to send, the address as text, Email me (mailto with the subject filled) and LinkedIn as
- * underlined links, then Copy email as the same control as in the contact band (CopyEmailButton, its label live). Clipboard blocked: the address is selected and "Copy it by hand" shows.
- * The rail is a raised Card (the ground's first step), sticky beside the main column at 1440.
+ * Start a conversation (Flow 3, 4; f-10 R2, C3, C5): what to send, the address as the mail link (subject and the three lines to fill in
+ * the body), and Copy email beside it, the contact band's own control (CopyEmailButton, its label live). One route to write, one to
+ * copy: no "Email me", no LinkedIn (the band at the foot has it). Clipboard blocked: the address is selected and "Copy it by hand"
+ * shows. A raised Card with no border (the mat rule), sticky beside the offers at 1440.
  */
 function Start() {
   const { state, copy } = useCopyEmail('np-svc-email')
-  const mailto = `mailto:${person.email}?subject=${encodeURIComponent(ts('C05.start.email.subject'))}`
+  // The body is written with its line breaks already encoded (%0A), so only the subject is encoded here.
+  const mailto = `mailto:${person.email}?subject=${encodeURIComponent(ts('C05.start.email.subject'))}&body=${ts('C05.start.email.body')}`
   return (
-    <Card variant="default" padding={6}>
+    <Card variant="default" padding={6} className="np-mat">
       <VStack as="section" gap={6} aria-labelledby="np-start">
         <VStack gap={2}>
           <Text type="note" color="secondary">{ts('C05.start.label')}</Text>
           <Heading level={2} type="display-3" id="np-start">{ts('C05.start.title')}</Heading>
         </VStack>
         <Text color="secondary">{ts('C05.start.line')}</Text>
-        <VStack gap={3}>
-          <Text type="large" id="np-svc-email">{ts('C05.start.address', { email: person.email })}</Text>
+        <VStack gap={2} hAlign="start">
+          <Link href={mailto} type="large" color="primary" hasUnderline label={ts('C05.start.email.aria', { email: person.email })}>
+            <span id="np-svc-email">{ts('C05.start.address', { email: person.email })}</span>
+          </Link>
           {state === 'failed' && <Text type="note" color="secondary" role="status">{ts('C05.state.copyfailed')}</Text>}
-          <HStack gap={5} wrap="wrap" vAlign="center">
-            <Link href={mailto} color="primary" hasUnderline label={ts('C05.start.email.aria', { email: person.email })}>{ts('C05.start.email')}</Link>
-            <Link href={person.linkedin} color="primary" hasUnderline isExternalLink>{t('C00.contact.linkedin')}</Link>
-            <CopyEmailButton variant="ghost" size="sm" state={state} onCopy={() => { void copy() }} />
-          </HStack>
+          <CopyEmailButton variant="ghost" size="sm" state={state} onCopy={() => { void copy() }} />
         </VStack>
       </VStack>
     </Card>

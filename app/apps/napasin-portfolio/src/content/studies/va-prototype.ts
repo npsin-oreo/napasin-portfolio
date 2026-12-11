@@ -1,29 +1,31 @@
 // Body of the case study "va-prototype". Same shape as `clinic` in ../site.ts (first-screen lines, then sections of blocks).
 // Written by uwd; uid wires it into the page. A fact is used only if it is Settled in design/board.md.
+import { copy } from '../copy'
 import type { CaseBody } from '../site'
+import { still } from '../vibe'
 
 export const vaPrototype: CaseBody = {
   slug: 'va-prototype',
   scope: 'A clickable prototype of an enterprise voice-agent platform, in place of static screens, handed to the developers as the spec.',
-  role: 'Product and brand designer',
+  role: copy['C02.role.va-prototype'],
   workedWith: ['Product', 'ML', 'Engineering', 'AI agents (Atelier)'],
   skills: ['Product design', 'Design systems', 'Claude Code'],
   what: 'Virtual Agent is a platform where call-centre teams build, test, run and tune a Thai voice bot without a developer. I built its prototype with Atelier and gave it to the developers to run, instead of pictures.',
   resultLong: 'The developers received a prototype they could open and click through, with its states, roles and errors in place, in versions they could name when they sent comments back.',
   sections: [
     {
-      id: 'built', label: 'What was built', heading: 'A prototype that stands in for the spec',
-      blocks: [
-        { kind: 'figure', image: { src: '', ratio: 16 / 9, slot: 'recording', alt: 'Recording of the Virtual Agent prototype: a flow drawn on the canvas, a browser test call, and the campaign sent for approval.', caption: 'The prototype at work: build a flow, test it, send a campaign for approval. Dummy data.' } },
-        { kind: 'p', text: 'The prototype is a working web app on dummy data. A reader can sign in as each of five roles, build a call flow on a canvas, test it in the browser, send a campaign for approval and read the results.' },
-        { kind: 'p', text: 'It is shown as a recording only. The platform is an employer’s product, so there is no live link.' },
-      ],
-    },
-    {
       id: 'problem', label: 'Problem', heading: 'Pictures leave the hard parts out',
       blocks: [
         { kind: 'p', text: 'This product is mostly states and permissions: who may approve, what each role sees, what happens when a call drops. A picture of each screen shows none of that, and the developers have to guess it.' },
         { kind: 'p', text: 'So I made the prototype carry the answer. If a rule can be clicked, it can be argued with and fixed before it is built.' },
+      ],
+    },
+    {
+      id: 'built', label: 'What was built', heading: 'A prototype that stands in for the spec',
+      blocks: [
+        { kind: 'figure', image: { src: '', ratio: 1440 / 900, slot: 'recording', alt: 'Recording of the Virtual Agent prototype: a greeting edited on the flow canvas, then a test call in the browser, with each decision listed beside the step that made it.', caption: 'The prototype at work: edit a step, then test the flow in the browser. Dummy data.' } },
+        { kind: 'p', text: 'The prototype is a working web app on dummy data. A reader can sign in as each of five roles, build a call flow on a canvas, test it in the browser, send a campaign for approval and read the results.' },
+        { kind: 'p', text: 'It is shown as a recording only. The platform is an employer’s product, so there is no live link.' },
       ],
     },
     {
@@ -53,8 +55,10 @@ export const vaPrototype: CaseBody = {
     {
       id: 'canvas', label: 'The canvas', heading: 'The AI talks, the system decides',
       blocks: [
-        { kind: 'p', text: 'The part I spent most care on is the flow editor. The AI speaks only inside a Say node. Anything that decides which way the call goes is judged by the system, so a flow can be read and tested as a diagram.' },
-        { kind: 'figure', image: { src: '', ratio: 16 / 9, slot: 'flow canvas', alt: 'The flow canvas: Say, Action, Logic Split and End nodes joined by exits, with a node settings panel open.', caption: 'The flow canvas, with a node’s settings open. Dummy data.' }, size: 'small' },
+        { kind: 'p', text: 'The part I spent most care on is the flow editor.' },
+        { kind: 'pair', images: [still('va-prototype', 1, { slot: 'flow canvas' }), still('va-prototype', 2)] },
+        { kind: 'p', text: 'The AI speaks only inside a Say node. Anything that decides which way the call goes is judged by the system, so a flow can be read and tested as a diagram.' },
+        { kind: 'pair', images: [still('va-prototype', 3), still('va-prototype', 4)] },
       ],
     },
     {

@@ -52,7 +52,7 @@ Base: the owner's own cut in Figma (`inputs/02-figma-rewrite.md`): six works, th
 
 Sources: **Figma** = `inputs/02-figma-rewrite.md`, the base of the copy; **old** = the old site (its own repo, branch `main` on GitHub), used for evidence and detail; **repo** = a product repo.
 
-Covers: every case study gets a new animated vector cover (GIF with a still first frame, decision 2026-12-10), made by COMMAND outside the cases. A cover is never owed by the owner and is not listed per row. Until a case study's cover exists, its cover slot shows the still in use today (1, 3, 4, 5) or the cobalt "cover to come" slot (C-00 R12). The old cover pictures (✓ front, ✓ PresScribe screens, ✓ VA cover, idea-to-release cover) are no longer covers; where useful they stay as body figures.
+Covers: every case study gets a new animated vector cover (GIF with a still first frame, decision 2026-12-10; since f-07 a short silent video with a JPEG still, depth and surface), made by COMMAND outside the cases. A cover is never owed by the owner and is not listed per row. Until a case study's cover exists, its cover slot shows the still in use today (1, 3, 4, 5) or the cobalt "cover to come" slot (C-00 R12). The old cover pictures (✓ front, ✓ PresScribe screens, ✓ VA cover, idea-to-release cover) are no longer covers; where useful they stay as body figures.
 
 Figures: ✓ = file exists (old site's `public/images/` or already in the app); *figma* = a frame in the owner's Figma file, exported when the plan allows, a placeholder slot until then (not owed); *repo* = shot or recorded from the product repo by COMMAND during `/build` (not owed); **owed** = must be made by the owner. Req = required to publish, opt = shown as a placeholder slot until it exists (decision 2026-12-09). "Proto status" holds once the body is written.
 
@@ -132,6 +132,7 @@ Source: "old" = the old site; "Figma" = `inputs/02-figma-rewrite.md`; "owner" = 
 | F-29 | Facts of the repo case studies (7, 9, 10, 11, 13) | read from each product repo's `design/board.md` and git log when `uwd` writes the body, added here then as their own rows; no money figures | the product repos named in the Content inventory | the date read | 7, 9, 10, 11, 13 |
 | F-30 | Current job title at Looloo | UXUI Designer | owner 2026-12-10 (settled; was open with "product designer", "UX/UI designer" and "UX/UI Designer → Product & Service Design") | n/a | C-01 current job, C-04 résumé experience (screen and print) |
 | F-32 | KindMore: clinic staffing | 2 staff and 1 doctor run the clinic | Figma §1; old research ("one doctor in one room") agrees | not given | 1, 2 |
+| F-02 | KindMore dates | Late 2024 | owner 2026-12-11 (wins over the old site: "2023 →" About, "2025-26" work index, "Sep 2025 → Mar 2026 opening" old case) | n/a | 1 (credit "When"); 2 unwritten, no year |
 | F-33 | Credit rows of case studies 1 to 5 | role, scope, worked with and skills of each, as written in Figma §1 to §5 (5's row names no project and no KindMore team) | Figma | n/a | 1 to 5 (C-02 first screen) |
 
 ### To settle (owner)
@@ -141,7 +142,6 @@ The values found; none is picked. Until settled, each is left out of the pages n
 | Id | Fact | Values found | Left out of |
 |---|---|---|---|
 | F-01 | PresScribe dates | "2022 →" (old work index, old About; Figma About "Early 2022 … products like PresScribe"); "Mid 2024 → early 2025 release" (old case) | 3, 4, project page, About |
-| F-02 | KindMore dates | "2023 →" (old About); "2025-26" (old work index); "Sep 2025 → Mar 2026 opening" (old case) | 1, 2, project page, About |
 | F-03 | Virtual Agent operators | title "six kinds of operator" and "six product areas" over a table of five roles | 6 |
 | F-04 | Virtual Agent dates | "2023 →" (old work index); none in the case | 6, 10 |
 | F-05 | KindMore registration speed | "~30% faster than the clinics we surveyed", no method given | 1 |
@@ -152,6 +152,6 @@ The values found; none is picked. Until settled, each is left out of the pages n
 | F-10 | KindMore numbers as of when | 800+ visits a month, 500+ new patients, 5.0★ from 170+ reviews, "four months at 100%" (old); Figma repeats the first three and adds "nearly a quarter of reviewers mentioned speed" (old "~1 in 4"); no as-of date | 1, About |
 | F-11 | Virtual Agent pilot clients | "insurance and banking" (old case); "insurance/banking/finance" (old résumé) | 6, About |
 | F-12 | Atelier size and checks | "7 agents and 2 checks" (input); three owner checks in the workflow; "10 gates that recalculate everything themselves" (Figma How I work §2); 8 roles / 6 gates of idea-to-release (F-28) | 7, 13, How I work §2 |
-| F-14 | Years designing | 7 (old résumé, About, Services; Figma About "Seven years in"); 8 (Figma About "8 years designing"). First job 2019 (F-17) | About, Services, résumé summary |
+| F-14 | Years designing | 7 (old résumé, About, Services; Figma About "Seven years in"); 8 (Figma About "8 years designing"). First job 2019 (F-17): settled by the owner 2026-12-11 ("In design since 2019"); the number of years stays open and is not shown | About, Services, résumé summary |
 | F-31 | Nurse Note: how far it went | "wireframes tested with real nurses … a few days of prototyping bought the clarity to stop" (old presscribe, nurse-note); a prototype and "a new workflow centered on continuity", no word of stopping (Figma §4) | 4 (first-screen result in words that hold for both) |
 | F-34 | Symptom Checker: its project | none found; not KindMore (owner 2026-12-09); the owner has been asked | 5 (project line, project page, "More from"), résumé selected projects |
